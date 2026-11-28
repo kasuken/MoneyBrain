@@ -1,5 +1,7 @@
 # MoneyBrain
 
+![MoneyBrain - your finances, your control. A green reconciliation check over a precisely ruled ledger.](docs/assets/readme-banner.svg)
+
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 
 *Your personal finance system, under your control.*
