@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Changed
-- Moved to .NET 11 (SDK, both Docker image stages and the Microsoft packages, now 11.0.1). The hosted Azure Web App needs its runtime stack set to .NET 11 before the next release.
+- Moved to .NET 11 (SDK, both Docker image stages and the Microsoft packages, now 11.0.1). The `System.Security.Cryptography.Pkcs` pin is gone because .NET 11 includes that library. The hosted Azure Web App needs its runtime stack set to .NET 11 before the next release.
 
 ## [1.3.0] - 2026-11-07
 
