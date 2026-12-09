@@ -21,8 +21,8 @@ MoneyBrain is a lightweight, self-hosted personal finance system focused on corr
 - No multi-entity accounting.
 
 ## Tech stack
-- .NET 10
-- Blazor (.NET 10)
+- .NET 11
+- Blazor (.NET 11)
 - MudBlazor UI components
 - Use ONLY MudBlazor for charts/graphs
 - C# (best practices, idiomatic patterns, nullable reference types)

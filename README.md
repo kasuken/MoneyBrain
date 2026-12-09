@@ -28,8 +28,8 @@ MoneyBrain is a lightweight, self-hosted personal finance app for tracking accou
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: Blazor Server (.NET 10) with MudBlazor UI components
-- **Backend**: ASP.NET Core (.NET 10)
+- **Frontend**: Blazor Server (.NET 11) with MudBlazor UI components
+- **Backend**: ASP.NET Core (.NET 11)
 - **Database**: SQL Server (SQL Server 2022 in Docker, LocalDB for local development on Windows)
 - **ORM**: Entity Framework Core
 - **Caching**: In-memory (default), Redis (optional for distributed scenarios)
@@ -91,7 +91,7 @@ MoneyBrain is fully responsive and optimized for mobile devices:
 
 ## Quickstart (local)
 
-**Prerequisites:** .NET 10 SDK and SQL Server. The default connection string in `appsettings.json` uses SQL Server LocalDB (Windows). On macOS or Linux, start a SQL Server container (see below) and point `ConnectionStrings:DefaultConnection` at it with user secrets:
+**Prerequisites:** .NET 11 SDK and SQL Server. The default connection string in `appsettings.json` uses SQL Server LocalDB (Windows). On macOS or Linux, start a SQL Server container (see below) and point `ConnectionStrings:DefaultConnection` at it with user secrets:
 
 ```bash
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,1433;Database=moneybrain;User Id=sa;Password=<your-password>;TrustServerCertificate=True" --project MoneyBrain.Web/MoneyBrain.Web/MoneyBrain.Web.csproj

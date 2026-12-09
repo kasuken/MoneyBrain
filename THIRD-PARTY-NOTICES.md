@@ -7,15 +7,15 @@ MoneyBrain is licensed under the [AGPL-3.0-only](LICENSE). It uses the third-par
 | Package | Version | License | Project |
 |---|---|---|---|
 | Heron.MudCalendar | 3.4.0 | MIT | https://github.com/danheron/Heron.MudCalendar |
-| Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore | 10.0.2 | MIT | https://github.com/dotnet/aspnetcore |
-| Microsoft.AspNetCore.Identity.EntityFrameworkCore | 10.0.2 | MIT | https://github.com/dotnet/aspnetcore |
-| Microsoft.EntityFrameworkCore.SqlServer | 10.0.2 | MIT | https://github.com/dotnet/efcore |
-| Microsoft.EntityFrameworkCore.Tools | 10.0.2 | MIT | https://github.com/dotnet/efcore |
+| Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore | 11.0.1 | MIT | https://github.com/dotnet/aspnetcore |
+| Microsoft.AspNetCore.Identity.EntityFrameworkCore | 11.0.1 | MIT | https://github.com/dotnet/aspnetcore |
+| Microsoft.EntityFrameworkCore.SqlServer | 11.0.1 | MIT | https://github.com/dotnet/efcore |
+| Microsoft.EntityFrameworkCore.Design | 11.0.1 | MIT | https://github.com/dotnet/efcore |
+| Microsoft.EntityFrameworkCore.Tools | 11.0.1 | MIT | https://github.com/dotnet/efcore |
 | MudBlazor | 8.15.0 | MIT | https://github.com/MudBlazor/MudBlazor |
 | ModelContextProtocol.AspNetCore | 2.3.1 | Apache-2.0 | https://github.com/modelcontextprotocol/csharp-sdk |
 | OpenIddict.AspNetCore | 7.8.0 | Apache-2.0 | https://github.com/openiddict/openiddict-core |
 | OpenIddict.EntityFrameworkCore | 7.8.0 | Apache-2.0 | https://github.com/openiddict/openiddict-core |
-| System.Security.Cryptography.Pkcs | 10.0.14 | MIT | https://github.com/dotnet/runtime |
 | StackExchange.Redis | 2.8.16 | MIT | https://github.com/StackExchange/StackExchange.Redis |
 | Stripe.net | 47.x | Apache-2.0 | https://github.com/stripe/stripe-dotnet |
 
@@ -38,6 +38,6 @@ Transitive dependencies are under their own licenses; run `dotnet list package -
 
 | Image | Used for | License |
 |---|---|---|
-| `mcr.microsoft.com/dotnet/sdk:10.0` | Build stage | MIT (.NET); base OS packages under their own licenses |
-| `mcr.microsoft.com/dotnet/aspnet:10.0` | Runtime image | MIT (.NET); base OS packages under their own licenses |
+| `mcr.microsoft.com/dotnet/sdk:11.0` | Build stage | MIT (.NET); base OS packages under their own licenses |
+| `mcr.microsoft.com/dotnet/aspnet:11.0` | Runtime image | MIT (.NET); base OS packages under their own licenses |
 | `mcr.microsoft.com/mssql/server:2022-latest` | Database (Docker Compose) | **Proprietary Microsoft license.** Not distributed with MoneyBrain: it is pulled at runtime, and you accept the [SQL Server EULA](https://go.microsoft.com/fwlink/?linkid=857698) (`ACCEPT_EULA=Y`). The free Developer and Express editions have usage limits. |

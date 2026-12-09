@@ -37,3 +37,14 @@ jobs:
 
       - name: Test
         run: dotnet test MoneyBrain.Web/MoneyBrain.Web.sln --configuration Release --no-build --no-restore --logger "trx;LogFileName=tests.trx" --results-directory TestResults
+
+      # The app runs Database.Migrate() at startup, which throws when the model has changes no
+      # migration covers. The tests use EnsureCreated on SQLite, so they cannot catch that.
+      - name: Restore .NET tools
+        run: dotnet tool restore
+
+      - name: Check for pending model changes
+        run: >-
+          dotnet ef migrations has-pending-model-changes
+          --project MoneyBrain.Web/MoneyBrain.Web
+          --no-build --configuration Release
