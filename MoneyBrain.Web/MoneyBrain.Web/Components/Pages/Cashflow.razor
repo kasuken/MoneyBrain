@@ -19,7 +19,7 @@
 <PageTitle>@L["Cashflow_PageTitle"]</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
-    <MudText Typo="Typo.h4" Class="mb-4">
+    <MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">
         <MudIcon Icon="@Icons.Material.Filled.TrendingUp" Class="mr-2" />
         @L["Cashflow_Header"]
     </MudText>
@@ -62,8 +62,8 @@
             <MudItem xs="12" md="4">
                 <MudCard>
                     <MudCardContent>
-                        <MudText Typo="Typo.h6" Color="Color.Success">@L["Cashflow_TotalIncome"]</MudText>
-                        <MudText Typo="Typo.h4">@CurrencyFormattingService.FormatCurrency(_totalIncome, _userSettings?.CurrencyCode ?? "USD")</MudText>
+                        <MudText Typo="Typo.h6" HtmlTag="h2" Color="Color.Success">@L["Cashflow_TotalIncome"]</MudText>
+                        <MudText Typo="Typo.h4" HtmlTag="div">@CurrencyFormattingService.FormatCurrency(_totalIncome, _userSettings?.CurrencyCode ?? "USD")</MudText>
                         <MudText Typo="Typo.body2" Color="Color.Secondary">@_cashflowData.Count @L["Cashflow_Months"]</MudText>
                     </MudCardContent>
                 </MudCard>
@@ -71,8 +71,8 @@
             <MudItem xs="12" md="4">
                 <MudCard>
                     <MudCardContent>
-                        <MudText Typo="Typo.h6" Color="Color.Error">@L["Cashflow_TotalExpenses"]</MudText>
-                        <MudText Typo="Typo.h4">@CurrencyFormattingService.FormatCurrency(_totalExpenses, _userSettings?.CurrencyCode ?? "USD")</MudText>
+                        <MudText Typo="Typo.h6" HtmlTag="h2" Color="Color.Error">@L["Cashflow_TotalExpenses"]</MudText>
+                        <MudText Typo="Typo.h4" HtmlTag="div">@CurrencyFormattingService.FormatCurrency(_totalExpenses, _userSettings?.CurrencyCode ?? "USD")</MudText>
                         <MudText Typo="Typo.body2" Color="Color.Secondary">@_cashflowData.Count @L["Cashflow_Months"]</MudText>
                     </MudCardContent>
                 </MudCard>
@@ -80,10 +80,10 @@
             <MudItem xs="12" md="4">
                 <MudCard>
                     <MudCardContent>
-                        <MudText Typo="Typo.h6" Color="@(_netCashflow >= 0 ? Color.Success : Color.Error)">
+                        <MudText Typo="Typo.h6" HtmlTag="h2" Color="@(_netCashflow >= 0 ? Color.Success : Color.Error)">
                             @L["Cashflow_NetCashflow"]
                         </MudText>
-                        <MudText Typo="Typo.h4" Color="@(_netCashflow >= 0 ? Color.Success : Color.Error)">
+                        <MudText Typo="Typo.h4" HtmlTag="div" Color="@(_netCashflow >= 0 ? Color.Success : Color.Error)">
                             @CurrencyFormattingService.FormatCurrency(_netCashflow, _userSettings?.CurrencyCode ?? "USD")
                         </MudText>
                         <MudText Typo="Typo.body2" Color="Color.Secondary">
@@ -96,18 +96,9 @@
 
         <!-- Monthly Cashflow Chart -->
         <MudPaper Class="pa-4 mb-4">
-            <MudText Typo="Typo.h6" Class="mb-4">@L["Cashflow_MonthlyTrend"]</MudText>
-            <MudChart ChartType="ChartType.Bar"
-                     ChartSeries="@_chartSeries"
-                     XAxisLabels="@_chartLabels"
-                     Width="100%"
-                     Height="350px"
-                     ChartOptions="@_chartOptions" />
-        </MudPaper>
-
-        <!-- Detailed Monthly Table -->
-        <MudPaper Class="pa-4">
-            <MudText Typo="Typo.h6" Class="mb-4">@L["Cashflow_MonthlyDetails"]</MudText>
+            <ReportChart Title="@L["Cashflow_MonthlyTrend"]" CurrencyCode="@(_userSettings?.CurrencyCode ?? "USD")"
+                        Type="ChartType.Bar" Series="_chartSeries" Labels="_chartLabels" Options="_chartOptions" />
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="my-3">@L["Cashflow_MonthlyDetails"]</MudText>
             <MudTable Items="@_cashflowData" Hover="true" Dense="true" Striped="true">
                 <HeaderContent>
                     <MudTh>@L["Col_Month"]</MudTh>
@@ -115,7 +106,7 @@
                     <MudTh Style="text-align: right">@L["Cashflow_Expenses"]</MudTh>
                     <MudTh Style="text-align: right">@L["Cashflow_NetCashflow"]</MudTh>
                     <MudTh Style="text-align: center">@L["Col_Transactions"]</MudTh>
-                    <MudTh></MudTh>
+                    <MudTh>@L["Lbl_Details"]</MudTh>
                 </HeaderContent>
                 <RowTemplate>
                     <MudTd DataLabel="@L["Col_Month"]">
@@ -136,10 +127,11 @@
                         @context.TransactionCount
                     </MudTd>
                     <MudTd>
-                        <MudIconButton Icon="@Icons.Material.Filled.KeyboardArrowDown"
+                        <MudIconButton Icon="@(_expandedMonth == context ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)"
                                       Size="Size.Small"
                                       OnClick="@(() => ToggleMonthDetails(context))"
-                                      aria-label="Expand details" />
+                                      aria-expanded="@(_expandedMonth == context ? "true" : "false")"
+                                      aria-label="@($"{L["Cashflow_MonthlyDetails"]}: {GetMonthName(context.Year, context.Month)}")" />
                     </MudTd>
                 </RowTemplate>
                 <ChildRowContent>
@@ -291,9 +283,10 @@
     private string[] _chartLabels = [];
     private ChartOptions _chartOptions = new()
     {
-        YAxisTicks = 1000,
-        MaxNumYAxisTicks = 10,
-        YAxisFormat = "C0"
+        YAxisTicks = 1,
+        MaxNumYAxisTicks = 5,
+        YAxisFormat = "N0",
+        ChartPalette = ["#087443", "#B42336", "#1759A0"]
     };
 
     protected override async Task OnInitializedAsync()
@@ -340,7 +333,7 @@
     private void PrepareChartData()
     {
         _chartLabels = _cashflowData
-            .Select(c => $"{CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(c.Month)} {c.Year}")
+            .Select(c => new DateTime(c.Year, c.Month, 1).ToString(_cashflowData.Count > 12 ? "MM/yy" : "MMM"))
             .ToArray();
 
         _chartSeries = new List<ChartSeries>

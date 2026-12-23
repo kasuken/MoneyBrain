@@ -1,0 +1,13 @@
+.report-chart {
+    container-type: inline-size;
+    overflow-x: auto;
+    padding-block: 0.5rem;
+}
+
+.report-chart ::deep .mud-chart-legend {
+    position: sticky;
+    left: 0;
+    max-width: 100cqi;
+    margin-inline: 0;
+    overflow-wrap: anywhere;
+}

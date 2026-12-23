@@ -1,4 +1,5 @@
 @page "/budgets"
+@inherits CancellableComponentBase
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.Extensions.Localization
 @using MoneyBrain.Web.Application.Budgets
@@ -12,7 +13,6 @@
 @using MoneyBrain.Web.Application.Settings
 @inject IBudgetService BudgetService
 @inject IUserSettingsService SettingsService
-@inject ICategoryService CategoryService
 @inject IMonthlyBudgetService MonthlyBudgetService
 @inject IDialogService DialogService
 @inject ISnackbar SnackbarService
@@ -29,13 +29,15 @@
             <h1 class="mb-title">@L["Nav_Budgets"]</h1>
             <p class="mb-subtitle">@L["Budget_Subtitle"]</p>
         </div>
-        <div class="d-flex gap-2">
-            <MudButtonGroup Variant="Variant.Outlined" Color="Color.Secondary">
-                <MudButton OnClick="@(() => SetViewMode("all"))" 
+        <div class="d-flex flex-wrap gap-2">
+            <MudButtonGroup OverrideStyles="false">
+                <MudButton OnClick="@(() => SetViewMode("all"))" Color="Color.Secondary"
+                           aria-pressed="@(_viewMode == "all" ? "true" : "false")"
                            Variant="@(_viewMode == "all" ? Variant.Filled : Variant.Outlined)">
                     @L["Budget_AllBudgets"]
                 </MudButton>
-                <MudButton OnClick="@(() => SetViewMode("defaults"))"
+                <MudButton OnClick="@(() => SetViewMode("defaults"))" Color="Color.Secondary"
+                           aria-pressed="@(_viewMode == "defaults" ? "true" : "false")"
                            Variant="@(_viewMode == "defaults" ? Variant.Filled : Variant.Outlined)">
                     @L["Budget_DefaultsOnly"]
                 </MudButton>
@@ -53,15 +55,24 @@
     {
         <BudgetsLoader />
     }
+    else if (_budgets.Count == 0 && _allBudgets.Count > 0)
+    {
+        <div class="mb-empty-state" role="status">
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@L["Budget_NoDefaults"]</MudText>
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="@(() => SetViewMode("all"))">
+                @L["Dashboard_ViewAllBudgets"]
+            </MudButton>
+        </div>
+    }
     else if (_budgets.Count == 0)
     {
         <div class="mb-empty-state">
             <MudIcon Icon="@Icons.Material.Outlined.AccountBalance" Class="mb-empty-state-icon" />
-            <MudText Typo="Typo.h6" Class="mb-2">@L["Budget_NoBudgetsYet"]</MudText>
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@L["Budget_NoBudgetsYet"]</MudText>
             <MudText Typo="Typo.body2" Class="mb-4" Style="color: var(--mb-text-muted);">
                 @L["Budget_CreateFirstDescription"]
             </MudText>
-            <div class="d-flex gap-2 justify-center">
+            <div class="d-flex flex-wrap gap-2 justify-center">
                 <MudButton Variant="Variant.Outlined" Color="Color.Secondary" OnClick="@OpenTemplateDialog">
                     <MudIcon Icon="@Icons.Material.Filled.Lightbulb" Class="me-2" />
                     @L["Budget_QuickStartTemplate"]
@@ -83,10 +94,10 @@
                 var periodName = budget.IsDefault ? L["Budget_DefaultAllMonths"].Value : new DateTime(budget.Year!.Value, budget.Month!.Value, 1).ToString("MMMM yyyy");
 
                 <MudPaper @key="budget.Id" Class="pa-4">
-                    <div class="d-flex justify-space-between align-center mb-3">
+                    <div class="d-flex flex-wrap justify-space-between align-center mb-3">
                         <div>
-                            <div class="d-flex align-center gap-2 mb-1">
-                                <MudText Typo="Typo.h6">@budget.Name</MudText>
+                            <div class="d-flex flex-wrap align-center gap-2 mb-1">
+                                <MudText Typo="Typo.h6" HtmlTag="h2">@budget.Name</MudText>
                                 @if (budget.IsDefault)
                                 {
                                     <MudChip T="string" Size="Size.Small" Color="Color.Primary">
@@ -107,9 +118,9 @@
                                     @budget.Description
                                 </MudText>
                             }
-                            <div class="d-flex gap-3 mt-2">
+                            <div class="d-flex flex-wrap gap-3 mt-2">
                                 <MudText Typo="Typo.caption" Style="color: var(--mb-text-muted);">
-                                    <strong>@categoryCount</strong> @L["Budget_CategoryCount", categoryCount]
+                                    @L["Nav_Categories"]: <strong>@categoryCount</strong>
                                 </MudText>
                                 <MudText Typo="Typo.caption" Style="color: var(--mb-text-muted);">
                                     <strong>@CurrencyFormattingService.FormatCurrency(totalBudgeted, _userSettings?.CurrencyCode ?? "USD")</strong> @L["Budget_TotalBudgeted"]
@@ -117,10 +128,12 @@
                             </div>
                         </div>
                         <div class="d-flex gap-1">
-                            <MudIconButton Icon="@Icons.Material.Filled.Edit" 
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                           aria-label="@($"{L["Common_Edit"]}: {budget.Name}")"
                                            Size="Size.Small"
                                            OnClick="@(() => OpenEditBudgetDialog(budget))" />
-                            <MudIconButton Icon="@Icons.Material.Filled.Delete" 
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                           aria-label="@($"{L["Common_Delete"]}: {budget.Name}")"
                                            Size="Size.Small"
                                            Color="Color.Error"
                                            OnClick="@(() => DeleteBudget(budget))" />
@@ -141,7 +154,7 @@
                                 <MudTh Style="text-align: center;">@L["Budget_Rollover"]</MudTh>
                             </HeaderContent>
                             <RowTemplate>
-                                <MudTd>
+                                <MudTd DataLabel="@L["Lbl_Category"]">
                                     <div class="d-flex flex-column">
                                         <MudText Typo="Typo.body2">@context.Category.Name</MudText>
                                         <MudText Typo="Typo.caption" Style="color: var(--mb-text-muted);">
@@ -149,10 +162,10 @@
                                         </MudText>
                                     </div>
                                 </MudTd>
-                                <MudTd Style="text-align: right;">
+                                <MudTd DataLabel="@L["Cat_Budgeted"]" Style="text-align: right;">
                                     <MudText Typo="Typo.body2">@CurrencyFormattingService.FormatCurrency(context.PlannedAmount, _userSettings?.CurrencyCode ?? "USD")</MudText>
                                 </MudTd>
-                                <MudTd Style="text-align: right;">
+                                <MudTd DataLabel="@L["Cat_Actual"]" Style="text-align: right;">
                                     @{
                                         var actualSpent = GetActualSpending(budget, context.CategoryId);
                                         var isOverspent = actualSpent > context.PlannedAmount;
@@ -162,7 +175,7 @@
                                         </MudText>
                                     }
                                 </MudTd>
-                                <MudTd Style="text-align: right;">
+                                <MudTd DataLabel="@L["Dashboard_Remaining"]" Style="text-align: right;">
                                     @{
                                         var actualSpent = GetActualSpending(budget, context.CategoryId);
                                         var remaining = context.PlannedAmount - actualSpent;
@@ -188,7 +201,7 @@
                                         </div>
                                     }
                                 </MudTd>
-                                <MudTd>
+                                <MudTd DataLabel="@L["Lbl_Notes"]">
                                     @{
                                         var notesText = string.IsNullOrWhiteSpace(context.Notes) ? "—" : context.Notes;
                                         <MudText Typo="Typo.body2" Style="color: var(--mb-text-muted);">
@@ -196,7 +209,7 @@
                                         </MudText>
                                     }
                                 </MudTd>
-                                <MudTd Style="text-align: center;">
+                                <MudTd DataLabel="@L["Budget_Rollover"]" Style="text-align: center;">
                                     @if (context.AllowRollover)
                                     {
                                         <MudIcon Icon="@Icons.Material.Filled.Check" Size="Size.Small" Color="Color.Success" />
@@ -211,7 +224,7 @@
                     }
                     else
                     {
-                        <MudText Typo="Typo.body2" Color="Color.Surface" Class="text-center py-3">
+                        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="text-center py-3">
                             @L["Budget_NoCategoriesAssigned"]
                         </MudText>
                     }
@@ -250,7 +263,7 @@
 @code {
     private List<Budget> _budgets = [];
     private List<Budget> _allBudgets = [];
-    private Dictionary<string, Dictionary<int, decimal>> _actualSpendingByBudget = new();
+    private Dictionary<int, Dictionary<int, decimal>> _actualSpendingByBudget = [];
     private bool _isLoading = true;
     private string? _userId;
     private string _viewMode = "all"; // "all" or "defaults"
@@ -263,7 +276,8 @@
 
         if (!string.IsNullOrWhiteSpace(_userId))
         {
-            _userSettings = await SettingsService.GetSettingsAsync(_userId);
+            LoadToken.ThrowIfCancellationRequested();
+            _userSettings = await SettingsService.GetSettingsAsync(_userId, LoadToken);
             await LoadBudgets();
         }
 
@@ -275,39 +289,33 @@
         if (string.IsNullOrWhiteSpace(_userId))
             return;
 
-        _allBudgets = await BudgetService.GetBudgetsAsync(_userId);
-        
-        // Load actual spending for period-specific budgets
-        _actualSpendingByBudget.Clear();
-        foreach (var budget in _allBudgets.Where(b => !b.IsDefault && b.Year.HasValue && b.Month.HasValue))
+        LoadToken.ThrowIfCancellationRequested();
+        var budgets = await BudgetService.GetBudgetsAsync(_userId, LoadToken);
+
+        // Budgets for the same month share the same posted spending.
+        var now = DateTime.UtcNow;
+        var periods = budgets.Where(b => b.BudgetCategories.Count > 0).GroupBy(b => b.IsDefault
+            ? (Year: now.Year, Month: now.Month)
+            : (Year: b.Year!.Value, Month: b.Month!.Value));
+        var actuals = new Dictionary<int, Dictionary<int, decimal>>();
+        foreach (var period in periods)
         {
-            if (!budget.Year.HasValue || !budget.Month.HasValue) continue;
-            
-            var key = $"{budget.Id}";
-            var spending = await MonthlyBudgetService.GetAllCategoriesActualSpendingAsync(_userId, budget.Year.Value, budget.Month.Value);
-            _actualSpendingByBudget[key] = spending;
+            LoadToken.ThrowIfCancellationRequested();
+            var spending = await MonthlyBudgetService.GetAllCategoriesActualSpendingAsync(
+                _userId, period.Key.Year, period.Key.Month, LoadToken);
+            foreach (var budget in period)
+                actuals[budget.Id] = spending;
         }
-        
-        // Load current month spending for default budgets
-        if (_allBudgets.Any(b => b.IsDefault))
-        {
-            var now = DateTime.UtcNow;
-            var currentMonthSpending = await MonthlyBudgetService.GetAllCategoriesActualSpendingAsync(_userId, now.Year, now.Month);
-            _actualSpendingByBudget["default"] = currentMonthSpending;
-        }
-        
+
+        _allBudgets = budgets;
+        _actualSpendingByBudget = actuals;
         ApplyFilter();
     }
 
     private decimal GetActualSpending(Budget budget, int categoryId)
     {
-        var key = budget.IsDefault ? "default" : $"{budget.Id}";
-        
-        if (_actualSpendingByBudget.TryGetValue(key, out var spending))
-        {
-            return spending.TryGetValue(categoryId, out var amount) ? amount : 0m;
-        }
-        return 0m;
+        return _actualSpendingByBudget.TryGetValue(budget.Id, out var spending)
+            ? spending.GetValueOrDefault(categoryId) : 0m;
     }
 
     private void SetViewMode(string mode)

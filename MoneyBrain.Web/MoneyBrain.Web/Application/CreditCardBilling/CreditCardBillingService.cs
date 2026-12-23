@@ -221,7 +221,8 @@ public class CreditCardBillingService : ICreditCardBillingService
             await dbTransaction.CommitAsync(cancellationToken);
 
             // Invalidate month-level caches affected by the posted transactions and new bill.
-            await TransactionCacheHelper.InvalidateRelatedCachesAsync(_cacheService, userId, today);
+            await TransactionCacheHelper.InvalidateRelatedCachesAsync(
+                _cacheService, userId, pendingTransactions.Select(t => t.Date).Append(today));
 
             _logger.LogInformation(
                 "Successfully processed billing cycle for credit card {AccountId}: {Count} transactions posted, total amount {Amount}",

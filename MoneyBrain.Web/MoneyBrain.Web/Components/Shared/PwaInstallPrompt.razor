@@ -7,8 +7,8 @@
 @implements IAsyncDisposable
 
 <div class="pwa-install-prompt" style="display: @(_showPrompt ? "block" : "none");">
-    <MudPaper Class="pwa-prompt-card" Elevation="8">
-        <div class="d-flex align-center gap-3 pa-4">
+    <MudPaper Class="pwa-prompt-card" Elevation="0" Outlined>
+        <div class="d-flex flex-wrap align-center gap-3 pa-4">
             <div class="pwa-icon">
                 <MudIcon Icon="@Icons.Material.Filled.GetApp" Size="Size.Large" Color="Color.Primary" />
             </div>
@@ -38,7 +38,7 @@
 </div>
 
 <div class="pwa-install-prompt" style="display: @(_showIosPrompt ? "block" : "none");">
-    <MudPaper Class="pwa-prompt-card" Elevation="8">
+    <MudPaper Class="pwa-prompt-card" Elevation="0" Outlined>
         <div class="pa-4">
             <div class="d-flex align-center gap-3 mb-3">
                 <div class="pwa-icon">
@@ -50,6 +50,7 @@
                     </MudText>
                 </div>
                 <MudIconButton Icon="@Icons.Material.Filled.Close" 
+                               aria-label="@L["Btn_Close"]"
                                Size="Size.Small" 
                                OnClick="DismissIosPrompt" />
             </div>
@@ -76,31 +77,18 @@
 
 <style>
     .pwa-install-prompt {
-        position: fixed;
-        bottom: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 9999;
+        margin: 1rem auto;
         max-width: 500px;
         width: calc(100% - 32px);
-        animation: slideUp 0.3s ease-out;
     }
 
-    @@keyframes slideUp {
-        from {
-            opacity: 0;
-            transform: translateX(-50%) translateY(20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
+    body:has(.mud-dialog) .pwa-install-prompt {
+        display: none !important;
     }
 
     .pwa-prompt-card {
         background: var(--mud-palette-surface);
         border-radius: 12px;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
     }
 
     .pwa-icon {
@@ -109,15 +97,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: var(--mud-palette-primary-lighten);
+        background: var(--mb-bg-primary);
         border-radius: 50%;
-    }
-
-    @@media (max-width: 600px) {
-        .pwa-install-prompt {
-            bottom: 10px;
-            width: calc(100% - 20px);
-        }
     }
 
     .ios-instructions {

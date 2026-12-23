@@ -22,14 +22,14 @@
 <PageTitle>@L["BalHistory_PageTitle"]</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge" Class="mt-4">
-    <MudText Typo="Typo.h4" Class="mb-4">@L["BalHistory_Header"]</MudText>
+    <MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@L["BalHistory_Header"]</MudText>
 
     <MudPaper Class="pa-4 mb-4">
         <MudGrid>
             <MudItem xs="12" sm="6" md="4">
                 <MudSelect T="int?" 
                            @bind-Value="_selectedAccountId"
-                           @bind-Value:after="LoadSingleAccountDataAsync"
+                           @bind-Value:after="LoadDataAsync"
                            Label="@L["Col_Account"]"
                            Variant="Variant.Outlined"
                            AnchorOrigin="Origin.BottomCenter">
@@ -86,7 +86,7 @@
             <MudItem xs="12" sm="6" md="3">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["BalHistory_CurrentBalance"]</MudText>
-                    <MudText Typo="Typo.h5" Color="@(_singleAccountHistory.CurrentBalance >= 0 ? Color.Success : Color.Error)">
+                    <MudText Typo="Typo.h5" HtmlTag="div" Color="@(_singleAccountHistory.CurrentBalance >= 0 ? Color.Success : Color.Error)">
                         @CurrencyFormattingService.FormatCurrency(_singleAccountHistory.CurrentBalance, _userSettings?.CurrencyCode ?? "USD")
                     </MudText>
                 </MudPaper>
@@ -94,14 +94,14 @@
             <MudItem xs="12" sm="6" md="3">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["BalHistory_OpeningBalance"]</MudText>
-                    <MudText Typo="Typo.h5">@CurrencyFormattingService.FormatCurrency(_singleAccountHistory.OpeningBalance, _userSettings?.CurrencyCode ?? "USD")</MudText>
+                    <MudText Typo="Typo.h5" HtmlTag="div">@CurrencyFormattingService.FormatCurrency(_singleAccountHistory.OpeningBalance, _userSettings?.CurrencyCode ?? "USD")</MudText>
                 </MudPaper>
             </MudItem>
             <MudItem xs="12" sm="6" md="3">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["BalHistory_Change"]</MudText>
-                    <MudText Typo="Typo.h5" Color="@(_singleAccountHistory.BalanceChange >= 0 ? Color.Success : Color.Error)">
-                        @(_singleAccountHistory.BalanceChange >= 0 ? "+" : "")@CurrencyFormattingService.FormatCurrency(Math.Abs(_singleAccountHistory.BalanceChange), _userSettings?.CurrencyCode ?? "USD")
+                    <MudText Typo="Typo.h5" HtmlTag="div" Color="@(_singleAccountHistory.BalanceChange >= 0 ? Color.Success : Color.Error)">
+                        @(_singleAccountHistory.BalanceChange >= 0 ? "+" : "-")@CurrencyFormattingService.FormatCurrency(Math.Abs(_singleAccountHistory.BalanceChange), _userSettings?.CurrencyCode ?? "USD")
                         <MudChip T="string" Size="Size.Small" Color="@(_singleAccountHistory.BalanceChange >= 0 ? Color.Success : Color.Error)">
                             @(_singleAccountHistory.PercentageChange >= 0 ? "+" : "")@_singleAccountHistory.PercentageChange.ToString("F1")%
                         </MudChip>
@@ -111,7 +111,7 @@
             <MudItem xs="12" sm="6" md="3">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["BalHistory_AverageBalance"]</MudText>
-                    <MudText Typo="Typo.h5">@CurrencyFormattingService.FormatCurrency(_singleAccountHistory.AverageBalance, _userSettings?.CurrencyCode ?? "USD")</MudText>
+                    <MudText Typo="Typo.h5" HtmlTag="div">@CurrencyFormattingService.FormatCurrency(_singleAccountHistory.AverageBalance, _userSettings?.CurrencyCode ?? "USD")</MudText>
                 </MudPaper>
             </MudItem>
         </MudGrid>
@@ -121,7 +121,7 @@
             <MudItem xs="12" sm="6">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.subtitle2" Color="Color.Default">@L["BalHistory_PeakBalance"]</MudText>
-                    <MudText Typo="Typo.h6" Color="Color.Success">
+                    <MudText Typo="Typo.h6" HtmlTag="div" Color="Color.Success">
                         @CurrencyFormattingService.FormatCurrency(_singleAccountHistory.PeakBalance, _userSettings?.CurrencyCode ?? "USD")
                     </MudText>
                 </MudPaper>
@@ -129,7 +129,7 @@
             <MudItem xs="12" sm="6">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.subtitle2" Color="Color.Default">@L["BalHistory_LowestBalance"]</MudText>
-                    <MudText Typo="Typo.h6" Color="@(_singleAccountHistory.LowestBalance >= 0 ? Color.Info : Color.Error)">
+                    <MudText Typo="Typo.h6" HtmlTag="div" Color="@(_singleAccountHistory.LowestBalance >= 0 ? Color.Info : Color.Error)">
                         @CurrencyFormattingService.FormatCurrency(_singleAccountHistory.LowestBalance, _userSettings?.CurrencyCode ?? "USD")
                     </MudText>
                 </MudPaper>
@@ -140,19 +140,16 @@
         @if (_singleAccountChartData.Any())
         {
             <MudPaper Class="pa-4 mb-4" Elevation="2">
-                <MudText Typo="Typo.h6" Class="mb-4">@_singleAccountHistory.AccountName - @L["BalHistory_BalanceTrend"]</MudText>
-                <MudChart ChartType="ChartType.Line" 
-                          ChartSeries="_singleAccountChartSeries" 
-                          XAxisLabels="_singleAccountChartData.Select(d => d.DateDisplay).ToArray()"
-                          Width="100%" 
-                          Height="400px"
-                          ChartOptions="_chartOptions" />
+                <ReportChart Title="@($"{_singleAccountHistory.AccountName} - {L["BalHistory_BalanceTrend"]}")"
+                             CurrencyCode="@(_userSettings?.CurrencyCode ?? "USD")" Type="ChartType.Line"
+                             Series="_singleAccountChartSeries" Options="_chartOptions"
+                             Labels="@_singleAccountChartData.Select(d => d.Date.ToString("d MMM")).ToArray()" />
             </MudPaper>
         }
 
         <!-- Snapshot Details Table -->
         <MudPaper Class="pa-4" Elevation="2">
-            <MudText Typo="Typo.h6" Class="mb-4">@L["BalHistory_BalanceSnapshots"]</MudText>
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-4">@L["BalHistory_BalanceSnapshots"]</MudText>
             <MudTable Items="_singleAccountHistory.Snapshots" 
                       Hover="true" 
                       Dense="true"
@@ -167,15 +164,15 @@
                 <RowTemplate>
                     <MudTd DataLabel="@L["Col_Date"]">@context.DateDisplay</MudTd>
                     <MudTd DataLabel="@L["Col_Balance"]" Style="text-align: right;">
-                        <span style="color: @(context.Balance >= 0 ? "green" : "red")">
+                        <span class="@(context.Balance >= 0 ? "mud-success-text" : "mud-error-text")">
                             @CurrencyFormattingService.FormatCurrency(context.Balance, _userSettings?.CurrencyCode ?? "USD")
                         </span>
                     </MudTd>
                     <MudTd DataLabel="@L["BalHistory_Change"]" Style="text-align: right;">
                         @if (context.ChangeFromPrevious.HasValue)
                         {
-                            <span style="color: @(context.ChangeFromPrevious.Value >= 0 ? "green" : "red")">
-                                @(context.ChangeFromPrevious.Value >= 0 ? "+" : "")@CurrencyFormattingService.FormatCurrency(Math.Abs(context.ChangeFromPrevious.Value), _userSettings?.CurrencyCode ?? "USD")
+                            <span class="@(context.ChangeFromPrevious.Value >= 0 ? "mud-success-text" : "mud-error-text")">
+                                @(context.ChangeFromPrevious.Value >= 0 ? "+" : "-")@CurrencyFormattingService.FormatCurrency(Math.Abs(context.ChangeFromPrevious.Value), _userSettings?.CurrencyCode ?? "USD")
                             </span>
                         }
                         else
@@ -186,7 +183,7 @@
                     <MudTd DataLabel="@L["BalHistory_PercentChange"]" Style="text-align: right;">
                         @if (context.PercentageChangeFromPrevious.HasValue)
                         {
-                            <span style="color: @(context.PercentageChangeFromPrevious.Value >= 0 ? "green" : "red")">
+                            <span class="@(context.PercentageChangeFromPrevious.Value >= 0 ? "mud-success-text" : "mud-error-text")">
                                 @(context.PercentageChangeFromPrevious.Value >= 0 ? "+" : "")@context.PercentageChangeFromPrevious.Value.ToString("F1")%
                             </span>
                         }
@@ -206,7 +203,7 @@
             <MudItem xs="12" sm="6" md="4">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["BalHistory_TotalCurrentBalance"]</MudText>
-                    <MudText Typo="Typo.h5" Color="@(_multiAccountHistory.TotalCurrentBalance >= 0 ? Color.Success : Color.Error)">
+                    <MudText Typo="Typo.h5" HtmlTag="div" Color="@(_multiAccountHistory.TotalCurrentBalance >= 0 ? Color.Success : Color.Error)">
                         @CurrencyFormattingService.FormatCurrency(_multiAccountHistory.TotalCurrentBalance, _userSettings?.CurrencyCode ?? "USD")
                     </MudText>
                 </MudPaper>
@@ -214,42 +211,38 @@
             <MudItem xs="12" sm="6" md="4">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["BalHistory_TotalOpeningBalance"]</MudText>
-                    <MudText Typo="Typo.h5">@CurrencyFormattingService.FormatCurrency(_multiAccountHistory.TotalOpeningBalance, _userSettings?.CurrencyCode ?? "USD")</MudText>
+                    <MudText Typo="Typo.h5" HtmlTag="div">@CurrencyFormattingService.FormatCurrency(_multiAccountHistory.TotalOpeningBalance, _userSettings?.CurrencyCode ?? "USD")</MudText>
                 </MudPaper>
             </MudItem>
             <MudItem xs="12" sm="6" md="4">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["BalHistory_TotalChange"]</MudText>
-                    <MudText Typo="Typo.h5" Color="@(_multiAccountHistory.TotalChange >= 0 ? Color.Success : Color.Error)">
-                        @(_multiAccountHistory.TotalChange >= 0 ? "+" : "")@CurrencyFormattingService.FormatCurrency(Math.Abs(_multiAccountHistory.TotalChange), _userSettings?.CurrencyCode ?? "USD")
+                    <MudText Typo="Typo.h5" HtmlTag="div" Color="@(_multiAccountHistory.TotalChange >= 0 ? Color.Success : Color.Error)">
+                        @(_multiAccountHistory.TotalChange >= 0 ? "+" : "-")@CurrencyFormattingService.FormatCurrency(Math.Abs(_multiAccountHistory.TotalChange), _userSettings?.CurrencyCode ?? "USD")
                     </MudText>
                 </MudPaper>
             </MudItem>
         </MudGrid>
 
         <!-- Multi-Account Comparison Chart -->
-        @if (_multiAccountChartData.Any())
+        @if (_multiAccountChartLabels.Length > 0)
         {
             <MudPaper Class="pa-4 mb-4" Elevation="2">
-                <MudText Typo="Typo.h6" Class="mb-4">@L["BalHistory_AccountBalancesOverTime"]</MudText>
-                <MudChart ChartType="ChartType.Line" 
-                          ChartSeries="_multiAccountChartSeries" 
-                          XAxisLabels="_multiAccountChartLabels"
-                          Width="100%" 
-                          Height="500px"
-                          ChartOptions="_chartOptions" />
+                <ReportChart Title="@L["BalHistory_AccountBalancesOverTime"]" CurrencyCode="@(_userSettings?.CurrencyCode ?? "USD")"
+                             Type="ChartType.Line" Series="_multiAccountChartSeries" Options="_chartOptions"
+                             Labels="_multiAccountChartLabels" />
             </MudPaper>
         }
 
         <!-- Account Summary Cards -->
-        <MudText Typo="Typo.h6" Class="mb-3">@L["BalHistory_AccountSummaries"]</MudText>
+        <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-3">@L["BalHistory_AccountSummaries"]</MudText>
         <MudGrid Class="mb-4">
             @foreach (var account in _multiAccountHistory.Accounts)
             {
                 <MudItem @key="account.AccountId" xs="12" sm="6" md="4">
                     <MudCard Elevation="2">
                         <MudCardContent>
-                            <MudText Typo="Typo.h6">@account.AccountName</MudText>
+                            <MudText Typo="Typo.h6" HtmlTag="h2">@account.AccountName</MudText>
                             <MudText Typo="Typo.body2" Color="Color.Default">@account.AccountSubType</MudText>
                             
                             <MudDivider Class="my-2" />
@@ -264,7 +257,7 @@
                                 <MudItem xs="6">
                                     <MudText Typo="Typo.body2">@L["BalHistory_Change"]:</MudText>
                                     <MudText Typo="Typo.body1" Color="@(account.BalanceChange >= 0 ? Color.Success : Color.Error)">
-                                        @(account.BalanceChange >= 0 ? "+" : "")@CurrencyFormattingService.FormatCurrency(Math.Abs(account.BalanceChange), _userSettings?.CurrencyCode ?? "USD")
+                                        @(account.BalanceChange >= 0 ? "+" : "-")@CurrencyFormattingService.FormatCurrency(Math.Abs(account.BalanceChange), _userSettings?.CurrencyCode ?? "USD")
                                     </MudText>
                                 </MudItem>
                                 <MudItem xs="6">
@@ -314,12 +307,12 @@
     
     private List<ChartSeries> _multiAccountChartSeries = [];
     private string[] _multiAccountChartLabels = [];
-    private List<BalanceSnapshotDto> _multiAccountChartData = [];
 
     private ChartOptions _chartOptions = new()
     {
-        YAxisTicks = 1000,
-        YAxisFormat = "C0",
+        YAxisTicks = 1,
+        MaxNumYAxisTicks = 5,
+        YAxisFormat = "N0",
         InterpolationOption = InterpolationOption.Straight,
         LineStrokeWidth = 2
     };
@@ -437,38 +430,15 @@
 
     private void PrepareMultiAccountChartData()
     {
-        if (_multiAccountHistory == null || !_multiAccountHistory.Accounts.Any())
-            return;
-
-        // Get all unique dates across all accounts
-        var allDates = _multiAccountHistory.Accounts
-            .SelectMany(a => a.Snapshots.Select(s => s.Date))
-            .Distinct()
-            .OrderBy(d => d)
-            .ToList();
-
-        _multiAccountChartLabels = allDates
-            .Select(d => d.ToString("MMM dd, yyyy"))
-            .ToArray();
-
-        _multiAccountChartSeries = new List<ChartSeries>();
-
-        foreach (var account in _multiAccountHistory.Accounts)
-        {
-            var seriesData = new List<double>();
-            
-            foreach (var date in allDates)
-            {
-                var snapshot = account.Snapshots.FirstOrDefault(s => s.Date == date);
-                seriesData.Add(snapshot != null ? (double)snapshot.Balance : 0);
-            }
-
-            _multiAccountChartSeries.Add(new ChartSeries
+        // The history service samples every account on the same ordered dates.
+        _multiAccountChartLabels = _multiAccountHistory?.Accounts.FirstOrDefault()?.Snapshots
+            .Select(s => s.Date.ToString("d MMM")).ToArray() ?? [];
+        _multiAccountChartSeries = _multiAccountHistory?.Accounts
+            .Select(account => new ChartSeries
             {
                 Name = account.AccountName,
-                Data = seriesData.ToArray()
-            });
-        }
+                Data = account.Snapshots.Select(s => (double)s.Balance).ToArray()
+            }).ToList() ?? [];
     }
 
     private async Task SelectAccount(int accountId)

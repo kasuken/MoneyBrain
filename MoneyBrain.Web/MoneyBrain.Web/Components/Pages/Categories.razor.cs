@@ -26,6 +26,8 @@ public partial class Categories
     private List<MonthlyBudget> _monthlyBudgets = [];
     private Dictionary<int, decimal> _actualSpending = new();
     private bool _isLoading = true;
+    private bool _loadingBudgets;
+    private int _budgetRequest;
     private string? _userId;
     private string _viewMode = "categories"; // "categories" or "budgets"
 
@@ -49,9 +51,9 @@ public partial class Categories
 
         if (!string.IsNullOrWhiteSpace(_userId))
         {
-            _userSettings = await SettingsService.GetSettingsAsync(_userId);
+            LoadToken.ThrowIfCancellationRequested();
+            _userSettings = await SettingsService.GetSettingsAsync(_userId, LoadToken);
             await LoadCategories();
-            await LoadBudgets();
         }
 
         _selectedMonthName = new DateTime(_selectedYear, _selectedMonth, 1).ToString("MMMM");
@@ -63,13 +65,16 @@ public partial class Categories
         if (string.IsNullOrWhiteSpace(_userId))
             return;
 
-        _categoryGroups = await CategoryService.GetCategoryGroupsAsync(_userId, includeCategories: true);
+        LoadToken.ThrowIfCancellationRequested();
+        _categoryGroups = await CategoryService.GetCategoryGroupsAsync(_userId, includeCategories: true, cancellationToken: LoadToken);
         
         // Auto-seed default categories if user has none
         if (_categoryGroups.Count == 0)
         {
-            await CategoryService.SeedDefaultCategoriesAsync(_userId);
-            _categoryGroups = await CategoryService.GetCategoryGroupsAsync(_userId, includeCategories: true);
+            LoadToken.ThrowIfCancellationRequested();
+            await CategoryService.SeedDefaultCategoriesAsync(_userId, LoadToken);
+            LoadToken.ThrowIfCancellationRequested();
+            _categoryGroups = await CategoryService.GetCategoryGroupsAsync(_userId, includeCategories: true, cancellationToken: LoadToken);
         }
     }
 
@@ -78,18 +83,22 @@ public partial class Categories
         if (string.IsNullOrWhiteSpace(_userId))
             return;
 
-        if (_showingDefaults)
-        {
-            _monthlyBudgets = await MonthlyBudgetService.GetDefaultBudgetsAsync(_userId);
-            // Load actual spending for current month to show overspending indicators
-            var now = DateTime.UtcNow;
-            _actualSpending = await MonthlyBudgetService.GetAllCategoriesActualSpendingAsync(_userId, now.Year, now.Month);
-        }
-        else
-        {
-            _monthlyBudgets = await MonthlyBudgetService.GetEffectiveBudgetsForMonthAsync(_userId, _selectedYear, _selectedMonth);
-            _actualSpending = await MonthlyBudgetService.GetAllCategoriesActualSpendingAsync(_userId, _selectedYear, _selectedMonth);
-        }
+        LoadToken.ThrowIfCancellationRequested();
+        var request = ++_budgetRequest;
+        _loadingBudgets = true;
+        var period = _showingDefaults ? DateTime.UtcNow : new DateTime(_selectedYear, _selectedMonth, 1);
+        var budgets = _showingDefaults
+            ? await MonthlyBudgetService.GetDefaultBudgetsAsync(_userId, LoadToken)
+            : await MonthlyBudgetService.GetEffectiveBudgetsForMonthAsync(_userId, period.Year, period.Month, LoadToken);
+        LoadToken.ThrowIfCancellationRequested();
+        if (request != _budgetRequest) return;
+
+        var spending = await MonthlyBudgetService.GetAllCategoriesActualSpendingAsync(_userId, period.Year, period.Month, LoadToken);
+        if (request != _budgetRequest) return;
+
+        _monthlyBudgets = budgets;
+        _actualSpending = spending;
+        _loadingBudgets = false;
     }
 
     private async Task ToggleDefaultView()
@@ -100,11 +109,11 @@ public partial class Categories
 
     private async Task SetViewMode(string mode)
     {
+        if (mode == _viewMode) return;
+
         _viewMode = mode;
-        if (mode == "budgets" && _monthlyBudgets.Count == 0)
-        {
+        if (mode == "budgets" && !_loadingBudgets)
             await LoadBudgets();
-        }
     }
 
     private async Task PreviousMonth()

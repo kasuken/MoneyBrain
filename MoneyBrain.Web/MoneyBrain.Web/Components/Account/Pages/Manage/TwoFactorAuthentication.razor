@@ -14,7 +14,7 @@
 <PageTitle>@L["Manage_2FA_PageTitle"]</PageTitle>
 
 <StatusMessage/>
-<h3>@L["Manage_2FA_Title"]</h3>
+<h2>@L["Manage_2FA_Title"]</h2>
 @if (canTrack)
 {
     if (is2faEnabled)
@@ -23,21 +23,21 @@
         {
             <div class="alert alert-danger">
                 <strong>@L["Manage_2FA_NoRecoveryCodes"]</strong>
-                <p>@L["Manage_2FA_GenerateCodesLink1"] <a href="Account/Manage/GenerateRecoveryCodes">@L["Manage_2FA_GenerateCodesLinkText"]</a> @L["Manage_2FA_GenerateCodesLink2"]</p>
+                <p>@L["Manage_2FA_GenerateCodesLink1"] <a href="Account/Manage/GenerateRecoveryCodes">@L["Manage_2FA_GenerateCodesLink2"]</a> @L["Manage_2FA_GenerateCodesLinkText"]</p>
             </div>
         }
         else if (recoveryCodesLeft == 1)
         {
             <div class="alert alert-danger">
                 <strong>@L["Manage_2FA_OneRecoveryCode"]</strong>
-                <p>@L["Manage_2FA_YouCan"] <a href="Account/Manage/GenerateRecoveryCodes">@L["Manage_2FA_GenerateCodesLinkText"]</a>.</p>
+                <p>@L["Manage_2FA_YouCan"] <a href="Account/Manage/GenerateRecoveryCodes">@L["Manage_2FA_GenerateCodesLink2"]</a>.</p>
             </div>
         }
         else if (recoveryCodesLeft <= 3)
         {
             <div class="alert alert-warning">
                 <strong>@(string.Format(L["Manage_2FA_FewRecoveryCodes"], recoveryCodesLeft))</strong>
-                <p>@L["Manage_2FA_YouShould"] <a href="Account/Manage/GenerateRecoveryCodes">@L["Manage_2FA_GenerateCodesLinkText"]</a>.</p>
+                <p>@L["Manage_2FA_YouShould"] <a href="Account/Manage/GenerateRecoveryCodes">@L["Manage_2FA_GenerateCodesLink2"]</a>.</p>
             </div>
         }
 
@@ -53,7 +53,7 @@
         <a href="Account/Manage/GenerateRecoveryCodes" class="btn btn-primary">@L["Manage_2FA_ResetCodes"]</a>
     }
 
-    <h4>@L["Manage_2FA_AuthenticatorApp"]</h4>
+    <h3>@L["Manage_2FA_AuthenticatorApp"]</h3>
     @if (!hasAuthenticator)
     {
         <a href="Account/Manage/EnableAuthenticator" class="btn btn-primary">@L["Manage_2FA_AddAuthenticator"]</a>

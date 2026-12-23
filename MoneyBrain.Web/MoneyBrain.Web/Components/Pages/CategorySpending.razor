@@ -19,7 +19,7 @@
 <PageTitle>@L["CatSpend_PageTitle"]</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
-    <MudText Typo="Typo.h4" Class="mb-4">
+    <MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">
         <MudIcon Icon="@Icons.Material.Filled.PieChart" Class="mr-2" />
         @L["CatSpend_Header"]
     </MudText>
@@ -62,8 +62,8 @@
             <MudItem xs="12" md="4">
                 <MudCard>
                     <MudCardContent>
-                        <MudText Typo="Typo.h6" Color="Color.Error">@L["CatSpend_TotalSpending"]</MudText>
-                        <MudText Typo="Typo.h4">@CurrencyFormattingService.FormatCurrency(_summary.TotalSpending, _userSettings?.CurrencyCode ?? "USD")</MudText>
+                        <MudText Typo="Typo.h6" HtmlTag="h2" Color="Color.Error">@L["CatSpend_TotalSpending"]</MudText>
+                        <MudText Typo="Typo.h4" HtmlTag="div">@CurrencyFormattingService.FormatCurrency(_summary.TotalSpending, _userSettings?.CurrencyCode ?? "USD")</MudText>
                         <MudText Typo="Typo.body2" Color="Color.Secondary">
                             @_summary.StartDate.ToString("MMM d") - @_summary.EndDate.ToString("MMM d, yyyy")
                         </MudText>
@@ -73,8 +73,8 @@
             <MudItem xs="12" md="4">
                 <MudCard>
                     <MudCardContent>
-                        <MudText Typo="Typo.h6" Color="Color.Info">@L["CatSpend_Categories"]</MudText>
-                        <MudText Typo="Typo.h4">@_summary.CategoryCount</MudText>
+                        <MudText Typo="Typo.h6" HtmlTag="h2" Color="Color.Info">@L["CatSpend_Categories"]</MudText>
+                        <MudText Typo="Typo.h4" HtmlTag="div">@_summary.CategoryCount</MudText>
                         <MudText Typo="Typo.body2" Color="Color.Secondary">@L["CatSpend_WithSpending"]</MudText>
                     </MudCardContent>
                 </MudCard>
@@ -82,8 +82,8 @@
             <MudItem xs="12" md="4">
                 <MudCard>
                     <MudCardContent>
-                        <MudText Typo="Typo.h6" Color="Color.Success">@L["CatSpend_Transactions"]</MudText>
-                        <MudText Typo="Typo.h4">@_summary.TotalTransactions</MudText>
+                        <MudText Typo="Typo.h6" HtmlTag="h2" Color="Color.Success">@L["CatSpend_Transactions"]</MudText>
+                        <MudText Typo="Typo.h4" HtmlTag="div">@_summary.TotalTransactions</MudText>
                         <MudText Typo="Typo.body2" Color="Color.Secondary">
                             @L["CatSpend_Avg"]: @(_summary.TotalTransactions > 0 ? CurrencyFormattingService.FormatCurrency(_summary.TotalSpending / _summary.TotalTransactions, _userSettings?.CurrencyCode ?? "USD") : "$0")
                         </MudText>
@@ -94,7 +94,7 @@
 
         <!-- Top Categories Chart -->
         <MudPaper Class="pa-4 mb-4">
-            <MudText Typo="Typo.h6" Class="mb-4">@string.Format(L["CatSpend_TopCategories"], _topCount)</MudText>
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-4">@string.Format(L["CatSpend_TopCategories"], _topCount)</MudText>
             <MudChart ChartType="ChartType.Donut"
                      InputData="@_chartData"
                      InputLabels="@_chartLabels"
@@ -105,7 +105,7 @@
 
         <!-- Detailed Category Table -->
         <MudPaper Class="pa-4">
-            <MudText Typo="Typo.h6" Class="mb-4">@L["CatSpend_AllCategories"]</MudText>
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-4">@L["CatSpend_AllCategories"]</MudText>
             <MudTable Items="@_summary.Categories" Hover="true" Dense="true" Striped="true">
                 <HeaderContent>
                     <MudTh>@L["Col_Category"]</MudTh>
@@ -113,7 +113,7 @@
                     <MudTh Style="text-align: right">@L["CatSpend_PercentOfTotal"]</MudTh>
                     <MudTh Style="text-align: center">@L["Col_Transactions"]</MudTh>
                     <MudTh Style="text-align: right">@L["CatSpend_AvgPerTransaction"]</MudTh>
-                    <MudTh></MudTh>
+                    <MudTh>@L["Lbl_Details"]</MudTh>
                 </HeaderContent>
                 <RowTemplate>
                     <MudTd DataLabel="@L["Col_Category"]">
@@ -137,10 +137,11 @@
                         @CurrencyFormattingService.FormatCurrency(context.AverageTransactionAmount, _userSettings?.CurrencyCode ?? "USD")
                     </MudTd>
                     <MudTd>
-                        <MudIconButton Icon="@Icons.Material.Filled.KeyboardArrowDown"
+                        <MudIconButton Icon="@(_expandedCategory == context ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)"
                                       Size="Size.Small"
                                       OnClick="@(() => ToggleCategoryDetails(context))"
-                                      aria-label="Expand details" />
+                                      aria-expanded="@(_expandedCategory == context ? "true" : "false")"
+                                      aria-label="@($"{L["Lbl_Details"]}: {context.CategoryName}")" />
                     </MudTd>
                 </RowTemplate>
                 <ChildRowContent>

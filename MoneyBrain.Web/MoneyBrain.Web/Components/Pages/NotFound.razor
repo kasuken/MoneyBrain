@@ -1,9 +1,11 @@
 ﻿@page "/not-found"
-@layout MainLayout
+@layout PublicLayout
 
 @using MoneyBrain.Web.Resources
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<SharedResource> L
 
-<h3>@L["Error_NotFound_Title"]</h3>
+<PageTitle>@L["Error_NotFound_Title"] | MoneyBrain</PageTitle>
+<h1>@L["Error_NotFound_Title"]</h1>
 <p>@L["Error_NotFound_Message"]</p>
+<a class="btn mb-btn-primary" href="/">@L["Nav_BackHome"]</a>

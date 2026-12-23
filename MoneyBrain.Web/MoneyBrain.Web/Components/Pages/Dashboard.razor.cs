@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.Localization;
-using MoneyBrain.Web.Application.Accounts;
-using MoneyBrain.Web.Application.Budgets;
 using MoneyBrain.Web.Application.Reporting.BudgetComparison;
 using MoneyBrain.Web.Application.Reporting.Cashflow;
 using MoneyBrain.Web.Application.Reporting.NetWorth;
@@ -19,17 +17,14 @@ namespace MoneyBrain.Web.Components.Pages;
 public partial class Dashboard
 {
     [Inject] private IStringLocalizer<SharedResource> L { get; set; } = default!;
-    [Inject] private IAccountService AccountService { get; set; } = default!;
+    [Inject] private ILogger<Dashboard> Logger { get; set; } = default!;
     [Inject] private IUserSettingsService SettingsService { get; set; } = default!;
     [Inject] private ICashflowService CashflowService { get; set; } = default!;
     [Inject] private INetWorthService NetWorthService { get; set; } = default!;
     [Inject] private IBudgetComparisonService BudgetComparisonService { get; set; } = default!;
-    [Inject] private IBudgetService BudgetService { get; set; } = default!;
     [Inject] private IEducationalTipService EducationalTipService { get; set; } = default!;
-    [Inject] private ITipPreferenceService TipPreferenceService { get; set; } = default!;
     [Inject] private AuthenticationStateProvider AuthStateProvider { get; set; } = default!;
     [Inject] private IDialogService DialogService { get; set; } = default!;
-    [Inject] private NavigationManager NavigationManager { get; set; } = default!;
     [Inject] private ICurrencyFormattingService CurrencyFormattingService { get; set; } = default!;
 
     private bool _loading = true;
@@ -38,7 +33,7 @@ public partial class Dashboard
     private UserSettings? _userSettings;
     
     private DateTime _periodStart;
-    private DateTime _periodEnd;
+    private bool _loadingMonth;
     
     private decimal _totalBalance;
     private decimal _periodChange;
@@ -47,11 +42,6 @@ public partial class Dashboard
     
     private decimal _pendingIncome;
     private decimal _pendingExpenses;
-    private decimal _pendingPeriodChange;
-    
-    private decimal _combinedIncome;
-    private decimal _combinedExpenses;
-    private decimal _combinedPeriodChange;
     
     // Chart data
     private List<ChartSeries> _incomeExpenseChartSeries = [];
@@ -71,14 +61,14 @@ public partial class Dashboard
     
     // Budget data
     private MonthlyBudgetComparisonDto? _budgetComparison;
-    private List<Budget> _activeBudgets = [];
+    private bool _budgetUnavailable;
+    private bool _loadingBudget;
 
     protected override async Task OnInitializedAsync()
     {
         // Set period to current month
         var today = DateTime.Today;
         _periodStart = new DateTime(today.Year, today.Month, 1);
-        _periodEnd = _periodStart.AddMonths(1).AddDays(-1);
         
         await LoadDataAsync();
         _loading = false;
@@ -109,8 +99,15 @@ public partial class Dashboard
         // Calculate net worth for total balance
         var netWorth = await NetWorthService.GetNetWorthSnapshotAsync(_userId, DateTime.Today);
         _totalBalance = netWorth.NetWorth;
-        
-        // Load cashflow data for the selected period
+
+        await LoadMonthAsync();
+        await LoadTrendDataAsync();
+    }
+
+    private async Task LoadMonthAsync()
+    {
+        if (string.IsNullOrEmpty(_userId)) return;
+
         var cashflow = await CashflowService.GetMonthCashflowAsync(_userId, _periodStart.Year, _periodStart.Month);
         _totalIncome = cashflow.TotalIncome;
         _totalExpenses = cashflow.TotalExpenses;
@@ -118,47 +115,49 @@ public partial class Dashboard
         
         _pendingIncome = cashflow.PendingIncome;
         _pendingExpenses = cashflow.PendingExpenses;
-        _pendingPeriodChange = cashflow.PendingNetCashflow;
-        
-        // Calculate combined totals (posted + pending)
-        _combinedExpenses = _totalExpenses + _pendingExpenses;
-        _combinedIncome = _totalIncome + _pendingIncome;
-        _combinedPeriodChange = _periodChange + _pendingPeriodChange;
-        
-        // Prepare chart data
+
         PrepareChartData(cashflow);
-        
-        // Load budget data for the selected period
         await LoadBudgetDataAsync();
-        
-        // Load trend data (last 6 months)
-        await LoadTrendDataAsync();
     }
     
     private async Task LoadBudgetDataAsync()
     {
-        if (string.IsNullOrEmpty(_userId)) return;
-        
+        if (string.IsNullOrEmpty(_userId) || _loadingBudget) return;
+
+        _loadingBudget = true;
+        _budgetUnavailable = false;
         try
         {
             _budgetComparison = await BudgetComparisonService.GetMonthlyBudgetComparisonAsync(
                 _userId, 
                 _periodStart.Year, 
                 _periodStart.Month);
-                
-            // Load active budgets for the current period
-            var periodBudgets = await BudgetService.GetBudgetsForPeriodAsync(_userId, _periodStart.Year, _periodStart.Month);
-            var defaultBudgets = await BudgetService.GetDefaultBudgetsAsync(_userId);
-            
-            // Use period-specific budgets if available, otherwise default budgets
-            _activeBudgets = periodBudgets.Any() ? periodBudgets : defaultBudgets;
         }
-        catch
+        catch (Exception ex) when (ex is System.Data.Common.DbException or InvalidOperationException or TimeoutException or IOException)
         {
-            // Budget comparison not available - this is okay
+            Logger.LogError(ex, "Unable to load budget comparison for {Month:yyyy-MM}", _periodStart);
+            _budgetUnavailable = true;
             _budgetComparison = null;
-            _activeBudgets = [];
         }
+        finally
+        {
+            _loadingBudget = false;
+        }
+    }
+
+    private async Task CreateBudgetAsync()
+    {
+        if (string.IsNullOrEmpty(_userId)) return;
+
+        var dialog = await DialogService.ShowAsync<BudgetDialog>(L["Budget_DialogCreateTitle"],
+            new DialogParameters<BudgetDialog>
+            {
+                { x => x.UserId, _userId },
+                { x => x.InitialPeriod, _periodStart }
+            },
+            new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true });
+        if (await dialog.Result is { Canceled: false })
+            await LoadBudgetDataAsync();
     }
     
     private async Task LoadTrendDataAsync()
@@ -166,7 +165,7 @@ public partial class Dashboard
         if (string.IsNullOrEmpty(_userId)) return;
         
         var endDate = DateTime.Today;
-        var startDate = endDate.AddMonths(-5).AddDays(1 - endDate.Day); // Start of month, 6 months ago
+        var startDate = new DateTime(endDate.Year, endDate.Month, 1).AddMonths(-5);
         
         // Load cashflow trend
         var cashflowData = await CashflowService.GetMonthlyCashflowAsync(_userId, startDate, endDate);
@@ -192,7 +191,7 @@ public partial class Dashboard
         {
             _hasTrendData = true;
             
-            _netWorthTrendLabels = netWorthHistory.Snapshots.Select(s => s.Date.ToString("MMM")).ToArray();
+            _netWorthTrendLabels = netWorthHistory.Snapshots.Select(s => s.Date.ToString("d MMM")).ToArray();
             _netWorthTrendSeries = new List<ChartSeries>
             {
                 new ChartSeries { Name = L["Nav_NetWorth"], Data = netWorthHistory.Snapshots.Select(s => (double)s.NetWorth).ToArray() }
@@ -200,25 +199,24 @@ public partial class Dashboard
         }
     }
 
-    private async Task PreviousMonth()
+    private async Task ChangeMonthAsync(int offset)
     {
-        _periodStart = _periodStart.AddMonths(-1);
-        _periodEnd = _periodStart.AddMonths(1).AddDays(-1);
-        await LoadDataAsync();
-    }
-
-    private async Task NextMonth()
-    {
-        if (_periodEnd >= DateTime.Today) return;
-        _periodStart = _periodStart.AddMonths(1);
-        _periodEnd = _periodStart.AddMonths(1).AddDays(-1);
-        if (_periodEnd > DateTime.Today) _periodEnd = DateTime.Today;
-        await LoadDataAsync();
+        if (_loadingMonth || _loadingBudget || _periodStart.AddMonths(offset) > DateTime.Today) return;
+        _loadingMonth = true;
+        _periodStart = _periodStart.AddMonths(offset);
+        try
+        {
+            await LoadMonthAsync();
+        }
+        finally
+        {
+            _loadingMonth = false;
+        }
     }
 
     private string FormatCurrency(decimal amount)
     {
-        var sign = amount >= 0 ? "+" : "-";
+        var sign = amount < 0 ? "-" : "";
         return $"{sign}{CurrencyFormattingService.FormatCurrency(Math.Abs(amount), _currencyCode)}";
     }
 
@@ -231,31 +229,11 @@ public partial class Dashboard
 
     private void PrepareChartData(MonthlyCashflowDto cashflow)
     {
-        // Prepare income vs expenses bar chart with confirmed and pending series
-        // "Dashboard_Amount" is appropriate for this single-category bar chart that shows all 4 series together for comparison
-        _incomeExpenseChartLabels = new[] { L["Dashboard_Amount"].Value };
+        _incomeExpenseChartLabels = [L["Dashboard_Income"], L["Dashboard_Expenses"]];
         _incomeExpenseChartSeries = new List<ChartSeries>
         {
-            new ChartSeries 
-            { 
-                Name = FormatChartLabel(L["Dashboard_Income"].Value, isPending: false),
-                Data = new double[] { (double)cashflow.TotalIncome } 
-            },
-            new ChartSeries 
-            { 
-                Name = FormatChartLabel(L["Dashboard_Income"].Value, isPending: true),
-                Data = new double[] { (double)_pendingIncome } 
-            },
-            new ChartSeries 
-            { 
-                Name = FormatChartLabel(L["Dashboard_Expenses"].Value, isPending: false),
-                Data = new double[] { (double)cashflow.TotalExpenses } 
-            },
-            new ChartSeries 
-            { 
-                Name = FormatChartLabel(L["Dashboard_Expenses"].Value, isPending: true),
-                Data = new double[] { (double)_pendingExpenses } 
-            }
+            new() { Name = L["Status_Posted"], Data = [(double)_totalIncome, (double)_totalExpenses] },
+            new() { Name = L["Status_Pending"], Data = [(double)_pendingIncome, (double)_pendingExpenses] }
         };
         
         // Prepare expense category pie chart (top 5 categories)
@@ -264,30 +242,16 @@ public partial class Dashboard
             .Take(5)
             .ToList();
         
-        if (topCategories.Any())
-        {
-            _categoryPieData = topCategories.Select(c => (double)c.Amount).ToArray();
-            _categoryPieLabels = topCategories.Select(c => c.CategoryName).ToArray();
-        }
-        else
-        {
-            _categoryPieData = new double[] { 1 };
-            _categoryPieLabels = new[] { L["Dashboard_NoExpenses"].Value };
-        }
+        _categoryPieData = topCategories.Select(c => (double)c.Amount).ToArray();
+        _categoryPieLabels = topCategories.Select(c => c.CategoryName).ToArray();
     }
-    
-    private string FormatChartLabel(string label, bool isPending)
+
+    private readonly ChartOptions _chartOptions = new()
     {
-        var suffix = isPending ? L["Dashboard_Pending"].Value : L["Dashboard_Confirmed"].Value;
-        return $"{label} ({suffix})";
-    }
-    
-    private string GetBudgetHealthClass(decimal percentageUsed) => percentageUsed switch
-    {
-        <= 75 => "income",
-        <= 90 => "info",
-        <= 100 => "",
-        _ => "expense"
+        YAxisTicks = 1,
+        MaxNumYAxisTicks = 5,
+        LineStrokeWidth = 3,
+        ChartPalette = ["#087443", "#405778", "#1759A0", "#894600", "#B42336"]
     };
     
     private string GetCategoryIcon(string category) => category switch

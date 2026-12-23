@@ -8,6 +8,9 @@
 @inject IStringLocalizer<SharedResource> L
 
 <MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6" HtmlTag="h2">@MudDialog.Title</MudText>
+    </TitleContent>
     <DialogContent>
         <MudStack Spacing="3">
             <MudText Typo="Typo.body2" Class="mb-2">
@@ -24,7 +27,7 @@
                 {
                     <MudPaper @key="group.Id" Class="pa-3" Outlined="true">
                         <MudStack Spacing="2">
-                            <div class="d-flex align-center justify-space-between">
+                            <div class="d-flex flex-wrap align-center justify-space-between">
                                 <MudCheckBox T="bool" 
                                              Value="@IsGroupFullySelected(group.Id)"
                                              ValueChanged="@((bool value) => ToggleGroup(group.Id, value))"
@@ -54,6 +57,8 @@
                             
                             <MudButton Size="Size.Small" 
                                        Variant="Variant.Text"
+                                       aria-expanded="@(IsGroupExpanded(group.Id) ? "true" : "false")"
+                                       aria-label="@($"{(IsGroupExpanded(group.Id) ? L["AddCatBudgetDlg_HideCategories"] : L["AddCatBudgetDlg_ShowCategories"])}: {group.Name}")"
                                        OnClick="@(() => ToggleGroupExpansion(group.Id))">
                                 @(IsGroupExpanded(group.Id) ? L["AddCatBudgetDlg_HideCategories"] : L["AddCatBudgetDlg_ShowCategories"])
                             </MudButton>
@@ -72,16 +77,16 @@
                              Min="0"
                              Step="0.01M"
                              Adornment="Adornment.Start"
-                             AdornmentText="$"
+                             AdornmentText="@CurrencyCode"
                              HelperText="@L["AddCatBudgetDlg_DefaultAmountHelper"]" />
 
-            <MudSwitch @bind-Value="_allowRollover" 
-                       Label="@L["BudgetAsgnDlg_AllowRollover"]" 
-                       Color="Color.Primary">
-                <MudText Typo="Typo.caption" Style="color: var(--mb-text-muted);">
+            <div>
+                <MudSwitch @bind-Value="_allowRollover" Label="@L["BudgetAsgnDlg_AllowRollover"]"
+                           aria-describedby="rollover-hint" Color="Color.Primary" />
+                <MudText Typo="Typo.caption" HtmlTag="p" id="rollover-hint" Color="Color.Secondary">
                     @L["BudgetAsgnDlg_RolloverDesc"]
                 </MudText>
-            </MudSwitch>
+            </div>
             
             <MudTextField @bind-Value="_notes" 
                           Label="@L["AddCatBudgetDlg_Notes"]" 
@@ -114,6 +119,8 @@
     
     [Parameter] public List<Category> AvailableCategories { get; set; } = [];
     [Parameter] public string UserId { get; set; } = string.Empty;
+    /// <summary>Currency of the parent budget.</summary>
+    [Parameter, EditorRequired] public string CurrencyCode { get; set; } = string.Empty;
     [Parameter] public int BudgetId { get; set; }
     [Parameter] public bool IsNewBudget { get; set; }
 
@@ -184,8 +191,6 @@
                 _selectedCategoryIds.Remove(category.Id);
             }
         }
-        
-        InvokeAsync(StateHasChanged);
     }
 
     private void ToggleCategory(int categoryId, bool selected)
@@ -194,8 +199,6 @@
             _selectedCategoryIds.Add(categoryId);
         else
             _selectedCategoryIds.Remove(categoryId);
-            
-        InvokeAsync(StateHasChanged);
     }
 
     private void Cancel()

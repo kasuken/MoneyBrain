@@ -96,6 +96,7 @@ public partial class Accounts
         var parameters = new DialogParameters<AccountDialog>
         {
             { x => x.UserId, _userId },
+            { x => x.CurrencyCode, _currencyCode },
             { x => x.IsNew, true }
         };
 
@@ -115,6 +116,7 @@ public partial class Accounts
         var parameters = new DialogParameters<AccountDialog>
         {
             { x => x.UserId, _userId },
+            { x => x.CurrencyCode, _currencyCode },
             { x => x.Account, account },
             { x => x.IsNew, false }
         };
@@ -160,7 +162,7 @@ public partial class Accounts
 
     private string FormatCurrency(decimal amount)
     {
-        var sign = amount >= 0 ? "+" : "-";
+        var sign = amount >= 0 ? "" : "-";
         return $"{sign}{CurrencyFormattingService.FormatCurrency(Math.Abs(amount), _currencyCode)}";
     }
 
@@ -233,7 +235,7 @@ public partial class Accounts
         return $"Includes {qualifier} transactions. Click to view this month's transactions.";
     }
 
-    private void ViewMonthlyTransactions(AccountWithBalance account)
+    private static string MonthlyTransactionsUrl(AccountWithBalance account)
     {
         var now = DateTime.Now;
         var startDate = new DateTime(now.Year, now.Month, 1);
@@ -245,7 +247,7 @@ public partial class Accounts
         
         // Navigate to transactions page with filters for this account's expenses this month
         var url = $"/transactions?accountId={account.Id}&startDate={startDate:yyyy-MM-dd}&endDate={endDate:yyyy-MM-dd}&status={status}";
-        NavigationManager.NavigateTo(url);
+        return url;
     }
 
     private record AccountWithBalance(MoneyBrain.Web.Domain.Entities.Account Account, decimal CurrentBalance, MonthlySpendingSummary? SpendingSummary)

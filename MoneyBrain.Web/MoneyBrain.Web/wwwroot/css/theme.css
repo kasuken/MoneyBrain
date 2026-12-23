@@ -3,8 +3,8 @@
 
 :root {
     /* Primary Colors */
-    --mb-primary: #1DB954;          /* Vibrant green for positive/income */
-    --mb-primary-dark: #169c46;
+    --mb-primary: #087443;
+    --mb-primary-dark: #055932;
     --mb-primary-light: #e8f9ed;
     
     /* Secondary Colors */
@@ -12,14 +12,14 @@
     --mb-secondary-light: #4A5568;
     
     /* Accent Colors */
-    --mb-accent: #667EEA;           /* Purple-blue for accents */
+    --mb-accent: #405778;
     --mb-accent-light: #EBF4FF;
     
     /* Semantic Colors */
-    --mb-success: #1DB954;
-    --mb-danger: #E53E3E;           /* Red for expenses/negative */
-    --mb-warning: #F6AD55;
-    --mb-info: #4299E1;
+    --mb-success: var(--mb-primary);
+    --mb-danger: #B42336;
+    --mb-warning: #894600;
+    --mb-info: #1759A0;
     
     /* Background Colors */
     --mb-bg-primary: #F7FAFC;       /* Light gray background */
@@ -28,8 +28,8 @@
     
     /* Text Colors */
     --mb-text-primary: #1A202C;
-    --mb-text-secondary: #718096;
-    --mb-text-muted: #A0AEC0;
+    --mb-text-secondary: #475569;
+    --mb-text-muted: #536478;
     
     /* Border Colors */
     --mb-border: #E2E8F0;
@@ -48,11 +48,55 @@
 
 /* Global Styles */
 body {
-    font-family: 'Inter', -apple-system, BlazorMicrosoft, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-family: system-ui, 'Segoe UI', sans-serif;
     background-color: var(--mb-bg-primary);
     color: var(--mb-text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+.mb-skip {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 1500;
+    padding: 0.75rem 1rem;
+    background: white;
+    color: var(--mb-primary-dark);
+    transform: translateY(-150%);
+}
+
+.mb-skip:focus {
+    transform: none;
+}
+
+html {
+    scroll-padding-block-start: 5rem;
+}
+
+/* FocusOnNavigate announces the page title; it is not an interactive control. */
+h1[tabindex="-1"]:focus {
+    outline: none;
+}
+
+body :is(a, button, input, select, textarea, summary, [tabindex]:not(h1), .mud-button-root):focus-visible,
+body .mud-input-control:has(input:focus-visible) .mud-input-outlined-border {
+    outline: 3px solid #075baa !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px white;
+}
+
+body .mud-input-control input:focus-visible {
+    outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 /* Override MudBlazor theme */
@@ -85,11 +129,6 @@ body {
     border: 1px solid var(--mb-border-light);
 }
 
-.mud-card:hover {
-    box-shadow: var(--mb-shadow-md) !important;
-    transition: box-shadow 0.2s ease-in-out;
-}
-
 /* Custom Card Classes */
 .mb-card {
     background: var(--mb-bg-card);
@@ -97,11 +136,6 @@ body {
     padding: 1.5rem;
     box-shadow: var(--mb-shadow);
     border: 1px solid var(--mb-border-light);
-    transition: all 0.2s ease-in-out;
-}
-
-.mb-card:hover {
-    box-shadow: var(--mb-shadow-md);
 }
 
 .mb-card-stat {
@@ -110,23 +144,6 @@ body {
     padding: 1.25rem 1.5rem;
     box-shadow: var(--mb-shadow-sm);
     border: 1px solid var(--mb-border-light);
-    border-left: 4px solid var(--mb-primary);
-}
-
-.mb-card-stat.expense {
-    border-left-color: var(--mb-danger);
-}
-
-.mb-card-stat.income {
-    border-left-color: var(--mb-success);
-}
-
-.mb-card-stat.info {
-    border-left-color: var(--mb-info);
-}
-
-.mb-card-stat.warning {
-    border-left-color: var(--mb-warning);
 }
 
 /* Account/Wallet Cards */
@@ -159,22 +176,22 @@ body {
 }
 
 .mb-account-icon.bank {
-    background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+    background: var(--mb-accent);
     color: white;
 }
 
 .mb-account-icon.cash {
-    background: linear-gradient(135deg, #1DB954 0%, #169c46 100%);
+    background: var(--mb-primary);
     color: white;
 }
 
 .mb-account-icon.credit {
-    background: linear-gradient(135deg, #F6AD55 0%, #ED8936 100%);
+    background: var(--mb-warning);
     color: white;
 }
 
 .mb-account-icon.investment {
-    background: linear-gradient(135deg, #4299E1 0%, #3182CE 100%);
+    background: var(--mb-info);
     color: white;
 }
 
@@ -201,6 +218,8 @@ body {
 }
 
 .mb-amount {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
     font-size: 1.5rem;
     font-weight: 700;
 }
@@ -461,6 +480,8 @@ body {
 /* Section Headers */
 .mb-section-header {
     display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 1.5rem;
@@ -524,7 +545,7 @@ body {
 
 .mb-grid-accounts {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 450px), 1fr));
     gap: 1rem;
 }
 
@@ -535,12 +556,99 @@ body {
 }
 
 @media (max-width: 768px) {
-    .mb-grid-accounts {
-        grid-template-columns: 1fr;
+    .mb-grid-accounts, .mb-grid-charts {
+        grid-template-columns: minmax(0, 1fr);
     }
-    
-    .mb-grid-charts {
-        grid-template-columns: 1fr;
+}
+
+.mb-grid-accounts > *, .mb-grid-charts > *, .mb-section-header > *,
+.mb-setup-wizard .mud-stack > *, .mb-category-groups .mud-stack > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.mb-account-heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.mb-account-heading > :first-child {
+    flex-basis: 9rem;
+}
+
+.mb-account-heading .mb-account-name, .mb-account-spending {
+    display: block;
+    text-align: start;
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    text-decoration: none;
+    width: 100%;
+}
+
+.mb-account-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.mb-account-name:hover {
+    text-decoration: underline;
+}
+
+.mb-grid-accounts .mud-chip {
+    max-width: 100%;
+    white-space: normal;
+    height: auto !important;
+    min-height: 22px;
+}
+
+.mb-setup-wizard .mud-dialog-title h2 {
+    font-size: 1rem;
+    font-weight: 650;
+    margin: 0;
+}
+
+@media (max-width: 599px) {
+    .mb-grid-accounts .mb-account-icon {
+        display: none !important;
+    }
+
+    .mb-account-heading .text-end {
+        text-align: start !important;
+    }
+
+    .mb-account-heading > :first-child {
+        flex-basis: 100%;
+    }
+
+    .mb-setup-steps > div {
+        display: flex;
+        align-items: center;
+        text-align: start !important;
+        gap: 0.75rem;
+    }
+
+    .mb-setup-steps .mud-typography {
+        margin-top: 0 !important;
+    }
+
+    .mb-setup-wizard.mud-dialog {
+        width: calc(100% - 24px);
+        max-height: calc(100dvh - 24px);
+        margin: 12px;
+    }
+
+    .mb-setup-wizard .mud-dialog-actions {
+        padding: 12px 16px;
+    }
+
+    .mb-setup-wizard .mud-dialog-actions .mb-btn-primary {
+        padding-inline: 12px !important;
     }
 }
 
@@ -599,15 +707,30 @@ body {
     font-size: 1rem;
 }
 
-/* Header Nav Links */
+/* Bootstrap and MudBlazor define different widths for the same lg utilities. */
 .mb-header-nav {
-    display: flex;
+    display: none;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.25rem;
+    font-size: 0.9375rem;
 }
 
-.mb-header-nav-link {
-    padding: 0.5rem 1rem;
+@media (min-width: 80rem) {
+    .mb-header-nav {
+        display: flex;
+    }
+
+    .mud-appbar .mb-nav-toggle, .mud-drawer.mb-nav-drawer, .mb-nav-drawer + .mud-drawer-overlay {
+        display: none;
+    }
+}
+
+.mb-header-nav-link, .mb-header-nav .mb-report-menu .mud-button-root {
+    padding: 0.625rem 0.65rem;
+    font-size: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    border-radius: 0;
     font-weight: 600;
     color: var(--mb-text-secondary);
     text-decoration: none;
@@ -619,36 +742,14 @@ body {
     color: var(--mb-primary);
 }
 
-.mb-header-nav-link.active {
+.mb-header-nav-link.active, .mb-report-menu.active .mud-button-root {
     color: var(--mb-primary);
     border-bottom-color: var(--mb-primary);
 }
 
-/* User Menu */
-.mb-user-menu {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    cursor: pointer;
-    padding: 0.5rem;
-    border-radius: var(--mb-radius);
-    transition: background 0.15s ease-in-out;
-}
-
-.mb-user-menu:hover {
-    background: var(--mb-bg-primary);
-}
-
-.mb-user-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--mb-accent) 0%, #764BA2 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: 600;
+.mb-user-name {
+    max-width: min(85vw, 22rem);
+    overflow-wrap: anywhere;
 }
 
 /* Animation */
@@ -685,13 +786,3 @@ body {
 .pulse {
     animation: pulse 2s ease-in-out infinite;
 }
-
-/* Chart series color customization
- * NOTE: This nth-child approach is fragile but necessary.
- * MudBlazor charts don't support custom CSS classes per series (known limitation).
- * This is acceptable for now given the constraint.
- */
-.mud-chart-serie:nth-child(1) { fill: var(--mb-success); } /* Confirmed Income */
-.mud-chart-serie:nth-child(2) { fill: var(--mb-warning); opacity: 0.8; } /* Pending Income */
-.mud-chart-serie:nth-child(3) { fill: var(--mb-danger); } /* Confirmed Expenses */
-.mud-chart-serie:nth-child(4) { fill: var(--mb-warning); opacity: 0.7; } /* Pending Expenses */

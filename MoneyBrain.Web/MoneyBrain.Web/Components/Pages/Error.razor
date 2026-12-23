@@ -1,13 +1,15 @@
 ﻿@page "/Error"
 @using System.Diagnostics
+@using Microsoft.AspNetCore.Diagnostics
+@layout PublicLayout
+@attribute [ExcludeFromInteractiveRouting]
 @using MoneyBrain.Web.Resources
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<SharedResource> L
 
-<PageTitle>@L["Error_PageTitle"]</PageTitle>
-
-<h1 class="text-danger">@L["Error_Title"]</h1>
-<h2 class="text-danger">@L["Error_Message"]</h2>
+<PageTitle>@L["Error_Title"] | MoneyBrain</PageTitle>
+<h1>@L["Error_Title"]</h1>
+<p>@L["Error_Message"]</p>
 
 @if (ShowRequestId)
 {
@@ -16,13 +18,11 @@
     </p>
 }
 
-<h3>@L["Error_DevModeTitle"]</h3>
-<p>
-    @L["Error_DevModeInfo"]
-</p>
-<p>
-    @L["Error_DevModeWarning"]
-</p>
+<a class="btn mb-btn-primary" href="/">@L["Nav_BackHome"]</a>
+@if (RetryPath is not null)
+{
+    <a class="ms-3" href="@RetryPath">@L["Btn_Retry"]</a>
+}
 
 @code{
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
@@ -30,7 +30,18 @@
     private string? RequestId { get; set; }
     private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
 
-    protected override void OnInitialized() =>
+    private string? RetryPath { get; set; }
+
+    protected override void OnInitialized()
+    {
         RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+        if (HttpContext?.Features.Get<IExceptionHandlerPathFeature>() is { } error &&
+            HttpMethods.IsGet(HttpContext.Request.Method) && error.Path.StartsWith('/') &&
+            !error.Path.StartsWith("//") && !error.Path.Contains('\\') &&
+            !error.Path.Equals("/Error", StringComparison.OrdinalIgnoreCase))
+        {
+            RetryPath = error.Path;
+        }
+    }
 
 }

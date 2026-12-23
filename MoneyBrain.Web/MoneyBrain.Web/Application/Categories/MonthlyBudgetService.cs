@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using MoneyBrain.Web.Application.Budgets;
 using MoneyBrain.Web.Data;
 using MoneyBrain.Web.Domain.Entities;
-using MoneyBrain.Web.Domain.Enums;
 
 namespace MoneyBrain.Web.Application.Categories;
 
@@ -217,72 +217,18 @@ public class MonthlyBudgetService : IMonthlyBudgetService
     /// <inheritdoc />
     public async Task<decimal> GetCategoryActualSpendingAsync(int categoryId, string userId, int year, int month, CancellationToken cancellationToken = default)
     {
-        var startDate = new DateTime(year, month, 1);
-        var endDate = startDate.AddMonths(1).AddDays(-1);
-
         await using var context = await _contextFactory.CreateDbContextAsync(cancellationToken);
-        var transactionExpenses = await context.Transactions
-            .Where(t => t.CategoryId == categoryId &&
-                       t.UserId == userId &&
-                       t.Status == TransactionStatus.Posted &&
-                       t.Date >= startDate && t.Date <= endDate &&
-                       t.Amount < 0)
-            .SumAsync(t => -t.Amount, cancellationToken);
-
-        var splitExpenses = await context.TransactionSplits
-            .Include(ts => ts.Transaction)
-            .Where(ts => ts.CategoryId == categoryId &&
-                        ts.Transaction.UserId == userId &&
-                        ts.Transaction.Status == TransactionStatus.Posted &&
-                        ts.Transaction.Date >= startDate && ts.Transaction.Date <= endDate &&
-                        ts.Amount < 0)
-            .SumAsync(ts => -ts.Amount, cancellationToken);
-
-        return transactionExpenses + splitExpenses;
+        var actual = await BudgetActual.ForMonth(context, userId, year, month, categoryId)
+            .SingleOrDefaultAsync(cancellationToken);
+        return actual?.Amount ?? 0m;
     }
 
     /// <inheritdoc />
     public async Task<Dictionary<int, decimal>> GetAllCategoriesActualSpendingAsync(string userId, int year, int month, CancellationToken cancellationToken = default)
     {
-        var startDate = new DateTime(year, month, 1);
-        var endDate = startDate.AddMonths(1).AddDays(-1);
-
-        var result = new Dictionary<int, decimal>();
-
         await using var context = await _contextFactory.CreateDbContextAsync(cancellationToken);
-        var transactionExpenses = await context.Transactions
-            .Where(t => t.CategoryId != null &&
-                       t.UserId == userId &&
-                       t.Status == TransactionStatus.Posted &&
-                       t.Date >= startDate && t.Date <= endDate &&
-                       t.Amount < 0)
-            .GroupBy(t => t.CategoryId!.Value)
-            .Select(g => new { CategoryId = g.Key, Amount = g.Sum(t => -t.Amount) })
-            .ToListAsync(cancellationToken);
-
-        foreach (var item in transactionExpenses)
-            result[item.CategoryId] = item.Amount;
-
-        var splitExpenses = await context.TransactionSplits
-            .Include(ts => ts.Transaction)
-            .Where(ts => ts.CategoryId != null &&
-                        ts.Transaction.UserId == userId &&
-                        ts.Transaction.Status == TransactionStatus.Posted &&
-                        ts.Transaction.Date >= startDate && ts.Transaction.Date <= endDate &&
-                        ts.Amount < 0)
-            .GroupBy(ts => ts.CategoryId!.Value)
-            .Select(g => new { CategoryId = g.Key, Amount = g.Sum(ts => -ts.Amount) })
-            .ToListAsync(cancellationToken);
-
-        foreach (var item in splitExpenses)
-        {
-            if (result.ContainsKey(item.CategoryId))
-                result[item.CategoryId] += item.Amount;
-            else
-                result[item.CategoryId] = item.Amount;
-        }
-
-        return result;
+        return await BudgetActual.ForMonth(context, userId, year, month)
+            .ToDictionaryAsync(actual => actual.CategoryId, actual => actual.Amount, cancellationToken);
     }
 
     /// <summary>

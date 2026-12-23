@@ -18,7 +18,7 @@
 <PageTitle>@L["BalHist_PageTitle"] - MoneyBrain</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4 mb-8">
-    <MudText Typo="Typo.h4" GutterBottom="true">@L["BalHist_Title"]</MudText>
+    <MudText Typo="Typo.h4" HtmlTag="h1" GutterBottom="true">@L["BalHist_Title"]</MudText>
     <MudText Typo="Typo.body1" Color="Color.Secondary" Class="mb-6">
         @L["BalHist_Subtitle"]
     </MudText>
@@ -191,6 +191,7 @@
     private List<Account> _accounts = new();
     private List<AccountBalanceSnapshot> _snapshots = new();
     private Account? _selectedAccount;
+    [SupplyParameterFromQuery(Name = "accountId")] private int? InitialAccountId { get; set; }
     private DateTime? _startDate;
     private DateTime? _endDate;
     private bool _isLoading = true;
@@ -211,6 +212,12 @@
         }
 
         await LoadAccounts();
+        if (InitialAccountId.HasValue)
+        {
+            _selectedAccount = _accounts.FirstOrDefault(a => a.Id == InitialAccountId);
+            if (_selectedAccount is not null)
+                await LoadBalanceHistory();
+        }
     }
 
     private async Task LoadAccounts()

@@ -1,0 +1,93 @@
+.dashboard {
+    max-width: 1240px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+h1, h2, h3 {
+    margin: 0;
+    font-weight: 650;
+}
+
+h1, h3 {
+    font-size: 1rem;
+}
+
+h1, dt, .plans, .pending {
+    color: var(--mb-text-secondary);
+}
+
+h2 {
+    font-size: 1.25rem;
+}
+
+.balance {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+}
+
+.month, .line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.month {
+    margin: 1rem 0 0.75rem -0.75rem;
+}
+
+.month h2 {
+    min-width: min(11rem, 52vw);
+    text-align: center;
+}
+
+.line {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.line > :last-child:not(:only-child) {
+    margin-inline-start: auto;
+    text-align: end;
+}
+
+dl, dd, .plans {
+    margin: 0;
+}
+
+dl .line, .plans {
+    margin-block: 0.625rem;
+}
+
+dt, dd {
+    font-weight: 500;
+}
+
+dd {
+    font-weight: 650;
+}
+
+.plans {
+    font-size: 0.875rem;
+}
+
+.pending, .category {
+    margin-top: 0.875rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--mb-border);
+}
+
+.over {
+    color: var(--mb-danger);
+}
+
+@media (max-width: 599px) {
+    .dashboard .mb-card, .dashboard .mb-chart-container {
+        padding: 1rem;
+    }
+
+    .mb-grid-charts {
+        gap: 1rem;
+    }
+}

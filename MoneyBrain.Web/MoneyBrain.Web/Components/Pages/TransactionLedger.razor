@@ -1,0 +1,154 @@
+@using MoneyBrain.Web.Domain.Enums
+@inject IStringLocalizer<SharedResource> L
+
+<div class="ledger">
+    <MudDataGrid T="Transaction" Items="Items" Dense Hover Breakpoint="Breakpoint.None"
+                 Groupable GroupExpanded RowsPerPage="50" SelectOnRowClick="false">
+        <GroupTemplate>
+            <MudButton Class="ledger-group" Size="Size.Small" aria-expanded="@(context.Expanded ? "true" : "false")"
+                       StartIcon="@(context.Expanded ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)"
+                       OnClick="@(() => context.DataGrid.ToggleGroupExpand(context.Title, context.KeyPath, !context.Expanded))">
+                @(context.Grouping.Key is DateTime date ? date.ToString("D") : $"{context.Title}: {context.Grouping.Key}")
+            </MudButton>
+        </GroupTemplate>
+        <Columns>
+            <TemplateColumn CellClass="ledger-select" HeaderClass="ledger-select" Sortable="false" Groupable="false">
+                <HeaderTemplate>
+                    <MudCheckBox T="bool" Value="@AllSelected" ValueChanged="SelectAll" Dense Disabled="@(_selectableCount == 0)"
+                                 aria-label="@L["Trans_SelectAllMatches"]" />
+                </HeaderTemplate>
+                <CellTemplate>
+                    <MudCheckBox T="bool" Value="@Selected.Contains(context.Item.Id)" Dense
+                                 ValueChanged="@(() => ToggleSelection(context.Item))" Disabled="@Locked(context.Item)"
+                                 aria-label="@Describe(L["Lbl_Select"], context.Item)" />
+                </CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn Property="t => t.Date" Title="@L["Col_Date"]" Format="d" Grouping GroupExpanded CellClass="ledger-date" />
+            <PropertyColumn Property="t => t.Account.Name" Title="@L["Col_Account"]" />
+            <TemplateColumn Title="@L["Col_Payee"]">
+                <CellTemplate>
+                    <button type="button" class="ledger-payee" aria-haspopup="dialog" @onclick="@(() => _detail = context.Item)">
+                        @if (context.Item.IsRecurring)
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.Loop" Size="Size.Small" Color="Color.Info" Title="@L["Trans_RecurringTransaction"]" />
+                        }
+                        @Payee(context.Item)
+                    </button>
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn Title="@L["Col_Category"]">
+                <CellTemplate>@CategoryName(context.Item)</CellTemplate>
+            </TemplateColumn>
+            <PropertyColumn Property="t => t.Memo" Title="@L["Col_Memo"]" HeaderClass="ledger-memo" CellClass="ledger-memo" />
+            <TemplateColumn Title="@L["Col_Amount"]" HeaderClass="ledger-value" CellClass="ledger-value" Sortable SortBy="t => t.Amount">
+                <CellTemplate><TransactionAmount Amount="context.Item.Amount" CurrencyCode="@CurrencyCode" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn Title="@L["Col_Status"]">
+                <CellTemplate><TransactionStatusBadge Item="@context.Item" /></CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn Title="@L["Col_Actions"]" Sortable="false" CellClass="ledger-actions">
+                <CellTemplate>
+                    @if (Locked(context.Item))
+                    {
+                        <MudIcon Icon="@Icons.Material.Filled.Lock" Size="Size.Small" Title="@L["Trans_ReconciledLocked"]" />
+                    }
+                    else
+                    {
+                        @if (!context.Item.TransferTransactionId.HasValue)
+                        {
+                            <MudIconButton Icon="@(context.Item.IsCleared ? Icons.Material.Filled.CheckCircle : Icons.Material.Outlined.CheckCircle)"
+                                           Size="Size.Small" Color="@(context.Item.IsCleared ? Color.Info : Color.Default)"
+                                           title="@L["Trans_ToggleCleared"]" aria-label="@Describe(L["Trans_ToggleCleared"], context.Item)"
+                                           aria-pressed="@(context.Item.IsCleared ? "true" : "false")" OnClick="@(() => OnClear.InvokeAsync(context.Item))" />
+                        }
+                        <MudIconButton Icon="@(context.Item.TransferTransactionId.HasValue ? Icons.Material.Filled.SwapHoriz : Icons.Material.Filled.Edit)"
+                                       Size="Size.Small" title="@EditLabel(context.Item)" aria-label="@Describe(EditLabel(context.Item), context.Item)"
+                                       OnClick="@(() => OnEdit.InvokeAsync(context.Item))" />
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error"
+                                       title="@DeleteLabel(context.Item)" aria-label="@Describe(DeleteLabel(context.Item), context.Item)"
+                                       OnClick="@(() => OnDelete.InvokeAsync(context.Item))" />
+                    }
+                </CellTemplate>
+            </TemplateColumn>
+            <TemplateColumn HeaderClass="ledger-compact" CellClass="ledger-compact" Sortable="false" Groupable="false">
+                <CellTemplate>
+                    @{ var item = context.Item; }
+                    <button type="button" class="ledger-entry" disabled="@(SelectMode && Locked(item))"
+                            role="@(SelectMode ? "checkbox" : null)"
+                            aria-checked="@(SelectMode ? Selected.Contains(item.Id) ? "true" : "false" : null)"
+                            aria-haspopup="@(SelectMode ? null : "dialog")" @onclick="@(() => OpenRow(item))">
+                        @if (SelectMode)
+                        {
+                            <MudIcon Icon="@(Locked(item) ? Icons.Material.Filled.Lock : Selected.Contains(item.Id)
+                                ? Icons.Material.Filled.CheckBox : Icons.Material.Filled.CheckBoxOutlineBlank)" Color="Color.Primary" />
+                        }
+                        <span class="entry-body">
+                            <strong>@Payee(item)</strong>
+                            <TransactionAmount Amount="item.Amount" CurrencyCode="@CurrencyCode" />
+                            <span class="entry-meta">@item.Date.ToString("d") · @CategoryName(item)</span>
+                            <TransactionStatusBadge Item="@item" />
+                        </span>
+                    </button>
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+        <PagerContent>
+            <MudDataGridPager T="Transaction" PageSizeOptions="new int[] { 50, 100, 250, 500 }" />
+        </PagerContent>
+    </MudDataGrid>
+</div>
+
+@if (_detail is { } entry)
+{
+    <AppDialog Title="@L["Trans_Details"]" OnCancel="CloseDetails" WidthClass="mud-dialog-width-xs">
+        <DialogContent>
+            <div class="detail-heading">
+                <strong>@Payee(entry)</strong>
+                <TransactionAmount Amount="entry.Amount" CurrencyCode="@CurrencyCode" />
+            </div>
+            <dl class="detail-fields">
+                <dt>@L["Col_Date"]</dt><dd>@entry.Date.ToString("D")</dd>
+                <dt>@L["Col_Account"]</dt><dd>@entry.Account.Name</dd>
+                <dt>@L["Col_Category"]</dt><dd>@CategoryName(entry)</dd>
+                <dt>@L["Col_Status"]</dt>
+                <dd>
+                    @(entry.Status == TransactionStatus.Pending ? L["Status_Pending"] : L["Status_Posted"])
+                    · @(entry.IsCleared ? L["Status_Cleared"] : L["Status_Uncleared"])
+                    @if (entry.IsReconciled)
+                    {
+                        <text> · @L["Status_Reconciled"]</text>
+                    }
+                </dd>
+                <dt>@L["Col_Memo"]</dt><dd>@(string.IsNullOrWhiteSpace(entry.Memo) ? L["Lbl_None"].Value : entry.Memo)</dd>
+                @if (!string.IsNullOrWhiteSpace(entry.ReferenceNumber))
+                {
+                    <dt>@L["TxnDlg_Reference"]</dt><dd>@entry.ReferenceNumber</dd>
+                }
+            </dl>
+            @if (entry.IsRecurring)
+            {
+                <MudText Typo="Typo.body2">@L["Trans_RecurringTransaction"]</MudText>
+            }
+            @if (Locked(entry))
+            {
+                <MudAlert Severity="Severity.Info" Icon="@Icons.Material.Filled.Lock">@L["Trans_ReconciledLocked"]</MudAlert>
+            }
+            else
+            {
+                <MudStack Spacing="1">
+                    @if (!entry.TransferTransactionId.HasValue)
+                    {
+                        <MudButton Variant="Variant.Outlined" OnClick="@(() => RunAction(OnClear, entry))">
+                            @(entry.IsCleared ? L["Trans_MarkUncleared"] : L["Trans_MarkCleared"])
+                        </MudButton>
+                    }
+                    <MudButton Variant="Variant.Outlined" OnClick="@(() => RunAction(OnEdit, entry))">@EditLabel(entry)</MudButton>
+                    <MudButton Color="Color.Error" OnClick="@(() => RunAction(OnDelete, entry))">@DeleteLabel(entry)</MudButton>
+                </MudStack>
+            }
+        </DialogContent>
+        <DialogActions>
+            <MudButton OnClick="CloseDetails">@L["Btn_Close"]</MudButton>
+        </DialogActions>
+    </AppDialog>
+}

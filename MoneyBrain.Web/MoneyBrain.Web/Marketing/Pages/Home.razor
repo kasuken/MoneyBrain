@@ -1,102 +1,72 @@
-﻿@page "/"
-@using Microsoft.AspNetCore.Components.Web
+@page "/"
 @layout MarketingLayout
-
 @attribute [ExcludeFromInteractiveRouting]
 
-<PageTitle>MoneyBrain - Personal Finance Made Simple</PageTitle>
-
-@* SEO Meta Tags *@
+<PageTitle>MoneyBrain | Monthly budgets and spending</PageTitle>
 <HeadContent>
-    <meta name="description" content="MoneyBrain is a lightweight, self-hosted personal finance app focused on correctness, predictability, and data ownership." />
-    <meta name="keywords" content="personal finance, budgeting, money management, self-hosted, privacy" />
+    <meta name="description" content="Compare monthly budgets with posted expenses. Enter transactions or import CSV files without connecting your bank. Self-host MoneyBrain for free or choose Cloud." />
 </HeadContent>
 
-<!-- Hero Section -->
-<section class="marketing-hero">
-    <div class="marketing-container">
-        <div class="marketing-hero-content">
-        <h1>Take Control of Your<br /><span class="highlight">Financial Future</span></h1>
-        <p>MoneyBrain is a lightweight, self-hosted personal finance app focused on correctness, predictability, and complete data ownership.</p>
-        <div class="marketing-hero-buttons">
-            <MudButton Variant="Variant.Filled" Class="mb-btn-primary" Size="MudBlazor.Size.Large" Href="/Account/Register">
-                Get Started Free
-            </MudButton>
-            <MudButton Variant="Variant.Outlined" Class="mb-btn-outline" Size="MudBlazor.Size.Large" Href="/Account/Login">
-                Sign In
-            </MudButton>
-            </div>
-        </div>
+<section class="marketing-container marketing-hero">
+    <div>
+        <p class="marketing-kicker">Open-source personal finance</p>
+        <h1>Know what’s left <span>this month.</span></h1>
+        <p class="marketing-lead">Compare spending with your budget without linking your bank. Use your own server or choose MoneyBrain Cloud.</p>
+        <HostingActions />
     </div>
+
+    <figure class="marketing-budget">
+        <figcaption>
+            <strong>Monthly budget</strong>
+            <time datetime="2026-12">December 2026</time>
+        </figcaption>
+        <div class="marketing-balance">
+            <p>Remaining across 9 categories</p>
+            <strong>$656.25</strong>
+            <p>$1,758.75 spent of $2,415.00 planned</p>
+        </div>
+        <table aria-label="Selected categories from the example budget">
+            <thead>
+                <tr>
+                    <th scope="col">Category</th>
+                    <th scope="col">Planned</th>
+                    <th scope="col">Spent</th>
+                    <th scope="col">Left</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">Groceries</th>
+                    <td>$350.00</td><td>$38.75</td><td>$311.25</td>
+                </tr>
+                <tr>
+                    <th scope="row">Utilities</th>
+                    <td>$130.00</td><td>$120.00</td><td>$10.00</td>
+                </tr>
+                <tr>
+                    <th scope="row">Public transport</th>
+                    <td>$80.00</td><td>$75.00</td><td>$5.00</td>
+                </tr>
+            </tbody>
+        </table>
+        <a class="marketing-text-link" href="/features#budget-impact" data-enhance-nav="false">
+            See the full example budget <MudIcon Icon="@Icons.Material.Filled.ArrowForward" Size="Size.Small" />
+        </a>
+    </figure>
 </section>
 
-<!-- Features Section -->
-<section class="marketing-features">
+<section class="marketing-band">
     <div class="marketing-container">
-        <div class="marketing-section-header">
-            <h2>Everything You Need</h2>
-            <p>Powerful features designed to give you complete control over your finances.</p>
-        </div>
-        
-        <div class="marketing-features-grid">
-            <div class="marketing-feature-card">
-                <div class="marketing-feature-icon">
-                    <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Size="MudBlazor.Size.Large" />
-                </div>
-                <h3>Multiple Accounts</h3>
-                <p>Track bank accounts, credit cards, cash, investments, and loans all in one place.</p>
-            </div>
-            
-            <div class="marketing-feature-card">
-                <div class="marketing-feature-icon">
-                    <MudIcon Icon="@Icons.Material.Filled.Analytics" Size="MudBlazor.Size.Large" />
-                </div>
-                <h3>Detailed Reports</h3>
-                <p>Visualize your spending patterns with beautiful charts and insightful reports.</p>
-            </div>
-            
-            <div class="marketing-feature-card">
-                <div class="marketing-feature-icon">
-                    <MudIcon Icon="@Icons.Material.Filled.Security" Size="MudBlazor.Size.Large" />
-                </div>
-                <h3>100% Private</h3>
-                <p>Self-hosted and privacy-first. Your financial data never leaves your control.</p>
-            </div>
-            
-            <div class="marketing-feature-card">
-                <div class="marketing-feature-icon">
-                    <MudIcon Icon="@Icons.Material.Filled.Savings" Size="MudBlazor.Size.Large" />
-                </div>
-                <h3>Smart Budgeting</h3>
-                <p>Monthly budgets that help you plan and control spending: set a plan per category and compare it with actual spending.</p>
-            </div>
-            
-            <div class="marketing-feature-card">
-                <div class="marketing-feature-icon">
-                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="MudBlazor.Size.Large" />
-                </div>
-                <h3>Reconciliation</h3>
-                <p>Match your records with bank statements for perfect accuracy.</p>
-            </div>
-            
-            <div class="marketing-feature-card">
-                <div class="marketing-feature-icon">
-                    <MudIcon Icon="@Icons.Material.Filled.CloudUpload" Size="MudBlazor.Size.Large" />
-                </div>
-                <h3>CSV Import/Export</h3>
-                <p>Easily import transactions from your bank or export for backup.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- CTA Section -->
-<section class="marketing-cta">
-    <div class="marketing-container">
-        <h2>Ready to Take Control?</h2>
-        <p>Join thousands of users who trust MoneyBrain for their personal finances.</p>
-        <MudButton Variant="Variant.Filled" Class="mb-btn-primary" Size="MudBlazor.Size.Large" Href="/Account/Register">
-            Start Your Free Account
-        </MudButton>
+        <p class="marketing-kicker">Inside MoneyBrain</p>
+        <h2>Which purchases count?</h2>
+        <p class="marketing-lead">The $120 electricity bill has posted, leaving $10 for utilities. The $105 grocery purchase is still pending, so it hasn’t reduced the grocery budget yet.</p>
+        <a class="marketing-capture" href="/screenshots/december-transactions.webp">
+            <img src="/screenshots/december-transactions.webp" width="1274" height="176" loading="lazy"
+                 alt="View the transaction list at full size: Fresh Mart, $105 pending on December 18, and City Electric, $120 cleared on December 15." />
+            <span>View full-size transaction list <MudIcon Icon="@Icons.Material.Outlined.ZoomIn" Size="Size.Small" /></span>
+        </a>
+        <a class="marketing-text-link" href="/features">
+            Follow the bill from CSV to budget <MudIcon Icon="@Icons.Material.Filled.ArrowForward" Size="Size.Small" />
+        </a>
     </div>
 </section>

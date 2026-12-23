@@ -1,0 +1,28 @@
+ol, ul {
+    padding-inline-start: 1.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+ol {
+    list-style: decimal;
+}
+
+ul {
+    list-style: disc;
+}
+
+li {
+    margin-top: 0.5rem;
+    padding-inline-start: 0.25rem;
+}
+
+li::marker {
+    color: var(--mb-primary);
+    font-weight: 600;
+}
+
+.help-tips {
+    background-color: var(--mb-primary-light);
+    border-radius: var(--mb-radius);
+}

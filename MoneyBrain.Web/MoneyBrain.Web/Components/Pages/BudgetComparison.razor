@@ -19,7 +19,7 @@
 <PageTitle>@L["BudgetVsActual_PageTitle"]</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge" Class="mt-4">
-    <MudText Typo="Typo.h4" Class="mb-4">@L["BudgetVsActual_Header"]</MudText>
+    <MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@L["BudgetVsActual_Header"]</MudText>
 
     <MudPaper Class="pa-4 mb-4">
         <MudGrid>
@@ -61,19 +61,19 @@
             <MudItem xs="12" sm="6" md="3">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["BudgetVsActual_TotalBudgeted"]</MudText>
-                    <MudText Typo="Typo.h5" Color="Color.Primary">@CurrencyFormattingService.FormatCurrency(_summary.TotalBudgeted, _userSettings?.CurrencyCode ?? "USD")</MudText>
+                    <MudText Typo="Typo.h5" HtmlTag="div" Color="Color.Primary">@CurrencyFormattingService.FormatCurrency(_summary.TotalBudgeted, _userSettings?.CurrencyCode ?? "USD")</MudText>
                 </MudPaper>
             </MudItem>
             <MudItem xs="12" sm="6" md="3">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["BudgetVsActual_TotalActual"]</MudText>
-                    <MudText Typo="Typo.h5" Color="Color.Secondary">@CurrencyFormattingService.FormatCurrency(_summary.TotalActual, _userSettings?.CurrencyCode ?? "USD")</MudText>
+                    <MudText Typo="Typo.h5" HtmlTag="div" Color="Color.Secondary">@CurrencyFormattingService.FormatCurrency(_summary.TotalActual, _userSettings?.CurrencyCode ?? "USD")</MudText>
                 </MudPaper>
             </MudItem>
             <MudItem xs="12" sm="6" md="3">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["BudgetVsActual_Remaining"]</MudText>
-                    <MudText Typo="Typo.h5" Color="@(_summary.TotalRemaining >= 0 ? Color.Success : Color.Error)">
+                    <MudText Typo="Typo.h5" HtmlTag="div" Color="@(_summary.TotalRemaining >= 0 ? Color.Success : Color.Error)">
                         @CurrencyFormattingService.FormatCurrency(_summary.TotalRemaining, _userSettings?.CurrencyCode ?? "USD")
                     </MudText>
                 </MudPaper>
@@ -81,7 +81,7 @@
             <MudItem xs="12" sm="6" md="3">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["BudgetVsActual_BudgetUsed"]</MudText>
-                    <MudText Typo="Typo.h5">
+                    <MudText Typo="Typo.h5" HtmlTag="div">
                         @_summary.OverallPercentageUsed.ToString("F1")%
                         <MudChip T="string" Size="Size.Small" Color="@GetPercentageColor(_summary.OverallPercentageUsed)">
                             @GetPercentageStatus(_summary.OverallPercentageUsed)
@@ -95,19 +95,15 @@
         @if (_chartData.Any())
         {
             <MudPaper Class="pa-4 mb-4" Elevation="2">
-                <MudText Typo="Typo.h6" Class="mb-4">@L["BudgetVsActual_MonthlyBudgetUsage"]</MudText>
-                <MudChart ChartType="ChartType.Bar" 
-                          ChartSeries="_chartSeries" 
-                          XAxisLabels="_chartData.Select(d => d.MonthName).ToArray()"
-                          Width="100%" 
-                          Height="350px"
-                          ChartOptions="_chartOptions" />
+                <ReportChart Title="@L["BudgetVsActual_MonthlyBudgetUsage"]" CurrencyCode="@(_userSettings?.CurrencyCode ?? "USD")"
+                             Type="ChartType.Bar" Series="_chartSeries" Options="_chartOptions"
+                             Labels="@_chartData.Select(d => new DateTime(d.Year, d.Month, 1).ToString(_chartData.Count > 12 ? "MM/yy" : "MMM")).ToArray()" />
             </MudPaper>
         }
 
         <!-- Monthly Breakdown Table -->
         <MudPaper Class="pa-4" Elevation="2">
-            <MudText Typo="Typo.h6" Class="mb-4">@L["BudgetVsActual_MonthlyBreakdown"]</MudText>
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-4">@L["BudgetVsActual_MonthlyBreakdown"]</MudText>
             <MudTable Items="_summary.MonthlyComparisons" 
                       Hover="true" 
                       Dense="true"
@@ -127,7 +123,7 @@
                     <MudTd DataLabel="@L["BudgetVsActual_Budgeted"]" Style="text-align: right;">@CurrencyFormattingService.FormatCurrency(context.TotalBudgeted, _userSettings?.CurrencyCode ?? "USD")</MudTd>
                     <MudTd DataLabel="@L["BudgetVsActual_Actual"]" Style="text-align: right;">@CurrencyFormattingService.FormatCurrency(context.TotalActual, _userSettings?.CurrencyCode ?? "USD")</MudTd>
                     <MudTd DataLabel="@L["BudgetVsActual_Remaining"]" Style="text-align: right;">
-                        <span style="color: @(context.Remaining >= 0 ? "green" : "red")">
+                        <span class="@(context.Remaining >= 0 ? "mud-success-text" : "mud-error-text")">
                             @CurrencyFormattingService.FormatCurrency(context.Remaining, _userSettings?.CurrencyCode ?? "USD")
                         </span>
                     </MudTd>
@@ -139,6 +135,8 @@
                     </MudTd>
                     <MudTd DataLabel="@L["Lbl_Details"]" Style="text-align: center;">
                         <MudIconButton Icon="@(_expandedMonths.Contains(context) ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" 
+                                       aria-label="@($"{L["Lbl_Details"]}: {context.MonthName}")"
+                                       aria-expanded="@(_expandedMonths.Contains(context) ? "true" : "false")"
                                        OnClick="@(() => ToggleMonthExpansion(context))"
                                        Size="Size.Small" />
                     </MudTd>
@@ -177,7 +175,7 @@
                                                     <MudTd DataLabel="@L["BudgetVsActual_Budgeted"]" Style="text-align: right;">@CurrencyFormattingService.FormatCurrency(category.Budgeted, _userSettings?.CurrencyCode ?? "USD")</MudTd>
                                                     <MudTd DataLabel="@L["BudgetVsActual_Actual"]" Style="text-align: right;">@CurrencyFormattingService.FormatCurrency(category.Actual, _userSettings?.CurrencyCode ?? "USD")</MudTd>
                                                     <MudTd DataLabel="@L["BudgetVsActual_Remaining"]" Style="text-align: right;">
-                                                        <span style="color: @(category.Remaining >= 0 ? "green" : "red")">
+                                                        <span class="@(category.Remaining >= 0 ? "mud-success-text" : "mud-error-text")">
                                                             @CurrencyFormattingService.FormatCurrency(category.Remaining, _userSettings?.CurrencyCode ?? "USD")
                                                         </span>
                                                     </MudTd>
@@ -248,9 +246,10 @@
     private List<ChartSeries> _chartSeries = [];
     private ChartOptions _chartOptions = new()
     {
-        YAxisTicks = 1000,
-        YAxisFormat = "C0",
-        InterpolationOption = InterpolationOption.Straight
+        YAxisTicks = 1,
+        MaxNumYAxisTicks = 5,
+        YAxisFormat = "N0",
+        ChartPalette = ["#52647A", "#1759A0"]
     };
 
     protected override async Task OnInitializedAsync()

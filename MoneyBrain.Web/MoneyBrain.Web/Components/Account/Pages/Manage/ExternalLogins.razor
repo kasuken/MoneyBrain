@@ -17,7 +17,7 @@
 <StatusMessage/>
 @if (currentLogins?.Count > 0)
 {
-    <h3>@L["Manage_ExtLogins_RegisteredLogins"]</h3>
+    <h2>@L["Manage_ExtLogins_RegisteredLogins"]</h2>
     <table class="table">
         <tbody>
         @foreach (var login in currentLogins)
@@ -48,7 +48,7 @@
 }
 @if (otherLogins?.Count > 0)
 {
-    <h4>@L["Manage_ExtLogins_AddService"]</h4>
+    <h2>@L["Manage_ExtLogins_AddService"]</h2>
     <hr/>
     <form class="form-horizontal" action="Account/Manage/LinkExternalLogin" method="post">
         <AntiforgeryToken/>

@@ -9,14 +9,21 @@
 @inject IUserDataService UserDataService
 @inject IAccountService AccountService
 @inject ICategoryService CategoryService
-@inject IDialogService DialogService
 @inject AuthenticationStateProvider AuthStateProvider
+@inject IStringLocalizer<SharedResource> L
 
 @if (_loading)
 {
     <MudContainer Class="d-flex justify-center align-center" Style="height: 100vh;">
-        <MudProgressCircular Indeterminate Size="Size.Large" />
+        <MudProgressCircular Indeterminate Size="Size.Large" aria-label="@L["Msg_Loading"]" />
     </MudContainer>
+}
+else if (_setupUserId is not null)
+{
+    <SetupWizard UserId="@_setupUserId" Currencies="@SettingsService.GetAvailableCurrencies()"
+                 TimeZones="@SettingsService.GetAvailableTimeZones()" OnSaveSettings="SaveSettingsAsync"
+                 OnCreateAccount="CreateAccountAsync" OnSeedCategories="SeedCategoriesAsync"
+                 OnLoadDemoData="LoadDemoDataAsync" OnCompleted="@(() => _setupUserId = null)" />
 }
 else
 {
@@ -28,7 +35,7 @@ else
     public RenderFragment? ChildContent { get; set; }
 
     private bool _loading = true;
-    private bool _dialogShown;
+    private string? _setupUserId;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -63,35 +70,10 @@ else
             hasSetup = await settingsService.HasCompletedSetupAsync(userId);
         }
 
-        if (!hasSetup && !_dialogShown)
+        if (!hasSetup)
         {
-            _dialogShown = true;
-            await ShowSetupDialogAsync(userId);
+            _setupUserId = userId;
         }
-    }
-
-    private async Task ShowSetupDialogAsync(string userId)
-    {
-        var parameters = new DialogParameters<SetupWizard>
-        {
-            { x => x.UserId, userId },
-            { x => x.Currencies, SettingsService.GetAvailableCurrencies() },
-            { x => x.TimeZones, SettingsService.GetAvailableTimeZones() },
-            { x => x.OnSaveSettings, SaveSettingsAsync },
-            { x => x.OnCreateAccount, CreateAccountAsync },
-            { x => x.OnSeedCategories, SeedCategoriesAsync },
-            { x => x.OnLoadDemoData, LoadDemoDataAsync }
-        };
-
-        var options = new DialogOptions
-        {
-            CloseButton = false,
-            BackdropClick = false,
-            MaxWidth = MaxWidth.Medium,
-            FullWidth = true
-        };
-
-        await DialogService.ShowAsync<SetupWizard>("Setup Wizard", parameters, options);
     }
 
     private async Task SaveSettingsAsync(string userId, string currencyCode, string timeZoneId, string? dateFormat)

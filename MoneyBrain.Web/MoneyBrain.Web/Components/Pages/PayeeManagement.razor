@@ -53,7 +53,7 @@
                     @string.Format(L["Payee_DuplicatesFound"].Value, _duplicateGroups.Count, _duplicateGroups.Sum(g => g.Payees.Count))
                 </MudAlert>
 
-                <MudText Typo="Typo.h6" Class="mb-3">@L["Payee_PotentialDuplicates"]</MudText>
+                <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-3">@L["Payee_PotentialDuplicates"]</MudText>
 
                 @foreach (var group in _duplicateGroups)
                 {
@@ -95,7 +95,7 @@
         }
 
         <MudPaper Class="pa-4">
-            <MudText Typo="Typo.h6" Class="mb-3">@string.Format(L["Payee_AllPayees"].Value, _payees.Count)</MudText>
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-3">@string.Format(L["Payee_AllPayees"].Value, _payees.Count)</MudText>
             
             <MudTable Items="_payees" Dense Hover FixedHeader Height="600px">
                 <HeaderContent>
@@ -108,8 +108,9 @@
                     <MudTd DataLabel="@L["Payee_Col_PayeeName"].Value">@context.Payee.Name</MudTd>
                     <MudTd DataLabel="@L["Payee_Col_Transactions"].Value">@context.TransactionCount</MudTd>
                     <MudTd DataLabel="@L["Payee_Col_LastUsed"].Value">@(context.LastUsedDate?.ToString("MM/dd/yyyy") ?? L["Common_Never"].Value)</MudTd>
-                    <MudTd DataLabel="Actions">
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit" 
+                    <MudTd DataLabel="@L["Col_Actions"]">
+                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                       aria-label="@($"{L["Common_Edit"]}: {context.Payee.Name}")"
                                        Size="Size.Small" 
                                        Color="Color.Primary" 
                                        OnClick="@(() => RenamePayee(context))" />
@@ -118,7 +119,7 @@
                 <NoRecordsContent>
                     <div class="pa-8 text-center">
                         <MudIcon Icon="@Icons.Material.Filled.Business" Size="Size.Large" Class="mb-4" Style="opacity: 0.3;" />
-                        <MudText Typo="Typo.h6">@L["Payee_NoPayees"]</MudText>
+                        <MudText Typo="Typo.h6" HtmlTag="h2">@L["Payee_NoPayees"]</MudText>
                         <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Payee_NoPayeesHint"]</MudText>
                     </div>
                 </NoRecordsContent>

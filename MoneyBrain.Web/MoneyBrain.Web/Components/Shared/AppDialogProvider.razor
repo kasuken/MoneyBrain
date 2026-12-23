@@ -1,0 +1,59 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<div @ref="_host">
+    <MudDialogProvider CloseOnEscapeKey />
+</div>
+
+@code {
+    private ElementReference _host;
+    private DialogLabels? _labels;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _labels = new DialogLabels(JS);
+            await _labels.ObserveAsync(_host);
+        }
+    }
+
+    public ValueTask DisposeAsync() => _labels?.DisposeAsync() ?? ValueTask.CompletedTask;
+
+    private sealed class DialogLabels(IJSRuntime js) : IAsyncDisposable
+    {
+        private const string ModulePath = "./Components/Shared/AppDialogProvider.razor.js";
+        private const string Observe = "observe";
+        private const string Disconnect = "disconnect";
+        private IJSObjectReference? _observer;
+
+        public async ValueTask ObserveAsync(ElementReference host)
+        {
+            try
+            {
+                await using var module = await js.InvokeAsync<IJSObjectReference>("import", ModulePath);
+                _observer = await module.InvokeAsync<IJSObjectReference>(Observe, host);
+            }
+            catch (JSDisconnectedException)
+            {
+                // Navigation can end the circuit while the module is loading.
+            }
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            if (_observer is null)
+                return;
+
+            try
+            {
+                await _observer.InvokeVoidAsync(Disconnect);
+                await _observer.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The circuit and its dialog host have already gone away.
+            }
+        }
+    }
+}

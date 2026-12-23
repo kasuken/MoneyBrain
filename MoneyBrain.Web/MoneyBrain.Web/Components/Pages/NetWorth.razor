@@ -18,7 +18,7 @@
 <PageTitle>@L["NetWorth_PageTitle"]</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge" Class="mt-4">
-    <MudText Typo="Typo.h4" Class="mb-4">@L["NetWorth_Header"]</MudText>
+    <MudText Typo="Typo.h4" HtmlTag="h1" Class="mb-4">@L["NetWorth_Header"]</MudText>
 
     <MudPaper Class="pa-4 mb-4">
         <MudGrid>
@@ -68,7 +68,7 @@
             <MudItem xs="12" sm="6" md="3">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["NetWorth_CurrentNetWorth"]</MudText>
-                    <MudText Typo="Typo.h5" Color="@(_history.CurrentNetWorth >= 0 ? Color.Success : Color.Error)">
+                    <MudText Typo="Typo.h5" HtmlTag="div" Color="@(_history.CurrentNetWorth >= 0 ? Color.Success : Color.Error)">
                         @CurrencyFormattingService.FormatCurrency(_history.CurrentNetWorth, _userSettings?.CurrencyCode ?? "USD")
                     </MudText>
                 </MudPaper>
@@ -76,19 +76,19 @@
             <MudItem xs="12" sm="6" md="3">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["NetWorth_TotalAssets"]</MudText>
-                    <MudText Typo="Typo.h5" Color="Color.Primary">@CurrencyFormattingService.FormatCurrency(_history.CurrentTotalAssets, _userSettings?.CurrencyCode ?? "USD")</MudText>
+                    <MudText Typo="Typo.h5" HtmlTag="div" Color="Color.Primary">@CurrencyFormattingService.FormatCurrency(_history.CurrentTotalAssets, _userSettings?.CurrencyCode ?? "USD")</MudText>
                 </MudPaper>
             </MudItem>
             <MudItem xs="12" sm="6" md="3">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["NetWorth_TotalLiabilities"]</MudText>
-                    <MudText Typo="Typo.h5" Color="Color.Secondary">@CurrencyFormattingService.FormatCurrency(_history.CurrentTotalLiabilities, _userSettings?.CurrencyCode ?? "USD")</MudText>
+                    <MudText Typo="Typo.h5" HtmlTag="div" Color="Color.Secondary">@CurrencyFormattingService.FormatCurrency(_history.CurrentTotalLiabilities, _userSettings?.CurrencyCode ?? "USD")</MudText>
                 </MudPaper>
             </MudItem>
             <MudItem xs="12" sm="6" md="3">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.body2" Color="Color.Default">@L["NetWorth_ChangeOverPeriod"]</MudText>
-                    <MudText Typo="Typo.h5" Color="@(_history.TotalChange >= 0 ? Color.Success : Color.Error)">
+                    <MudText Typo="Typo.h5" HtmlTag="div" Color="@(_history.TotalChange >= 0 ? Color.Success : Color.Error)">
                         @CurrencyFormattingService.FormatCurrency(_history.TotalChange, _userSettings?.CurrencyCode ?? "USD")
                         <MudChip T="string" Size="Size.Small" Color="@(_history.TotalChange >= 0 ? Color.Success : Color.Error)">
                             @(_history.TotalChange >= 0 ? "+" : "")@_history.PercentageChange.ToString("F1")%
@@ -103,7 +103,7 @@
             <MudItem xs="12" sm="6">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.subtitle2" Color="Color.Default">@L["NetWorth_PeakNetWorth"]</MudText>
-                    <MudText Typo="Typo.h6" Color="Color.Success">
+                    <MudText Typo="Typo.h6" HtmlTag="div" Color="Color.Success">
                         @CurrencyFormattingService.FormatCurrency(_history.PeakNetWorth, _userSettings?.CurrencyCode ?? "USD")
                     </MudText>
                     @if (_history.PeakDate.HasValue)
@@ -117,7 +117,7 @@
             <MudItem xs="12" sm="6">
                 <MudPaper Class="pa-4" Elevation="2">
                     <MudText Typo="Typo.subtitle2" Color="Color.Default">@L["NetWorth_LowestNetWorth"]</MudText>
-                    <MudText Typo="Typo.h6" Color="@(_history.LowestNetWorth >= 0 ? Color.Info : Color.Error)">
+                    <MudText Typo="Typo.h6" HtmlTag="div" Color="@(_history.LowestNetWorth >= 0 ? Color.Info : Color.Error)">
                         @CurrencyFormattingService.FormatCurrency(_history.LowestNetWorth, _userSettings?.CurrencyCode ?? "USD")
                     </MudText>
                     @if (_history.LowestDate.HasValue)
@@ -134,19 +134,15 @@
         @if (_chartData.Any())
         {
             <MudPaper Class="pa-4 mb-4" Elevation="2">
-                <MudText Typo="Typo.h6" Class="mb-4">@L["NetWorth_TrendChart"]</MudText>
-                <MudChart ChartType="ChartType.Line" 
-                          ChartSeries="_chartSeries" 
-                          XAxisLabels="_chartData.Select(d => d.DateDisplay).ToArray()"
-                          Width="100%" 
-                          Height="400px"
-                          ChartOptions="_chartOptions" />
+                <ReportChart Title="@L["NetWorth_TrendChart"]" CurrencyCode="@(_userSettings?.CurrencyCode ?? "USD")"
+                             Type="ChartType.Line" Series="_chartSeries" Options="_chartOptions"
+                             Labels="@_chartData.Select(d => d.Date.ToString("d MMM")).ToArray()" />
             </MudPaper>
         }
 
         <!-- Snapshot Details Table -->
         <MudPaper Class="pa-4" Elevation="2">
-            <MudText Typo="Typo.h6" Class="mb-4">@L["NetWorth_SnapshotDetails"]</MudText>
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-4">@L["NetWorth_SnapshotDetails"]</MudText>
             <MudTable Items="_history.Snapshots" 
                       Hover="true" 
                       Dense="true"
@@ -165,14 +161,14 @@
                     <MudTd DataLabel="@L["NetWorth_Assets"]" Style="text-align: right;">@CurrencyFormattingService.FormatCurrency(context.TotalAssets, _userSettings?.CurrencyCode ?? "USD")</MudTd>
                     <MudTd DataLabel="@L["NetWorth_Liabilities"]" Style="text-align: right;">@CurrencyFormattingService.FormatCurrency(context.TotalLiabilities, _userSettings?.CurrencyCode ?? "USD")</MudTd>
                     <MudTd DataLabel="@L["NetWorth_NetWorth"]" Style="text-align: right;">
-                        <span style="color: @(context.NetWorth >= 0 ? "green" : "red")">
+                        <span class="@(context.NetWorth >= 0 ? "mud-success-text" : "mud-error-text")">
                             @CurrencyFormattingService.FormatCurrency(context.NetWorth, _userSettings?.CurrencyCode ?? "USD")
                         </span>
                     </MudTd>
                     <MudTd DataLabel="@L["NetWorth_Change"]" Style="text-align: right;">
                         @if (context.ChangeFromPrevious.HasValue)
                         {
-                            <span style="color: @(context.ChangeFromPrevious.Value >= 0 ? "green" : "red")">
+                            <span class="@(context.ChangeFromPrevious.Value >= 0 ? "mud-success-text" : "mud-error-text")">
                                 @(context.ChangeFromPrevious.Value >= 0 ? "+" : "")@CurrencyFormattingService.FormatCurrency(context.ChangeFromPrevious.Value, _userSettings?.CurrencyCode ?? "USD")
                                 (@(context.PercentageChange >= 0 ? "+" : "")@context.PercentageChange?.ToString("F1")%)
                             </span>
@@ -184,6 +180,8 @@
                     </MudTd>
                     <MudTd DataLabel="@L["Lbl_Details"]" Style="text-align: center;">
                         <MudIconButton Icon="@(_expandedSnapshots.Contains(context) ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)" 
+                                       aria-label="@($"{L["Lbl_Details"]}: {context.DateDisplay}")"
+                                       aria-expanded="@(_expandedSnapshots.Contains(context) ? "true" : "false")"
                                        OnClick="@(() => ToggleSnapshotExpansion(context))"
                                        Size="Size.Small" />
                     </MudTd>
@@ -315,8 +313,10 @@
     private List<ChartSeries> _chartSeries = [];
     private ChartOptions _chartOptions = new()
     {
-        YAxisTicks = 1000,
-        YAxisFormat = "C0",
+        YAxisTicks = 1,
+        MaxNumYAxisTicks = 5,
+        YAxisFormat = "N0",
+        ChartPalette = ["#1759A0", "#087443", "#B42336"],
         InterpolationOption = InterpolationOption.Straight,
         LineStrokeWidth = 3
     };

@@ -1,4 +1,3 @@
-#nullable enable
 @page "/tips"
 @using Microsoft.AspNetCore.Authorization
 @using MoneyBrain.Web.Application.Tips
@@ -32,19 +31,19 @@
     else
     {
         <div class="mb-4">
-            <MudSelect T="string?" 
+            <MudSelect T="string"
                        Label="@L["Tips_FilterByCategory"]" 
-                       Value="_selectedCategory"
+                       Value="@_selectedCategory"
                        ValueChanged="@OnCategoryChanged"
                        Variant="Variant.Outlined"
                        AnchorOrigin="Origin.BottomCenter"
                        Style="max-width: 300px;">
-                <MudSelectItem T="string?" Value="null">@L["Tips_AllCategories"]</MudSelectItem>
-                <MudSelectItem T="string?" Value="@("Saving")">@L["Category_Saving"]</MudSelectItem>
-                <MudSelectItem T="string?" Value="@("Spending")">@L["Category_Spending"]</MudSelectItem>
-                <MudSelectItem T="string?" Value="@("Investing")">@L["Category_Investing"]</MudSelectItem>
-                <MudSelectItem T="string?" Value="@("Budgeting")">@L["Category_Budgeting"]</MudSelectItem>
-                <MudSelectItem T="string?" Value="@("General")">@L["Category_General"]</MudSelectItem>
+                <MudSelectItem T="string" Value="@string.Empty">@L["Tips_AllCategories"]</MudSelectItem>
+                <MudSelectItem T="string" Value="@("Saving")">@L["Category_Saving"]</MudSelectItem>
+                <MudSelectItem T="string" Value="@("Spending")">@L["Category_Spending"]</MudSelectItem>
+                <MudSelectItem T="string" Value="@("Investing")">@L["Category_Investing"]</MudSelectItem>
+                <MudSelectItem T="string" Value="@("Budgeting")">@L["Category_Budgeting"]</MudSelectItem>
+                <MudSelectItem T="string" Value="@("General")">@L["Category_General"]</MudSelectItem>
             </MudSelect>
         </div>
 
@@ -53,7 +52,7 @@
             <MudPaper Class="pa-6 text-center">
                 <MudStack AlignItems="AlignItems.Center" Spacing="2">
                     <MudIcon Icon="@Icons.Material.Outlined.Lightbulb" Style="font-size: 4rem; opacity: 0.5;" />
-                    <MudText Typo="Typo.h6">@L["Tips_NoTipsAvailable"]</MudText>
+                    <MudText Typo="Typo.h6" HtmlTag="h2">@L["Tips_NoTipsAvailable"]</MudText>
                     <MudText Typo="Typo.body2" Style="color: var(--mb-text-muted);">
                         @L["Tips_CheckBackLater"]
                     </MudText>
@@ -99,7 +98,7 @@
     private string? _userId;
     private List<EducationalTipDto> _allTips = [];
     private List<EducationalTipDto> _filteredTips = [];
-    private string? _selectedCategory = null;
+    private string? _selectedCategory = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {

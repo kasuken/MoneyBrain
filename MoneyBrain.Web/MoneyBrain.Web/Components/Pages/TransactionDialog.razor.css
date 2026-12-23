@@ -1,0 +1,16 @@
+.entry-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: .125rem .75rem;
+    padding: .625rem 1rem;
+    border-top: 1px solid var(--mud-palette-divider);
+    background: var(--mud-palette-background);
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.entry-status {
+    text-align: end;
+    color: var(--mud-palette-text-secondary);
+}

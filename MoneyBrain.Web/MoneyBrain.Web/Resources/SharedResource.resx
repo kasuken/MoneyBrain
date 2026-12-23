@@ -901,46 +901,46 @@
     <value>Dashboard Help</value>
   </data>
   <data name="Dashboard_HelpDescription" xml:space="preserve">
-    <value>The Dashboard is your financial command center. Get a quick overview of your budgets, net worth, and recent financial activity at a glance.</value>
+    <value>Net worth is for today. The month selector changes the activity and budget below it.</value>
   </data>
   <data name="Dashboard_HelpFeature1" xml:space="preserve">
-    <value>View active budgets for the current month</value>
+    <value>See which budgets apply this month.</value>
   </data>
   <data name="Dashboard_HelpFeature2" xml:space="preserve">
-    <value>Track your total net worth (assets minus liabilities)</value>
+    <value>Net worth is assets minus liabilities.</value>
   </data>
   <data name="Dashboard_HelpFeature3" xml:space="preserve">
-    <value>Monitor budget vs actual spending</value>
+    <value>Compare posted spending with your plan.</value>
   </data>
   <data name="Dashboard_HelpFeature4" xml:space="preserve">
-    <value>See top spending categories with progress bars</value>
+    <value>Categories over budget appear first.</value>
   </data>
   <data name="Dashboard_HelpFeature5" xml:space="preserve">
-    <value>Review monthly income vs expenses breakdown</value>
+    <value>Charts show income, expenses and spending by category.</value>
   </data>
   <data name="Dashboard_HelpHowTo1" xml:space="preserve">
-    <value>Check the Budget Summary to see overall budget health</value>
+    <value>Use the arrows beside the month to change the period.</value>
   </data>
   <data name="Dashboard_HelpHowTo2" xml:space="preserve">
-    <value>Review active budgets to see which budgets apply this month</value>
+    <value>Compare posted income and expenses to see the net change.</value>
   </data>
   <data name="Dashboard_HelpHowTo3" xml:space="preserve">
-    <value>Use the progress bars to identify over-budget categories</value>
+    <value>Check Remaining in the budget summary. A negative amount means you spent more than planned.</value>
   </data>
   <data name="Dashboard_HelpHowTo4" xml:space="preserve">
-    <value>Monitor the cashflow chart to spot spending patterns</value>
+    <value>Open View All Budgets to review or edit your plan.</value>
   </data>
   <data name="Dashboard_HelpTip1" xml:space="preserve">
-    <value>Green progress bars indicate spending within budget</value>
+    <value>Pending amounts are separate from the posted net change.</value>
   </data>
   <data name="Dashboard_HelpTip2" xml:space="preserve">
-    <value>Red progress bars indicate over-budget categories</value>
+    <value>Only posted expenses count toward your budget.</value>
   </data>
   <data name="Dashboard_HelpTip3" xml:space="preserve">
-    <value>The dashboard updates automatically when you add transactions</value>
+    <value>Transfers between your accounts are not income or expenses.</value>
   </data>
   <data name="Dashboard_HelpTip4" xml:space="preserve">
-    <value>Navigate between months to see budget trends over time</value>
+    <value>For a category breakdown, open the Budget vs Actual report.</value>
   </data>
   <!-- Accounts Page -->
   <data name="Accounts_Subtitle" xml:space="preserve">
@@ -1275,7 +1275,7 @@
     <value>Transactions Help</value>
   </data>
   <data name="Trans_HelpDescription" xml:space="preserve">
-    <value>View, add, and manage all your financial transactions. This is where you track every income, expense, and transfer across all your accounts.</value>
+    <value>Record income and expenses, move money between accounts and review pending entries.</value>
   </data>
   <data name="Trans_HelpFeature1" xml:space="preserve">
     <value>Add income and expense transactions manually</value>
@@ -1284,7 +1284,7 @@
     <value>Import transactions from CSV files</value>
   </data>
   <data name="Trans_HelpFeature3" xml:space="preserve">
-    <value>Filter by date, account, category, payee, and status</value>
+    <value>Filter by account, date, amount, type or status.</value>
   </data>
   <data name="Trans_HelpFeature4" xml:space="preserve">
     <value>Bulk edit multiple transactions at once</value>
@@ -1296,28 +1296,28 @@
     <value>Create transfers between accounts</value>
   </data>
   <data name="Trans_HelpFeature7" xml:space="preserve">
-    <value>Mark transactions as cleared or reconciled</value>
+    <value>Mark entries as cleared. Use Reconciliations to match a statement.</value>
   </data>
   <data name="Trans_HelpHowTo1" xml:space="preserve">
-    <value>Click 'Add Transaction' or 'Add Transfer' to create new entries</value>
+    <value>Choose Add, then check the account, amount and status before saving.</value>
   </data>
   <data name="Trans_HelpHowTo2" xml:space="preserve">
-    <value>Use 'Import CSV' to bulk import from bank exports</value>
+    <value>Open More to transfer money or import or export a CSV file.</value>
   </data>
   <data name="Trans_HelpHowTo3" xml:space="preserve">
-    <value>Click on a transaction row to edit its details</value>
+    <value>Open the payee or tap a row on your phone to see details and available actions.</value>
   </data>
   <data name="Trans_HelpHowTo4" xml:space="preserve">
-    <value>Use the filter panel to find specific transactions</value>
+    <value>Open Filters to search. Apply the filters to update the list.</value>
   </data>
   <data name="Trans_HelpHowTo5" xml:space="preserve">
-    <value>Select multiple rows and use 'Bulk Edit' for mass updates</value>
+    <value>Choose Select, mark the entries you want to change, then choose Bulk Edit.</value>
   </data>
   <data name="Trans_HelpTip1" xml:space="preserve">
-    <value>Positive amounts are income, negative amounts are expenses</value>
+    <value>The category determines the sign of an income or expense.</value>
   </data>
   <data name="Trans_HelpTip2" xml:space="preserve">
-    <value>Use 'Posted' status for confirmed transactions, 'Pending' for future ones</value>
+    <value>Pending expenses do not count toward your budget until posted.</value>
   </data>
   <data name="Trans_HelpTip3" xml:space="preserve">
     <value>Reconciled transactions are locked and cannot be edited</value>
@@ -1326,7 +1326,7 @@
     <value>Transfers don't count as income or expense in reports</value>
   </data>
   <data name="Trans_HelpTip5" xml:space="preserve">
-    <value>Use the Flag column to mark important transactions for follow-up</value>
+    <value>In Pending, check the count before posting. Without a selection, the action applies to all eligible matches.</value>
   </data>
   <!-- Categories Page -->
   <data name="Cat_Subtitle" xml:space="preserve">
@@ -1549,6 +1549,9 @@
   <data name="Budget_NewBudget" xml:space="preserve">
     <value>New Budget</value>
   </data>
+  <data name="Budget_NoDefaults" xml:space="preserve">
+    <value>No budgets are set as defaults</value>
+  </data>
   <data name="Budget_NoBudgetsYet" xml:space="preserve">
     <value>No budgets yet</value>
   </data>
@@ -1598,16 +1601,16 @@
     <value>Track actual spending vs. planned amounts</value>
   </data>
   <data name="Budget_HelpFeature4" xml:space="preserve">
-    <value>Visual progress indicators show budget health</value>
+    <value>See how much remains in each category.</value>
   </data>
   <data name="Budget_HelpFeature5" xml:space="preserve">
-    <value>Copy budgets to new months quickly</value>
+    <value>Copy categories from a default budget into a new month.</value>
   </data>
   <data name="Budget_HelpFeature6" xml:space="preserve">
-    <value>Support for rollover of unused amounts (optional)</value>
+    <value>Add notes to individual categories.</value>
   </data>
   <data name="Budget_HelpHowTo1" xml:space="preserve">
-    <value>Click 'Add Budget' to create a new monthly budget</value>
+    <value>Choose New Budget, then set the month and year.</value>
   </data>
   <data name="Budget_HelpHowTo2" xml:space="preserve">
     <value>Set planned amounts for each category you want to track</value>
@@ -1616,10 +1619,10 @@
     <value>View the 'Remaining' column to see available funds</value>
   </data>
   <data name="Budget_HelpHowTo4" xml:space="preserve">
-    <value>Green progress = on track, Yellow = caution, Red = over budget</value>
+    <value>A negative remaining amount means the category is over budget.</value>
   </data>
   <data name="Budget_HelpHowTo5" xml:space="preserve">
-    <value>Use 'Copy to Month' to duplicate a budget as a starting point</value>
+    <value>Use Defaults Only to find reusable budgets.</value>
   </data>
   <data name="Budget_HelpHowTo6" xml:space="preserve">
     <value>Edit any budget to adjust planned amounts mid-month</value>
@@ -3358,7 +3361,7 @@
     <value>No passkeys registered</value>
   </data>
   <data name="Manage_Passkeys_MaxReached" xml:space="preserve">
-    <value>Maximum number of passkeys (10) reached</value>
+    <value>You have reached the limit of {0} passkeys.</value>
   </data>
   <data name="Manage_Passkeys_AddNew" xml:space="preserve">
     <value>Add a new passkey</value>
@@ -4936,5 +4939,437 @@
   </data>
   <data name="Trans_ExportEmpty" xml:space="preserve">
     <value>There are no transactions to export.</value>
+  </data>
+  <data name="Nav_BackHome" xml:space="preserve">
+    <value>Back to home</value>
+  </data>
+  <data name="Setup_Progress" xml:space="preserve">
+    <value>Step {0} of {1}</value>
+  </data>
+  <data name="Setup_Title" xml:space="preserve">
+    <value>Set up MoneyBrain</value>
+  </data>
+  <data name="Setup_SetPreferences" xml:space="preserve">
+    <value>Set preferences</value>
+  </data>
+  <data name="Cat_Healthcare" xml:space="preserve">
+    <value>Healthcare</value>
+  </data>
+  <data name="Val_AccountNameRequired" xml:space="preserve">
+    <value>Enter an account name.</value>
+  </data>
+  <data name="Val_SelectCurrency" xml:space="preserve">
+    <value>Choose a currency.</value>
+  </data>
+  <data name="Val_SelectTimezone" xml:space="preserve">
+    <value>Choose a time zone.</value>
+  </data>
+  <data name="Msg_UnableToIdentifyUser" xml:space="preserve">
+    <value>Please sign in again.</value>
+  </data>
+  <data name="Dashboard_PendingExcluded" xml:space="preserve">
+    <value>Pending · not included in net</value>
+  </data>
+  <data name="Dashboard_BudgetUnavailable" xml:space="preserve">
+    <value>Budget unavailable. Try loading it again.</value>
+  </data>
+  <data name="License_Renew" xml:space="preserve">
+    <value>Renew subscription</value>
+  </data>
+  <data name="License_StatusTrial" xml:space="preserve">
+    <value>Trial</value>
+  </data>
+  <data name="License_UnableToOpenPortal" xml:space="preserve">
+    <value>Could not open the billing portal. Please try again.</value>
+  </data>
+  <data name="Settings_FinalConfirmTitle" xml:space="preserve">
+    <value>Permanently erase your data?</value>
+  </data>
+  <data name="Settings_FinalConfirmMessage" xml:space="preserve">
+    <value>This is the last step. Your financial records and preferences cannot be recovered.</value>
+  </data>
+  <data name="Settings_NoKeepData" xml:space="preserve">
+    <value>Keep my data</value>
+  </data>
+  <data name="Settings_DataErasedSuccess" xml:space="preserve">
+    <value>Your data has been erased.</value>
+  </data>
+  <data name="Settings_DemoDataLoaded" xml:space="preserve">
+    <value>Sample data added.</value>
+  </data>
+  <data name="Msg_ErrorSavingSettings" xml:space="preserve">
+    <value>Could not save your settings. Please try again.</value>
+  </data>
+  <data name="Msg_ErrorLoadingDemoData" xml:space="preserve">
+    <value>Could not load sample data.</value>
+  </data>
+  <data name="Msg_ErrorErasingData" xml:space="preserve">
+    <value>Could not finish erasing your data.</value>
+  </data>
+  <data name="Trans_More" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Trans_Details" xml:space="preserve">
+    <value>Transaction details</value>
+  </data>
+  <data name="Trans_Uncategorized" xml:space="preserve">
+    <value>Uncategorized</value>
+  </data>
+  <data name="Trans_NoMatches" xml:space="preserve">
+    <value>No transactions match these filters</value>
+  </data>
+  <data name="Trans_ResetFilters" xml:space="preserve">
+    <value>Clear filters</value>
+  </data>
+  <data name="Trans_IncludeTransfers" xml:space="preserve">
+    <value>Include transfers</value>
+  </data>
+  <data name="Trans_ExcludeTransfers" xml:space="preserve">
+    <value>Excluding transfers</value>
+  </data>
+  <data name="Trans_SelectAllMatches" xml:space="preserve">
+    <value>Select all editable results across all pages</value>
+  </data>
+  <data name="Trans_MarkCleared" xml:space="preserve">
+    <value>Mark as cleared</value>
+  </data>
+  <data name="Trans_MarkUncleared" xml:space="preserve">
+    <value>Mark as uncleared</value>
+  </data>
+  <data name="Trans_MarkPending" xml:space="preserve">
+    <value>Mark as pending</value>
+  </data>
+  <data name="Trans_DeleteSplit" xml:space="preserve">
+    <value>Delete split line {0}</value>
+  </data>
+  <data name="Trans_PostMatches" xml:space="preserve">
+    <value>Post matching entries ({0})</value>
+  </data>
+  <data name="Trans_PostSelected" xml:space="preserve">
+    <value>Post selected entries ({0})</value>
+  </data>
+  <data name="Trans_PostCount" xml:space="preserve">
+    <value>Post transactions ({0})</value>
+  </data>
+  <data name="Trans_ConfirmPostMatches" xml:space="preserve">
+    <value>Post all editable pending transactions matching these filters across all pages? Entries to post: {0}. They will count toward budgets.</value>
+  </data>
+  <data name="Trans_ConfirmPostSelected" xml:space="preserve">
+    <value>Post only the selected pending transactions? Entries to post: {0}. They will count toward budgets.</value>
+  </data>
+  <data name="TxnDlg_SignedAmount" xml:space="preserve">
+    <value>Use a negative amount for money out and a positive amount for money in.</value>
+  </data>
+  <data name="BulkEditDlg_UpdateCount" xml:space="preserve">
+    <value>Selected transactions: {0}</value>
+  </data>
+  <data name="BulkEditDlg_UpdateCategory" xml:space="preserve">
+    <value>Change category</value>
+  </data>
+  <data name="BulkEditDlg_SelectCategory" xml:space="preserve">
+    <value>Select a category</value>
+  </data>
+  <data name="BulkEditDlg_UpdatePayee" xml:space="preserve">
+    <value>Change payee</value>
+  </data>
+  <data name="BulkEditDlg_SelectPayee" xml:space="preserve">
+    <value>Select a payee</value>
+  </data>
+  <data name="BulkEditDlg_UpdateTags" xml:space="preserve">
+    <value>Change tags</value>
+  </data>
+  <data name="BulkEditDlg_TagsHelper" xml:space="preserve">
+    <value>Separate tags with commas.</value>
+  </data>
+  <data name="BulkEditDlg_UpdateCleared" xml:space="preserve">
+    <value>Change cleared status</value>
+  </data>
+  <data name="BulkEditDlg_MarkCleared" xml:space="preserve">
+    <value>Cleared</value>
+  </data>
+  <data name="BulkEditDlg_UpdateButton" xml:space="preserve">
+    <value>Update ({0})</value>
+  </data>
+  <data name="BulkEditDlg_SelectOneField" xml:space="preserve">
+    <value>Choose at least one field to update.</value>
+  </data>
+  <data name="BulkEditDlg_UpdateFailed" xml:space="preserve">
+    <value>Could not update transactions: {0}</value>
+  </data>
+  <data name="Manage_AccountSettings" xml:space="preserve">
+    <value>Account settings</value>
+  </data>
+  <data name="Manage_RecoveryCodes" xml:space="preserve">
+    <value>Recovery codes</value>
+  </data>
+  <data name="Common_Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Common_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="HelpDlg_WhatsThisScreen" xml:space="preserve">
+    <value>About this page</value>
+  </data>
+  <data name="HelpDlg_HowToUse" xml:space="preserve">
+    <value>How to use it</value>
+  </data>
+  <data name="HelpDlg_KeyFeatures" xml:space="preserve">
+    <value>What you can do</value>
+  </data>
+  <data name="HelpDlg_TipsTricks" xml:space="preserve">
+    <value>Tips</value>
+  </data>
+  <data name="HelpDlg_GotIt" xml:space="preserve">
+    <value>Got it</value>
+  </data>
+  <data name="Btn_Adjust" xml:space="preserve">
+    <value>Adjust</value>
+  </data>
+  <data name="Btn_Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="Btn_History" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="Btn_Load" xml:space="preserve">
+    <value>Load</value>
+  </data>
+  <data name="Status_Unreconciled" xml:space="preserve">
+    <value>Unreconciled</value>
+  </data>
+  <data name="BalHist_CreateSnapshotDialogTitle" xml:space="preserve">
+    <value>Record balance</value>
+  </data>
+  <data name="BalHist_NoSnapshotsFound" xml:space="preserve">
+    <value>No balances recorded for this period.</value>
+  </data>
+  <data name="BudgetAsgnDlg_CategoryRequired" xml:space="preserve">
+    <value>Choose a category.</value>
+  </data>
+  <data name="BudgetAsgnDlg_DefaultBudget" xml:space="preserve">
+    <value>Default amount</value>
+  </data>
+  <data name="BudgetAsgnDlg_DeleteFailed" xml:space="preserve">
+    <value>Could not remove the budget amount.</value>
+  </data>
+  <data name="BudgetAsgnDlg_HasOverridesWarning" xml:space="preserve">
+    <value>Some months have a different amount. Those amounts will stay in place.</value>
+  </data>
+  <data name="BudgetAsgnDlg_OverrideInfo" xml:space="preserve">
+    <value>This change applies only to the selected month.</value>
+  </data>
+  <data name="BudgetAsgnDlg_RemoveDefault" xml:space="preserve">
+    <value>Remove default</value>
+  </data>
+  <data name="BudgetAsgnDlg_RemoveOverride" xml:space="preserve">
+    <value>Remove monthly amount</value>
+  </data>
+  <data name="BudgetAsgnDlg_SetDefault" xml:space="preserve">
+    <value>Set default</value>
+  </data>
+  <data name="BudgetAsgnDlg_SetOverride" xml:space="preserve">
+    <value>Set monthly amount</value>
+  </data>
+  <data name="CatGrpDlg_CategoryType" xml:space="preserve">
+    <value>Category type</value>
+  </data>
+  <data name="CatGrpDlg_ExpenseDesc" xml:space="preserve">
+    <value>Money you spend</value>
+  </data>
+  <data name="CatGrpDlg_GroupName" xml:space="preserve">
+    <value>Group name</value>
+  </data>
+  <data name="CatGrpDlg_IncomeDesc" xml:space="preserve">
+    <value>Money you receive</value>
+  </data>
+  <data name="CatGrpDlg_NameRequired" xml:space="preserve">
+    <value>Enter a group name.</value>
+  </data>
+  <data name="CatGrpDlg_UpdateFailed" xml:space="preserve">
+    <value>Could not update this group.</value>
+  </data>
+  <data name="CatUsageDlg_Expenses" xml:space="preserve">
+    <value>Expenses</value>
+  </data>
+  <data name="CatUsageDlg_FirstUsed" xml:space="preserve">
+    <value>First used</value>
+  </data>
+  <data name="CatUsageDlg_Income" xml:space="preserve">
+    <value>Income</value>
+  </data>
+  <data name="CatUsageDlg_LastUsed" xml:space="preserve">
+    <value>Last used</value>
+  </data>
+  <data name="CatUsageDlg_LoadError" xml:space="preserve">
+    <value>Could not load category activity.</value>
+  </data>
+  <data name="CatUsageDlg_MonthlyActivity" xml:space="preserve">
+    <value>Monthly activity</value>
+  </data>
+  <data name="CatUsageDlg_Net" xml:space="preserve">
+    <value>Net</value>
+  </data>
+  <data name="CatUsageDlg_NetAmount" xml:space="preserve">
+    <value>Net amount</value>
+  </data>
+  <data name="CatUsageDlg_Never" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="CatUsageDlg_NotUsedYet" xml:space="preserve">
+    <value>No transactions in this category yet.</value>
+  </data>
+  <data name="CatUsageDlg_RecentTransactions" xml:space="preserve">
+    <value>Recent transactions</value>
+  </data>
+  <data name="CatUsageDlg_TotalExpenses" xml:space="preserve">
+    <value>Total expenses</value>
+  </data>
+  <data name="CatUsageDlg_TotalIncome" xml:space="preserve">
+    <value>Total income</value>
+  </data>
+  <data name="CatUsageDlg_TotalTransactions" xml:space="preserve">
+    <value>Transactions</value>
+  </data>
+  <data name="CatUsageDlg_UsageStatistics" xml:space="preserve">
+    <value>Category activity</value>
+  </data>
+  <data name="MergeCatDlg_CannotMergeSelf" xml:space="preserve">
+    <value>Choose a different category.</value>
+  </data>
+  <data name="MergeCatDlg_Failed" xml:space="preserve">
+    <value>Could not merge these categories.</value>
+  </data>
+  <data name="MergeCatDlg_MergeButton" xml:space="preserve">
+    <value>Merge categories</value>
+  </data>
+  <data name="MergeCatDlg_MergeFrom" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="MergeCatDlg_MergeInto" xml:space="preserve">
+    <value>Into</value>
+  </data>
+  <data name="MergeCatDlg_Result" xml:space="preserve">
+    <value>Result:</value>
+  </data>
+  <data name="MergeCatDlg_ResultDesc" xml:space="preserve">
+    <value>{0} will merge into {1} in the group {2}.</value>
+  </data>
+  <data name="MergeCatDlg_SelectRequired" xml:space="preserve">
+    <value>Choose the category to keep.</value>
+  </data>
+  <data name="MergeCatDlg_SelectTarget" xml:space="preserve">
+    <value>Category to keep</value>
+  </data>
+  <data name="MergeCatDlg_TargetHelper" xml:space="preserve">
+    <value>Choose a category of the same type.</value>
+  </data>
+  <data name="MergeCatDlg_Warning" xml:space="preserve">
+    <value>Merging cannot be undone.</value>
+  </data>
+  <data name="MergeCatDlg_WarningDetails" xml:space="preserve">
+    <value>Check which category you want to keep before you continue.</value>
+  </data>
+  <data name="PayeeDlg_EnterNewName" xml:space="preserve">
+    <value>Enter the new name.</value>
+  </data>
+  <data name="PayeeDlg_MergeConfirm" xml:space="preserve">
+    <value>Merge the selected payees into {0}?</value>
+  </data>
+  <data name="PayeeDlg_MergeInfo" xml:space="preserve">
+    <value>You’ll keep {0}. This merge cannot be undone.</value>
+  </data>
+  <data name="PayeeDlg_PayeeName" xml:space="preserve">
+    <value>Payee name</value>
+  </data>
+  <data name="PayeeDlg_PayeesToMerge" xml:space="preserve">
+    <value>Payees to merge</value>
+  </data>
+  <data name="PayeeDlg_Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="PayeeDlg_TransactionCount" xml:space="preserve">
+    <value>Transactions: {0}</value>
+  </data>
+  <data name="SetupDlg_ConfigurePreferences" xml:space="preserve">
+    <value>Choose your preferences.</value>
+  </data>
+  <data name="SetupDlg_DateFormat" xml:space="preserve">
+    <value>Date format</value>
+  </data>
+  <data name="SetupDlg_DateFormatDot" xml:space="preserve">
+    <value>31.12.2026</value>
+  </data>
+  <data name="SetupDlg_DateFormatEU" xml:space="preserve">
+    <value>31/12/2026</value>
+  </data>
+  <data name="SetupDlg_DateFormatISO" xml:space="preserve">
+    <value>2026-12-31</value>
+  </data>
+  <data name="SetupDlg_DateFormatUS" xml:space="preserve">
+    <value>12/31/2026</value>
+  </data>
+  <data name="SetupDlg_SelectCurrency" xml:space="preserve">
+    <value>Choose a currency.</value>
+  </data>
+  <data name="SetupDlg_SelectTimezone" xml:space="preserve">
+    <value>Choose a time zone.</value>
+  </data>
+  <data name="SetupDlg_Timezone" xml:space="preserve">
+    <value>Time zone</value>
+  </data>
+  <data name="SetupDlg_Welcome" xml:space="preserve">
+    <value>Welcome to MoneyBrain</value>
+  </data>
+  <data name="SnapshotDlg_BalanceError" xml:space="preserve">
+    <value>Could not load the current balance.</value>
+  </data>
+  <data name="SnapshotDlg_BalanceHelper" xml:space="preserve">
+    <value>Balance at the time of recording</value>
+  </data>
+  <data name="SnapshotDlg_CreateButton" xml:space="preserve">
+    <value>Record balance</value>
+  </data>
+  <data name="SnapshotDlg_CreateError" xml:space="preserve">
+    <value>Could not record this balance.</value>
+  </data>
+  <data name="SnapshotDlg_Creating" xml:space="preserve">
+    <value>Recording…</value>
+  </data>
+  <data name="SnapshotDlg_CurrentBalance" xml:space="preserve">
+    <value>Current balance</value>
+  </data>
+  <data name="SnapshotDlg_DateRequired" xml:space="preserve">
+    <value>Choose a date.</value>
+  </data>
+  <data name="SnapshotDlg_DateTimeHelper" xml:space="preserve">
+    <value>Date for this balance record</value>
+  </data>
+  <data name="SnapshotDlg_Description" xml:space="preserve">
+    <value>Save a balance in the account history without adding a transaction.</value>
+  </data>
+  <data name="SnapshotDlg_NotesHelper" xml:space="preserve">
+    <value>Optional details about this balance</value>
+  </data>
+  <data name="SnapshotDlg_SnapshotDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="SnapshotDlg_SnapshotTime" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="SnapshotDlg_TimeHelper" xml:space="preserve">
+    <value>Time for this balance record</value>
+  </data>
+  <data name="SnapshotDlg_TimeRequired" xml:space="preserve">
+    <value>Choose a time.</value>
+  </data>
+  <data name="Footer_Copyright" xml:space="preserve">
+    <value>MoneyBrain contributors. Licensed under the</value>
+  </data>
+  <data name="Footer_SourceCode" xml:space="preserve">
+    <value>Source code</value>
+  </data>
+  <data name="Footer_Version" xml:space="preserve">
+    <value>Version {0}</value>
   </data>
 </root>

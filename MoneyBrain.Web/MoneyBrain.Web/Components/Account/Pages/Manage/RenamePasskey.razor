@@ -11,15 +11,17 @@
 @inject UserManager<ApplicationUser> UserManager
 @inject IdentityRedirectManager RedirectManager
 
+<PageTitle>@L["Manage_RenamePasskey_Title"]</PageTitle>
+
 <EditForm Model="Input" OnValidSubmit="Rename" FormName="rename-passkey" method="post">
     <DataAnnotationsValidator/>
     @if (passkey?.Name is { } name)
     {
-        <h4>@string.Format(L["Manage_RenamePasskey_TitleWithName"].Value, name)</h4>
+        <h2>@L["Manage_RenamePasskey_TitleWithName", name]</h2>
     }
     else
     {
-        <h4>@L["Manage_RenamePasskey_Title"]</h4>
+        <h2>@L["Manage_RenamePasskey_Title"]</h2>
     }
     <hr/>
     <ValidationSummary class="text-danger" role="alert"/>

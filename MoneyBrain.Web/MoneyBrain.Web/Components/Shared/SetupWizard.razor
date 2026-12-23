@@ -5,33 +5,27 @@
 @using MoneyBrain.Web.Domain.Enums
 @using Microsoft.Extensions.Localization
 @using MoneyBrain.Web.Resources
-@inject NavigationManager NavigationManager
 @inject IStringLocalizer<SharedResource> L
 @inject ICurrencyFormattingService CurrencyFormattingService
-@inject IUserSettingsService SettingsService
 
-<MudDialog Options="@(new DialogOptions { CloseButton = false, BackdropClick = false, MaxWidth = MaxWidth.Medium, FullWidth = true })">
+<PageTitle>@L["Setup_Title"] | MoneyBrain</PageTitle>
+<h1 class="visually-hidden">@L["Setup_Title"]</h1>
+<AppDialog WidthClass="mud-dialog-width-sm mb-setup-wizard"
+           Title="@($"{L["Setup_Progress", _activeStep + 1, Steps.Length]} · {L[Steps[_activeStep]]}")">
     <DialogContent>
-        <MudStepper @ref="_stepper" 
-                    @bind-ActiveIndex="_activeStep"
-                    Vertical="false"
-                    Class="mb-setup-wizard"
-                    ActionContent="@(new RenderFragment<MudBlazor.MudStepper>(context => builder => { }))">
-            
-            <!-- Step 1: Welcome -->
-            <MudStep Title="@L["Setup_StepWelcome"]" icon="@Icons.Material.Filled.WavingHand">
-                <div class="pa-4">
-                    <div class="mb-logo" style="justify-content: center; margin-bottom: 2rem;">
-                        <div class="mb-logo-icon" style="width: 64px; height: 64px; font-size: 1.75rem;">M</div>
-                    </div>
-                    <MudText Typo="Typo.h4" Class="mb-4" Style="font-weight: 700; color: var(--mb-text-primary);">
+        <MudProgressLinear Color="Color.Primary" Value="@((_activeStep + 1) * 100d / Steps.Length)" Class="mb-4" aria-label="@L["Setup_Title"]" />
+        @if (_activeStep == 0)
+        {
+                <div class="text-center">
+                    <img src="/icons/OnlyLogo.png" height="48" alt="" class="mb-3" />
+                    <MudText Typo="Typo.h5" HtmlTag="h2" Class="mb-2">
                         @L["Setup_Welcome"]
                     </MudText>
                     <MudText Typo="Typo.body1" Style="color: var(--mb-text-secondary); max-width: 500px; margin: 0 auto;">
                         @L["Setup_WelcomeDescription"]
                     </MudText>
                     
-                    <MudStack Row="true" Justify="Justify.Center" Class="mt-8" Spacing="6">
+                    <MudStack Row="true" Breakpoint="Breakpoint.Xs" Justify="Justify.Center" Class="mt-5 mb-setup-steps" Spacing="3">
                         <div class="text-center">
                             <MudIcon Icon="@Icons.Material.Outlined.Settings" Size="Size.Large" Color="Color.Primary" />
                             <MudText Typo="Typo.body2" Class="mt-2">@L["Setup_ConfigureSettings"]</MudText>
@@ -46,11 +40,7 @@
                         </div>
                     </MudStack>
                     
-                    <MudText Typo="Typo.body2" Class="mt-8 text-center" Style="color: var(--mb-text-muted);">
-                        @L["Setup_Or"]
-                    </MudText>
-                    
-                    <div class="text-center mt-3">
+                    <div class="text-center mt-5">
                         <MudButton Variant="Variant.Outlined"
                                    Color="Color.Primary"
                                    StartIcon="@Icons.Material.Outlined.AutoAwesome"
@@ -65,12 +55,11 @@
                         </MudButton>
                     </div>
                 </div>
-            </MudStep>
-
-            <!-- Step 2: Settings -->
-            <MudStep Title="@L["Setup_StepSettings"]" icon="@Icons.Material.Filled.Settings">
-                <div class="pa-4">
-                    <MudText Typo="Typo.h6" Class="mb-2">@L["Setup_ConfigurePreferences"]</MudText>
+        }
+        else if (_activeStep == 1)
+        {
+                <div>
+                    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@L["Setup_ConfigurePreferences"]</MudText>
                     <MudText Typo="Typo.body2" Class="mb-4" Style="color: var(--mb-text-secondary);">
                         @L["Setup_ConfigurePreferencesDescription"]
                     </MudText>
@@ -120,12 +109,11 @@
                         </MudStack>
                     </MudForm>
                 </div>
-            </MudStep>
-
-            <!-- Step 3: First Account -->
-            <MudStep Title="@L["Setup_StepFirstAccount"]" icon="@Icons.Material.Filled.AccountBalance">
-                <div class="pa-4">
-                    <MudText Typo="Typo.h6" Class="mb-2">@L["Setup_CreateFirstAccount"]</MudText>
+        }
+        else if (_activeStep == 2)
+        {
+                <div>
+                    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@L["Setup_CreateFirstAccount"]</MudText>
                     <MudText Typo="Typo.body2" Class="mb-4" Style="color: var(--mb-text-secondary);">
                         @L["Setup_CreateFirstAccountDescription"]
                     </MudText>
@@ -140,8 +128,9 @@
                                           Variant="Variant.Outlined"
                                           Placeholder="@L["Setup_AccountNamePlaceholder"]" />
 
-                            <MudStack Row="true" Spacing="3">
+                            <MudStack Row="true" Breakpoint="Breakpoint.Xs" Spacing="3">
                                 <MudSelect @bind-Value="_accountType"
+                                           @bind-Value:after="ResetAccountSubtype"
                                            Label="@L["Lbl_AccountType"]"
                                            Required="true"
                                            Variant="Variant.Outlined"
@@ -175,6 +164,7 @@
 
                             <MudNumericField @bind-Value="_openingBalance"
                                              Label="@L["Lbl_CurrentBalance"]"
+                                             Adornment="Adornment.Start" AdornmentText="@_currencyCode"
                                              Variant="Variant.Outlined"
                                              Format="N2"
                                              HelperText="@L["Setup_BalanceHelperText"]" />
@@ -193,11 +183,11 @@
                                         <MudIcon Icon="@GetAccountIcon(account.SubType)" Color="Color.Primary" />
                                         <div>
                                             <MudText Typo="Typo.body1" Style="font-weight: 500;">@account.Name</MudText>
-                                            <MudText Typo="Typo.caption" Style="color: var(--mb-text-muted);">@account.SubType.ToString()</MudText>
+                                            <MudText Typo="Typo.caption" Style="color: var(--mb-text-muted);">@L[$"SubType_{account.SubType}"]</MudText>
                                         </div>
                                     </div>
                                     <MudText Typo="Typo.body2" Class="@(account.OpeningBalance >= 0 ? "mb-amount positive" : "mb-amount negative")">
-                                        @CurrencyFormattingService.FormatCurrency(account.OpeningBalance, _userSettings?.CurrencyCode ?? "USD")
+                                        @CurrencyFormattingService.FormatCurrency(account.OpeningBalance, _currencyCode)
                                     </MudText>
                                 </MudPaper>
                             }
@@ -212,19 +202,18 @@
                         </MudButton>
                     }
                 </div>
-            </MudStep>
-
-            <!-- Step 4: Categories -->
-            <MudStep Title="@L["Setup_StepCategories"]" icon="@Icons.Material.Filled.Category">
-                <div class="pa-4">
-                    <MudText Typo="Typo.h6" Class="mb-2">@L["Setup_SetupCategories"]</MudText>
+        }
+        else if (_activeStep == 3)
+        {
+                <div>
+                    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@L["Setup_SetupCategories"]</MudText>
                     <MudText Typo="Typo.body2" Class="mb-4" Style="color: var(--mb-text-secondary);">
                         @L["Setup_CategoriesDescription"]
                     </MudText>
                     
                     <MudPaper Class="pa-4" Elevation="0" Style="border: 1px solid var(--mb-border); border-radius: var(--mb-radius-lg);">
                         <MudStack Row="true" AlignItems="AlignItems.Start" Spacing="3">
-                            <MudIcon Icon="@Icons.Material.Outlined.AutoAwesome" Color="Color.Primary" Size="Size.Large" />
+                            <MudIcon Icon="@Icons.Material.Outlined.AutoAwesome" Color="Color.Primary" Size="Size.Large" Class="d-none d-sm-flex" />
                             <div>
                                 <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">@L["Setup_DefaultCategories"]</MudText>
                                 <MudText Typo="Typo.body2" Style="color: var(--mb-text-secondary);">
@@ -252,17 +241,16 @@
                         </MudText>
                     </MudAlert>
                 </div>
-            </MudStep>
-
-            <!-- Step 5: Complete -->
-            <MudStep Title="@L["Setup_StepComplete"]" icon="@Icons.Material.Filled.CheckCircle">
-                <div class="text-center pa-6">
+        }
+        else
+        {
+                <div class="text-center">
                     <MudIcon Icon="@Icons.Material.Filled.CheckCircle" 
                              Color="Color.Success" 
                              Style="font-size: 80px;" 
                              Class="mb-4" />
                     
-                    <MudText Typo="Typo.h4" Class="mb-2" Style="font-weight: 700; color: var(--mb-text-primary);">
+                    <MudText Typo="Typo.h5" HtmlTag="h2" Class="mb-2">
                         @L["Setup_AllSet"]
                     </MudText>
                     <MudText Typo="Typo.body1" Class="mb-6" Style="color: var(--mb-text-secondary);">
@@ -311,11 +299,10 @@
                         </MudStack>
                     </MudPaper>
                 </div>
-            </MudStep>
-        </MudStepper>
+        }
     </DialogContent>
     <DialogActions>
-        <MudStack Row="true" Justify="Justify.SpaceBetween" Style="width: 100%;" Class="px-2">
+        <MudStack Row="true" Wrap="Wrap.Wrap" Justify="Justify.SpaceBetween" Class="w-100">
             <div>
                 @if (_activeStep > 0 && _activeStep < 5)
                 {
@@ -358,11 +345,11 @@
             </div>
         </MudStack>
     </DialogActions>
-</MudDialog>
+</AppDialog>
 
 @code {
-    [CascadingParameter]
-    private IMudDialogInstance MudDialog { get; set; } = null!;
+    [Parameter, EditorRequired]
+    public EventCallback OnCompleted { get; set; }
 
     [Parameter]
     public string UserId { get; set; } = string.Empty;
@@ -385,7 +372,7 @@
     [Parameter]
     public Func<string, Task> OnLoadDemoData { get; set; } = null!;
 
-    private MudStepper? _stepper;
+    private static readonly string[] Steps = ["Setup_StepWelcome", "Setup_StepSettings", "Setup_StepFirstAccount", "Setup_StepCategories", "Setup_StepComplete"];
     private int _activeStep;
     private bool _saving;
 
@@ -405,22 +392,15 @@
     private decimal _openingBalance;
     private List<Account> _createdAccounts = new();
     private bool _categoriesSeeded = false;
-    private UserSettings? _userSettings;
-
-    protected override async Task OnInitializedAsync()
-    {
-        if (!string.IsNullOrEmpty(UserId))
-        {
-            _userSettings = await SettingsService.GetSettingsAsync(UserId);
-        }
-    }
+    private void ResetAccountSubtype() =>
+        _accountSubType = _accountType == AccountType.Asset ? AccountSubType.Checking : AccountSubType.CreditCard;
 
     private string GetNextButtonText()
     {
         return _activeStep switch
         {
-            0 => L["Setup_LetsGo"],
-            1 => L["Btn_Continue"],
+            0 => L["Setup_SetPreferences"],
+            1 => L["Setup_AddAccount"],
             2 => _createdAccounts.Count == 0 ? L["Setup_CreateAccount"] : L["Btn_Continue"],
             3 => L["Setup_FinishSetup"],
             _ => L["Btn_Next"]
@@ -451,17 +431,12 @@
         // Handle account creation on step 2
         if (_activeStep == 2)
         {
-            // Save unsaved account data if form has data
-            if (!string.IsNullOrWhiteSpace(_accountName))
+            if (_createdAccounts.Count == 0 || !string.IsNullOrWhiteSpace(_accountName))
             {
+                if (_accountForm is null) return;
+                await _accountForm.Validate();
+                if (!_accountValid) return;
                 await CreateAccountAsync();
-            }
-            
-            // Validate at least one account exists before proceeding
-            if (_createdAccounts.Count == 0)
-            {
-                Console.WriteLine("ERROR: Please create at least one account before continuing.");
-                return;
             }
         }
 
@@ -473,12 +448,6 @@
             {
                 await OnSeedCategories(UserId);
                 _categoriesSeeded = true;
-                Console.WriteLine("Categories seeded successfully");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error seeding categories: {ex.Message}");
-                throw;
             }
             finally
             {
@@ -508,15 +477,9 @@
 
             var created = await OnCreateAccount(account);
             _createdAccounts.Add(created);
-            Console.WriteLine($"Account created: {created.Name}");
             
             // Reset form for another account
             ResetAccountForm();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error creating account: {ex.Message}");
-            throw;
         }
         finally
         {
@@ -543,21 +506,8 @@
         _saving = true;
         try
         {
-            Console.WriteLine($"Completing setup for user {UserId}");
-            Console.WriteLine($"Accounts created: {_createdAccounts.Count}");
-            Console.WriteLine($"Settings: Currency={_currencyCode}, Timezone={_timeZoneId}, DateFormat={_dateFormat}");
-            
-            // Save settings (this marks setup as complete)
             await OnSaveSettings(UserId, _currencyCode, _timeZoneId, _dateFormat);
-            
-            Console.WriteLine("Settings saved successfully, closing wizard");
-            MudDialog.Close(DialogResult.Ok(true));
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error completing setup: {ex.Message}");
-            // Re-throw to show error to user
-            throw;
+            await OnCompleted.InvokeAsync();
         }
         finally
         {
@@ -603,8 +553,7 @@
             // Save default settings to mark setup as complete
             await OnSaveSettings(UserId, "USD", TimeZoneInfo.Local.Id, "yyyy-MM-dd");
             
-            // Redirect to homepage with full refresh to show loaded data
-            NavigationManager.NavigateTo("/", forceLoad: true);
+            await OnCompleted.InvokeAsync();
         }
         finally
         {

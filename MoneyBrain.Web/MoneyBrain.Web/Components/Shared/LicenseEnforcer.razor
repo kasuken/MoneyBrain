@@ -8,29 +8,29 @@
 @inject IServiceScopeFactory ScopeFactory
 @inject IOptions<LicensingSettings> LicensingSettings
 @inject AuthenticationStateProvider AuthStateProvider
-@inject NavigationManager NavigationManager
 @inject IStringLocalizer<SharedResource> L
 
 @if (_loading)
 {
     <MudContainer Class="d-flex justify-center align-center" Style="height: 100vh;">
-        <MudProgressCircular Indeterminate Size="Size.Large" />
+        <MudProgressCircular Indeterminate Size="Size.Large" aria-label="@L["Msg_Loading"]" />
     </MudContainer>
 }
 else if (!_hasValidLicense)
 {
-    <MudContainer MaxWidth="MaxWidth.Small" Class="d-flex flex-column align-center justify-center" Style="height: 80vh;">
+    <PageTitle>@L["License_PageTitle"] | MoneyBrain</PageTitle>
+    <MudContainer MaxWidth="MaxWidth.Small" Class="my-12">
         <MudPaper Class="pa-8 text-center" Elevation="2">
             <MudIcon Icon="@Icons.Material.Filled.Lock" Size="Size.Large" Color="Color.Warning" Class="mb-4" />
-            <MudText Typo="Typo.h5" Class="mb-2">@L["LicEnf_LicenseRequired"]</MudText>
+            <h1 class="mb-title">@(_expired ? L["LicEnf_LicenseRequired"] : L["License_GetStarted"])</h1>
             <MudText Typo="Typo.body1" Color="Color.Secondary" Class="mb-4">
-                @L["LicEnf_LicenseExpired"]
+                @(_expired ? L["LicEnf_LicenseExpired"] : L["License_NoActiveLicense"])
             </MudText>
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/license" Class="mb-2" FullWidth>
-                @L["LicEnf_ManageLicense"]
+            <MudButton Variant="@(_expired ? Variant.Filled : Variant.Text)" Color="Color.Primary" Href="/license" Class="mb-2" FullWidth>
+                @(_expired ? L["License_Renew"] : L["LicEnf_ManageLicense"])
             </MudButton>
-            <MudButton Variant="Variant.Text" Color="Color.Default" Href="/pricing" FullWidth>
-                @L["LicEnf_ViewPricing"]
+            <MudButton Variant="@(_expired ? Variant.Text : Variant.Filled)" Color="Color.Primary" Href="/pricing" FullWidth>
+                @L["License_ViewPlans"]
             </MudButton>
         </MudPaper>
     </MudContainer>
@@ -46,6 +46,7 @@ else
 
     private bool _loading = true;
     private bool _hasValidLicense;
+    private bool _expired;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -76,8 +77,7 @@ else
         var userId = authState.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         if (string.IsNullOrEmpty(userId))
         {
-            _hasValidLicense = true;
-            return;
+            throw new InvalidOperationException(L["Msg_UnableToIdentifyUser"]);
         }
 
         // Use a dedicated scope to avoid DbContext concurrency with other components.
@@ -85,6 +85,11 @@ else
         {
             var licenseService = scope.ServiceProvider.GetRequiredService<ILicenseService>();
             _hasValidLicense = await licenseService.HasValidLicenseAsync(userId);
+            if (!_hasValidLicense)
+            {
+                var license = await licenseService.GetLicenseAsync(userId);
+                _expired = license?.Status == Domain.Enums.LicenseStatus.Expired;
+            }
         }
     }
 }

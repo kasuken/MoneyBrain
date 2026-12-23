@@ -1,5 +1,6 @@
 using MoneyBrain.Web.Application.Common.Helpers;
 using MoneyBrain.Web.Application.Common.Interfaces;
+using MoneyBrain.Web.Application.Reporting;
 
 namespace MoneyBrain.Web.Application.Transactions;
 
@@ -11,20 +12,22 @@ namespace MoneyBrain.Web.Application.Transactions;
 internal static class TransactionCacheHelper
 {
     /// <summary>
-    /// Removes the cashflow and budget-comparison cache entries for the month that contains
-    /// <paramref name="transactionDate"/>.
+    /// Evicts each affected month once and all dependent net worth reports after commit.
     /// </summary>
     internal static async Task InvalidateRelatedCachesAsync(
         ICacheService cacheService,
         string userId,
-        DateTime transactionDate)
+        params IEnumerable<DateTime> transactionDates)
     {
-        var cacheKey = CacheKeyHelper.ForMonthCashflow(userId, transactionDate.Year, transactionDate.Month);
-        await cacheService.RemoveAsync(cacheKey);
+        var months = transactionDates.Select(date => (date.Year, date.Month)).ToHashSet();
+        if (months.Count == 0)
+            return;
 
-        var budgetComparisonKey = CacheKeyHelper.ForBudgetComparison(userId, transactionDate.Year, transactionDate.Month);
-        await cacheService.RemoveAsync(budgetComparisonKey);
-
-        await cacheService.RemoveByPatternAsync($"user:{userId}:networth:*");
+        foreach (var (year, month) in months)
+        {
+            await cacheService.RemoveAsync(CacheKeyHelper.ForMonthCashflow(userId, year, month));
+            await cacheService.InvalidateBudgetMonthAsync(userId, year, month);
+        }
+        await cacheService.InvalidateNetWorthAsync(userId);
     }
 }

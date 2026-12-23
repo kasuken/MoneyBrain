@@ -14,7 +14,7 @@
 
 <PageTitle>@L["Manage_Passkeys_PageTitle"]</PageTitle>
 
-<h3>@L["Manage_Passkeys_Title"]</h3>
+<h2>@L["Manage_Passkeys_Title"]</h2>
 
 <StatusMessage/>
 
@@ -53,7 +53,7 @@ else
     <AntiforgeryToken/>
     @if (currentPasskeys is { Count: >= MaxPasskeyCount })
     {
-        <p class="text-danger">@L["Manage_Passkeys_MaxReached"]</p>
+        <p class="text-danger">@L["Manage_Passkeys_MaxReached", MaxPasskeyCount]</p>
     }
     else
     {

@@ -10,33 +10,34 @@
 @inject IAccountService AccountService
 @inject IStringLocalizer<SharedResource> L
 
-<MudDialog>
+<AppDialog Title="@(IsNew ? L["Trans_DialogCreateTransferTitle"] : L["Trans_DialogEditTransferTitle"])"
+                  OnCancel="OnCancel" Busy="_isSaving">
     <DialogContent>
         <MudForm @ref="_form" @bind-IsValid="@_isValid">
             <MudText Typo="Typo.body2" Class="mb-4" Style="color: var(--mb-text-muted);">
                 @L["TransferDlg_Description"]
             </MudText>
 
-            <MudSelect T="int" @bind-Value="_fromAccountId" Label="@L["TransferDlg_FromAccount"]" Required="true"
+            <MudSelect T="int?" @bind-Value="_fromAccountId" Label="@L["TransferDlg_FromAccount"]" Required="true"
                        HelperText="@L["TransferDlg_FromAccountHelper"]">
                 @foreach (var account in _accounts)
                 {
-                    <MudSelectItem @key="account.Id" T="int" Value="@account.Id">@account.Name (@account.Type)</MudSelectItem>
+                    <MudSelectItem @key="account.Id" T="int?" Value="@account.Id">@account.Name (@L[$"AccountType_{account.Type}"])</MudSelectItem>
                 }
             </MudSelect>
 
-            <MudSelect T="int" @bind-Value="_toAccountId" Label="@L["TransferDlg_ToAccount"]" Required="true"
+            <MudSelect T="int?" @bind-Value="_toAccountId" Label="@L["TransferDlg_ToAccount"]" Required="true"
                        HelperText="@L["TransferDlg_ToAccountHelper"]">
                 @foreach (var account in _accounts)
                 {
-                    <MudSelectItem @key="account.Id" T="int" Value="@account.Id">@account.Name (@account.Type)</MudSelectItem>
+                    <MudSelectItem @key="account.Id" T="int?" Value="@account.Id">@account.Name (@L[$"AccountType_{account.Type}"])</MudSelectItem>
                 }
             </MudSelect>
 
             <MudDatePicker @bind-Date="_date" Label="@L["Col_Date"]" Required="true" MaxDate="DateTime.Today.AddDays(30)" />
 
             <MudNumericField @bind-Value="_amount" Label="@L["Col_Amount"]" Required="true" Format="F2"
-                             Adornment="Adornment.Start" AdornmentText="$"
+                             Adornment="Adornment.Start" AdornmentText="@CurrencyCode"
                              HelperText="@L["TransferDlg_AmountHelper"]"
                              Min="0.01M" />
 
@@ -54,15 +55,22 @@
         </MudForm>
     </DialogContent>
     <DialogActions>
-        <DialogActionButtons OnCancel="Cancel"
+        <DialogActionButtons OnCancel="OnCancel" IsSubmitting="_isSaving" DisableCancelWhenSubmitting
                              OnSubmit="Submit"
-                             SubmitDisabled="@(!_isValid)"
+                             SubmitDisabled="@(!_isValid || !_fromAccountId.HasValue || !_toAccountId.HasValue)"
                              SubmitText="@(IsNew ? L["TransferDlg_CreateButton"] : L["TransferDlg_UpdateButton"])" />
     </DialogActions>
-</MudDialog>
+</AppDialog>
 
 @code {
-    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = null!;
+    /// <summary>Currency used by the ledger for the transfer amount.</summary>
+    [Parameter, EditorRequired] public string CurrencyCode { get; set; } = string.Empty;
+    /// <summary>Account explicitly selected in the ledger.</summary>
+    [Parameter] public int? PreselectedAccountId { get; set; }
+    /// <summary>Called when the form is dismissed.</summary>
+    [Parameter, EditorRequired] public EventCallback OnCancel { get; set; }
+    /// <summary>Called when both entries have been saved.</summary>
+    [Parameter, EditorRequired] public EventCallback OnSaved { get; set; }
 
     [Parameter] public string? UserId { get; set; }
     [Parameter] public TransferResult? Transfer { get; set; }
@@ -74,8 +82,9 @@
 
     private List<Account> _accounts = [];
 
-    private int _fromAccountId;
-    private int _toAccountId;
+    private bool _isSaving;
+    private int? _fromAccountId;
+    private int? _toAccountId;
     private DateTime? _date = DateTime.Today;
     private decimal _amount;
     private string? _memo;
@@ -104,17 +113,17 @@
             _referenceNumber = Transfer.FromTransaction.ReferenceNumber;
             _isCleared = Transfer.FromTransaction.IsCleared;
         }
-        else if (_accounts.Count >= 2)
+        else if (IsNew)
         {
-            _fromAccountId = _accounts[0].Id;
-            _toAccountId = _accounts[1].Id;
+            _fromAccountId = _accounts.FirstOrDefault(a => a.Id == PreselectedAccountId)?.Id;
         }
     }
 
     private async Task Submit()
     {
-        await _form.Validate();
-        if (!_isValid)
+        if (_isSaving || string.IsNullOrWhiteSpace(UserId) || !_fromAccountId.HasValue || !_toAccountId.HasValue ||
+            _date is not DateTime date || (!IsNew && Transfer is null) ||
+            Transfer?.FromTransaction.IsReconciled == true || Transfer?.ToTransaction.IsReconciled == true)
             return;
 
         _errorMessage = null;
@@ -131,14 +140,19 @@
             return;
         }
 
+        _isSaving = true;
         try
         {
+            await _form.Validate();
+            if (!_form.IsValid)
+                return;
+
             var transferDto = new TransferDto
             {
-                FromAccountId = _fromAccountId,
-                ToAccountId = _toAccountId,
+                FromAccountId = _fromAccountId.Value,
+                ToAccountId = _toAccountId.Value,
                 Amount = _amount,
-                Date = _date!.Value,
+                Date = date,
                 Memo = _memo,
                 ReferenceNumber = _referenceNumber,
                 IsCleared = _isCleared
@@ -146,38 +160,31 @@
 
             if (IsNew)
             {
-                var result = await TransferService.CreateTransferAsync(UserId!, transferDto);
-                MudDialog.Close(DialogResult.Ok(result));
+                await TransferService.CreateTransferAsync(UserId, transferDto);
             }
             else if (Transfer != null)
             {
                 var updated = await TransferService.UpdateTransferAsync(
-                    UserId!,
+                    UserId,
                     Transfer.FromTransaction.Id,
                     transferDto);
                 
-                if (updated)
-                {
-                    MudDialog.Close(DialogResult.Ok(true));
-                }
-                else
+                if (!updated)
                 {
                     _errorMessage = L["TransferDlg_UpdateFailed"];
+                    return;
                 }
             }
         }
         catch (InvalidOperationException ex)
         {
             _errorMessage = ex.Message;
+            return;
         }
-        catch (Exception ex)
+        finally
         {
-            _errorMessage = string.Format(L["Msg_Error"], ex.Message);
+            _isSaving = false;
         }
-    }
-
-    private void Cancel()
-    {
-        MudDialog.Cancel();
+        await OnSaved.InvokeAsync();
     }
 }

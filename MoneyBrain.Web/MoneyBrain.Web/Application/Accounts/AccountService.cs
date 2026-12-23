@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MoneyBrain.Web.Application.Common;
 using MoneyBrain.Web.Application.Common.Helpers;
 using MoneyBrain.Web.Application.Common.Interfaces;
+using MoneyBrain.Web.Application.Reporting;
 using MoneyBrain.Web.Application.Transactions.Ledger;
 using MoneyBrain.Web.Data;
 using MoneyBrain.Web.Domain.Entities;
@@ -97,7 +98,7 @@ public class AccountService : IAccountService
         context.Accounts.Add(account);
         await context.SaveChangesAsync(cancellationToken);
 
-        await _cacheService.RemoveAsync(CacheKeyHelper.ForUserAccounts(account.UserId));
+        await InvalidateAccountCachesAsync(account.UserId);
 
         _logger.LogInformation(
             "Account created: {AccountId} for user {UserId}",
@@ -149,7 +150,7 @@ public class AccountService : IAccountService
 
         await context.SaveChangesAsync(cancellationToken);
 
-        await _cacheService.RemoveAsync(CacheKeyHelper.ForUserAccounts(account.UserId));
+        await InvalidateAccountCachesAsync(account.UserId);
 
         _logger.LogInformation(
             "Account updated: {AccountId}",
@@ -180,7 +181,7 @@ public class AccountService : IAccountService
 
         await context.SaveChangesAsync(cancellationToken);
 
-        await _cacheService.RemoveAsync(CacheKeyHelper.ForUserAccounts(userId));
+        await InvalidateAccountCachesAsync(userId);
 
         _logger.LogInformation(
             "Account deactivated: {AccountId}",
@@ -221,7 +222,7 @@ public class AccountService : IAccountService
         await context.SaveChangesAsync(cancellationToken);
         await operation.CommitAsync(cancellationToken);
 
-        await _cacheService.RemoveAsync(CacheKeyHelper.ForUserAccounts(userId));
+        await InvalidateAccountCachesAsync(userId);
 
         _logger.LogInformation(
             "Account deleted: {AccountId}",
@@ -286,7 +287,7 @@ public class AccountService : IAccountService
             
             await context.SaveChangesAsync(cancellationToken);
 
-            await _cacheService.RemoveAsync(CacheKeyHelper.ForUserAccounts(userId));
+            await InvalidateAccountCachesAsync(userId);
 
             _logger.LogInformation(
                 "Opening balance adjusted for account {AccountId}",
@@ -300,6 +301,12 @@ public class AccountService : IAccountService
         }
 
         return account;
+    }
+
+    private async Task InvalidateAccountCachesAsync(string userId)
+    {
+        await _cacheService.RemoveAsync(CacheKeyHelper.ForUserAccounts(userId));
+        await _cacheService.InvalidateNetWorthAsync(userId);
     }
 
     public async Task<IReadOnlyList<OpeningBalanceAdjustment>> GetOpeningBalanceAdjustmentsAsync(
@@ -462,6 +469,7 @@ public class AccountService : IAccountService
 
         context.ManualBalanceAdjustments.Add(adjustment);
         await context.SaveChangesAsync(cancellationToken);
+        await _cacheService.InvalidateNetWorthAsync(userId);
 
         _logger.LogInformation(
             "Manual adjustment {AdjustmentId} created for account {AccountId}",
@@ -533,6 +541,7 @@ public class AccountService : IAccountService
 
         context.ManualBalanceAdjustments.Remove(adjustment);
         await context.SaveChangesAsync(cancellationToken);
+        await _cacheService.InvalidateNetWorthAsync(userId);
 
         _logger.LogInformation(
             "Manual adjustment deleted: {AdjustmentId} for account {AccountId}",

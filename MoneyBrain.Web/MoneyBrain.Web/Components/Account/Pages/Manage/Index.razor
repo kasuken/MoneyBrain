@@ -13,7 +13,7 @@
 
 <PageTitle>@L["Manage_Profile_PageTitle"]</PageTitle>
 
-<h3>@L["Manage_Profile_Title"]</h3>
+<h2>@L["Manage_Profile_Title"]</h2>
 <StatusMessage/>
 
 <div class="row">
@@ -22,11 +22,11 @@
             <DataAnnotationsValidator/>
             <ValidationSummary class="text-danger" role="alert"/>
             <div class="form-floating mb-3">
-                <input type="text" value="@username" id="username" class="form-control" placeholder="Choose your username." disabled/>
+                <input type="text" value="@username" id="username" class="form-control" placeholder=" " disabled/>
                 <label for="username" class="form-label">@L["Manage_Profile_Username"]</label>
             </div>
             <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.PhoneNumber" id="Input.PhoneNumber" class="form-control" placeholder="Enter your phone number"/>
+                <InputText @bind-Value="Input.PhoneNumber" id="Input.PhoneNumber" type="tel" autocomplete="tel" class="form-control" placeholder=" "/>
                 <label for="Input.PhoneNumber" class="form-label">@L["Manage_Profile_PhoneNumber"]</label>
                 <ValidationMessage For="() => Input.PhoneNumber" class="text-danger"/>
             </div>

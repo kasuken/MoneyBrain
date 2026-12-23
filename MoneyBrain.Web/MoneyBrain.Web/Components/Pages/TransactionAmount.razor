@@ -1,0 +1,13 @@
+@inject ICurrencyFormattingService Currency
+
+<span class="ledger-amount" data-direction="@Direction">@Sign@Currency.FormatCurrency(Math.Abs(Amount), CurrencyCode)</span>
+
+@code {
+    /// <summary>Signed ledger amount.</summary>
+    [Parameter, EditorRequired] public decimal Amount { get; set; }
+    /// <summary>Currency from the user's settings.</summary>
+    [Parameter, EditorRequired] public string CurrencyCode { get; set; } = string.Empty;
+
+    private string Direction => Amount switch { > 0 => "in", < 0 => "out", _ => "neutral" };
+    private string Sign => Amount switch { > 0 => "+", < 0 => "-", _ => string.Empty };
+}

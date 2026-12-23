@@ -24,7 +24,7 @@
 else
 {
     <StatusMessage Message="@message"/>
-    <h3>@L["Manage_EnableAuth_Title"]</h3>
+    <h2>@L["Manage_EnableAuth_Title"]</h2>
     <div>
         <p>@L["Manage_EnableAuth_Intro"]</p>
         <ol class="list">
@@ -48,7 +48,7 @@ else
                         <EditForm Model="Input" FormName="send-code" OnValidSubmit="OnValidSubmitAsync" method="post">
                             <DataAnnotationsValidator/>
                             <div class="form-floating mb-3">
-                                <InputText @bind-Value="Input.Code" id="Input.Code" class="form-control" autocomplete="off" placeholder="@L["Manage_EnableAuth_CodePlaceholder"]"/>
+                                <InputText @bind-Value="Input.Code" id="Input.Code" class="form-control" inputmode="numeric" autocomplete="one-time-code" placeholder="@L["Manage_EnableAuth_CodePlaceholder"]"/>
                                 <label for="Input.Code" class="control-label form-label">@L["Manage_EnableAuth_CodeLabel"]</label>
                                 <ValidationMessage For="() => Input.Code" class="text-danger"/>
                             </div>

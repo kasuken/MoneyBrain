@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@inject NavigationManager Navigation
 
 <MudThemeProvider Theme="_theme" IsDarkMode="false" />
 <MudPopoverProvider />
@@ -6,68 +7,56 @@
 <MudSnackbarProvider />
 
 <div class="marketing-layout">
-    <!-- Header -->
+    <a class="skip-link" href="@(new Uri(Navigation.Uri).GetLeftPart(UriPartial.Query))#marketing-main">Skip to content</a>
     <header class="marketing-header">
-        <div class="marketing-header-container">
-            <a href="/" class="marketing-logo">
-                <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Size="MudBlazor.Size.Large" />
-                <span>MoneyBrain</span>
+        <div class="marketing-container header-row">
+            <a href="/" class="brand">
+                <img src="/icons/OnlyLogo.png" alt="" width="42" height="35" />
+                MoneyBrain
             </a>
-            <nav class="marketing-nav">
-                <NavLink href="/features" Match="NavLinkMatch.All">Features</NavLink>
-                <NavLink href="/pricing" Match="NavLinkMatch.All">Pricing</NavLink>
-                <NavLink href="/about" Match="NavLinkMatch.All">About</NavLink>
+            <nav class="desktop-nav" aria-label="Main">
+                <MarketingNavigation />
             </nav>
-            <div class="marketing-auth-buttons">
-                <AuthorizeView>
-                    <Authorized>
-                        <MudButton Variant="Variant.Filled" Class="mb-btn-primary" Href="/dashboard">
-                            Go to Dashboard
-                        </MudButton>
-                    </Authorized>
-                    <NotAuthorized>
-                        <MudButton Variant="Variant.Text" Href="/Account/Login">Sign In</MudButton>
-                        <MudButton Variant="Variant.Filled" Class="mb-btn-primary" Href="/Account/Register">
-                            Get Started
-                        </MudButton>
-                    </NotAuthorized>
-                </AuthorizeView>
-            </div>
+            <AuthorizeView>
+                <Authorized>
+                    <a class="account-link" href="/dashboard">Dashboard</a>
+                </Authorized>
+                <NotAuthorized>
+                    <a class="account-link" href="/Account/Login">Sign in</a>
+                </NotAuthorized>
+            </AuthorizeView>
+            <button class="menu-button" type="button" popovertarget="marketing-menu" aria-label="Menu">
+                <MudIcon Icon="@Icons.Material.Filled.Menu" />
+            </button>
+            <nav id="marketing-menu" aria-label="Main" popover="auto" @key="Navigation.Uri" data-enhance-nav="false">
+                <MarketingNavigation />
+            </nav>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="marketing-main">
+    <main id="marketing-main" tabindex="-1">
         @Body
     </main>
 
-    <!-- Footer -->
     <footer class="marketing-footer">
-        <div class="marketing-footer-container">
-            <div class="marketing-footer-grid">
-                <div class="marketing-footer-brand">
-                    <div class="marketing-logo">
-                        <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" />
-                        <span>MoneyBrain</span>
-                    </div>
-                    <p>Take control of your finances with a self-hosted, privacy-first personal finance system.</p>
-                </div>
-                <div class="marketing-footer-links">
-                    <h4>Product</h4>
-                    <a href="/features">Features</a>
-                    <a href="/pricing">Pricing</a>
-                    <a href="https://github.com" target="_blank">Source Code</a>
-                </div>
-                <div class="marketing-footer-links">
-                    <h4>Resources</h4>
-                    <a href="/about">About</a>
-                    <a href="https://github.com" target="_blank">Documentation</a>
-                    <a href="https://github.com" target="_blank">Community</a>
-                </div>
+        <div class="marketing-container footer-grid">
+            <div class="footer-brand">
+                <a class="brand" href="/">
+                    <img src="/icons/OnlyLogo.png" alt="" width="42" height="35" />
+                    MoneyBrain
+                </a>
+                <p>Open-source personal finance.<br />Self-hosted or on MoneyBrain Cloud.</p>
             </div>
-            <div class="marketing-footer-bottom">
-                <p>&copy; @DateTime.Now.Year MoneyBrain. Self-hosted. Privacy-first.</p>
-            </div>
+            <nav aria-label="Product">
+                <h2>Product</h2>
+                <MarketingNavigation />
+            </nav>
+            <nav aria-label="Resources">
+                <h2>Resources</h2>
+                <a href="https://github.com/kasuken/MoneyBrain">Source code</a>
+                <a href="https://github.com/kasuken/MoneyBrain#readme">Documentation</a>
+                <a href="https://github.com/kasuken/MoneyBrain/issues">Community issues</a>
+            </nav>
         </div>
     </footer>
 </div>
@@ -77,25 +66,11 @@
     {
         PaletteLight = new PaletteLight
         {
-            Primary = "#1DB954",
-            Secondary = "#6C63FF",
+            Primary = "#087443",
             Background = "#FFFFFF",
             Surface = "#FFFFFF",
-            AppbarBackground = "#FFFFFF",
-            AppbarText = "#1A1D21",
-            TextPrimary = "#1A1D21",
-            TextSecondary = "#718096"
-        },
-        Typography = new Typography
-        {
-            Default = new DefaultTypography
-            {
-                FontFamily = ["Inter", "Segoe UI", "Roboto", "sans-serif"]
-            }
-        },
-        LayoutProperties = new LayoutProperties
-        {
-            DefaultBorderRadius = "12px"
+            TextPrimary = "#102138",
+            TextSecondary = "#475569"
         }
     };
 }

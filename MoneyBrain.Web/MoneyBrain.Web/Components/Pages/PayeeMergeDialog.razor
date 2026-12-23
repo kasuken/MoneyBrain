@@ -6,7 +6,7 @@
 <MudDialog>
     <DialogContent>
         <MudText Class="mb-4">
-            @((MarkupString)string.Format(L["PayeeDlg_MergeConfirm"], $"<strong>{TargetPayee?.Payee.Name}</strong>"))
+            @L["PayeeDlg_MergeConfirm", TargetPayee?.Payee.Name ?? string.Empty]
         </MudText>
 
         <MudText Typo="Typo.subtitle2" Class="mb-2">@L["PayeeDlg_PayeesToMerge"]</MudText>
@@ -25,7 +25,7 @@
         </MudList>
 
         <MudAlert Severity="Severity.Info" Class="mt-4">
-            @((MarkupString)string.Format(L["PayeeDlg_MergeInfo"], $"<strong>{TargetPayee?.Payee.Name}</strong>"))
+            @L["PayeeDlg_MergeInfo", TargetPayee?.Payee.Name ?? string.Empty]
         </MudAlert>
     </DialogContent>
     <DialogActions>

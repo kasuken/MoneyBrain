@@ -43,7 +43,7 @@
                                    Label="@L["Settings_Currency"]" 
                                    @bind-Value="_currencyCode"
                                    Required="true"
-                                   RequiredError="@L["Val_CurrencyRequired"]"
+                                   RequiredError="@L["Val_SelectCurrency"]"
                                    Variant="Variant.Outlined"
                                    AnchorOrigin="Origin.BottomCenter"
                                    HelperText="@L["Settings_CurrencyHelper"]">
@@ -59,7 +59,7 @@
                                    Label="@L["Settings_Timezone"]"
                                    @bind-Value="_timeZoneId"
                                    Required="true"
-                                   RequiredError="@L["Val_TimezoneRequired"]"
+                                   RequiredError="@L["Val_SelectTimezone"]"
                                    Variant="Variant.Outlined"
                                    AnchorOrigin="Origin.BottomCenter"
                                    HelperText="@L["Settings_TimezoneHelper"]">
@@ -87,30 +87,30 @@
 
                         <div>
                             <MudText Typo="Typo.subtitle2" Class="mb-2" Style="color: var(--mb-text-secondary); font-weight: 600;">
-                                @L["Settings_TipsInsights"]
+                                @L["Settings_TipsAndInsights"]
                             </MudText>
                         </div>
 
                         <MudCheckBox T="bool" 
-                                     @bind-checked="_showTipsAndInsights" 
-                                     Label="@L["Settings_ShowTipsAndInsights"]" 
+                                     @bind-Value="_showTipsAndInsights"
+                                     Label="@L["Settings_EnableTips"]"
                                      Color="Color.Primary" />
                         
                         <MudCheckBox T="bool" 
-                                     @bind-checked="_showEducationalTips" 
-                                     Label="@L["Settings_ShowEducationalTips"]" 
+                                     @bind-Value="_showEducationalTips"
+                                     Label="@L["Settings_EnableEducationalTips"]"
                                      Color="Color.Primary"
                                      Disabled="@(!_showTipsAndInsights)" />
                         
                         <MudCheckBox T="bool" 
-                                     @bind-checked="_showSpendingInsights" 
-                                     Label="@L["Settings_ShowSpendingInsights"]" 
+                                     @bind-Value="_showSpendingInsights"
+                                     Label="@L["Settings_EnableSpendingInsights"]"
                                      Color="Color.Primary"
                                      Disabled="@(!_showTipsAndInsights)" />
                         
                         <MudCheckBox T="bool" 
-                                     @bind-checked="_showBehavioralInsights" 
-                                     Label="@L["Settings_ShowBehavioralInsights"]" 
+                                     @bind-Value="_showBehavioralInsights"
+                                     Label="@L["Settings_EnableBehavioralInsights"]"
                                      Color="Color.Primary"
                                      Disabled="@(!_showTipsAndInsights)" />
 
@@ -129,6 +129,9 @@
                         </MudButton>
                     </MudStack>
                 </MudForm>
+                <MudButton Href="/install-app" Class="mt-4" StartIcon="@Icons.Material.Outlined.GetApp" Color="Color.Primary">
+                    @L["Nav_InstallApp"]
+                </MudButton>
             }
         </div>
 
@@ -273,7 +276,7 @@
                 _showEducationalTips,
                 _showSpendingInsights,
                 _showBehavioralInsights);
-            Snackbar.Add(L["Settings_SavedSuccess"], Severity.Success);
+            Snackbar.Add(L["Message_PreferencesSaved"], Severity.Success);
         }
         catch (Exception ex)
         {
@@ -289,9 +292,9 @@
     {
         // First confirmation
         var firstResult = await DialogService.ShowMessageBox(
-            L["Settings_EraseConfirmTitle"],
-            L["Settings_EraseConfirmMessage"],
-            yesText: L["Settings_YesContinue"],
+            L["Settings_EraseAllData"],
+            L["Settings_EraseWarning"],
+            yesText: L["Btn_Continue"],
             cancelText: L["Btn_Cancel"]);
 
         if (firstResult != true)
@@ -300,8 +303,8 @@
         // Second confirmation - more explicit
         var secondResult = await DialogService.ShowMessageBox(
             L["Settings_FinalConfirmTitle"],
-            (MarkupString)L["Settings_FinalConfirmMessage"].Value,
-            yesText: L["Settings_YesEraseEverything"],
+            L["Settings_FinalConfirmMessage"],
+            yesText: L["Settings_EraseAllData"],
             cancelText: L["Settings_NoKeepData"]);
 
         if (secondResult != true)
@@ -349,8 +352,8 @@
     private async Task LoadDemoDataAsync()
     {
         var result = await DialogService.ShowMessageBox(
-            L["Settings_LoadDemoConfirmTitle"],
-            L["Settings_LoadDemoConfirmMessage"],
+            L["Settings_LoadDemoData"],
+            L["Settings_DemoDataInfo"],
             yesText: L["Settings_LoadDemoData"],
             cancelText: L["Btn_Cancel"]);
 
