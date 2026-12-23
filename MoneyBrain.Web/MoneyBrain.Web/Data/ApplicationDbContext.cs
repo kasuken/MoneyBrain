@@ -117,6 +117,11 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     /// </summary>
     public DbSet<FeatureDisclaimer> FeatureDisclaimers => Set<FeatureDisclaimer>();
 
+    /// <summary>
+    /// Personal access tokens for MCP clients (only hashes are stored).
+    /// </summary>
+    public DbSet<McpAccessToken> McpAccessTokens => Set<McpAccessToken>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -587,6 +592,20 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
             // Set default value
             entity.Property(fd => fd.IsActive).HasDefaultValue(true);
+        });
+
+        modelBuilder.Entity<McpAccessToken>(entity =>
+        {
+            entity.HasKey(t => t.Id);
+
+            // The MCP endpoint finds the caller by the hash alone, so this lookup must be unique and fast.
+            entity.HasIndex(t => t.TokenHash).IsUnique();
+            entity.HasIndex(t => t.UserId);
+
+            entity.HasOne(t => t.User)
+                .WithMany()
+                .HasForeignKey(t => t.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

@@ -1,0 +1,225 @@
+@page "/Account/Manage/McpTokens"
+
+@using System.ComponentModel.DataAnnotations
+@using System.Globalization
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.Extensions.Localization
+@using Microsoft.Extensions.Options
+@using MoneyBrain.Web.Application.Mcp
+@using MoneyBrain.Web.Data
+@using MoneyBrain.Web.Resources
+
+@inject UserManager<ApplicationUser> UserManager
+@inject IdentityRedirectManager RedirectManager
+@inject McpAccessTokenService Tokens
+@inject IOptions<McpSettings> McpOptions
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["Manage_McpTokens_PageTitle"]</PageTitle>
+
+<h3>@L["Manage_McpTokens_Title"]</h3>
+<StatusMessage/>
+@if (errorMessage is not null)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<p>@L["Manage_McpTokens_Intro"]</p>
+<p>
+    <strong>@L["Manage_McpTokens_ServerUrl"]</strong>
+    <code>@McpOptions.Value.Resource</code>
+</p>
+
+@if (issued is not null)
+{
+    <div class="alert alert-warning" role="alert">
+        <p class="mb-2"><strong>@L["Manage_McpTokens_CopyNow"]</strong></p>
+        <input type="text" readonly class="form-control font-monospace mb-3" value="@issued.RawToken"
+               aria-label="@L["Manage_McpTokens_TokenLabel"]" autocomplete="off" spellcheck="false"/>
+        <p class="mb-1">@L["Manage_McpTokens_CodexExample"]</p>
+        <pre class="mb-0"><code>@CodexConfig</code></pre>
+    </div>
+}
+
+<h4>@L["Manage_McpTokens_Create"]</h4>
+<div class="row">
+    <div class="col-xl-6">
+        <EditForm Model="Input" FormName="create-mcp-token" OnValidSubmit="CreateAsync" method="post">
+            <DataAnnotationsValidator/>
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.Name" id="Input.Name" class="form-control" maxlength="@McpAccessTokenService.MaxNameLength"
+                           aria-required="true" placeholder="@L["Manage_McpTokens_NamePlaceholder"]"/>
+                <label for="Input.Name" class="form-label">@L["Manage_McpTokens_Name"]</label>
+                <ValidationMessage For="() => Input.Name" class="text-danger"/>
+            </div>
+            <div class="form-floating mb-3">
+                <InputSelect @bind-Value="Input.LifetimeDays" id="Input.LifetimeDays" class="form-select">
+                    <option value="30">@L["Manage_McpTokens_Expiry30"]</option>
+                    <option value="90">@L["Manage_McpTokens_Expiry90"]</option>
+                    <option value="365">@L["Manage_McpTokens_Expiry365"]</option>
+                    <option value="0">@L["Manage_McpTokens_ExpiryNever"]</option>
+                </InputSelect>
+                <label for="Input.LifetimeDays" class="form-label">@L["Manage_McpTokens_Expiry"]</label>
+            </div>
+            @if (McpOptions.Value.EnableWrites)
+            {
+                <div class="form-check mb-3">
+                    <InputCheckbox @bind-Value="Input.AllowWrites" id="Input.AllowWrites" class="form-check-input"/>
+                    <label class="form-check-label" for="Input.AllowWrites">@L["Manage_McpTokens_AllowWrites"]</label>
+                </div>
+            }
+            <button type="submit" class="btn btn-primary">@L["Manage_McpTokens_CreateButton"]</button>
+        </EditForm>
+    </div>
+</div>
+
+<h4 class="mt-4">@L["Manage_McpTokens_Existing"]</h4>
+@if (tokens.Count == 0)
+{
+    <p>@L["Manage_McpTokens_None"]</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+        <tr>
+            <th scope="col">@L["Manage_McpTokens_Name"]</th>
+            <th scope="col">@L["Manage_McpTokens_Access"]</th>
+            <th scope="col">@L["Manage_McpTokens_Created"]</th>
+            <th scope="col">@L["Manage_McpTokens_Expiry"]</th>
+            <th scope="col">@L["Manage_McpTokens_LastUsed"]</th>
+            <th scope="col">@L["Manage_McpTokens_Status"]</th>
+            <th scope="col"><span class="visually-hidden">@L["Manage_McpTokens_Revoke"]</span></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var token in tokens)
+        {
+            <tr>
+                <td>@token.Name</td>
+                <td>@(token.AllowWrites ? L["Manage_McpTokens_ReadWrite"] : L["Manage_McpTokens_ReadOnly"])</td>
+                <td>@FormatDate(token.CreatedAt)</td>
+                <td>@(token.ExpiresAt is { } expiresAt ? FormatDate(expiresAt) : L["Manage_McpTokens_ExpiryNever"])</td>
+                <td>@(token.LastUsedAt is { } lastUsedAt ? FormatDateTime(lastUsedAt) : L["Manage_McpTokens_NotUsed"])</td>
+                <td>@StatusText(token)</td>
+                <td>
+                    @if (token.RevokedAt is null)
+                    {
+                        <form @formname="@($"revoke-mcp-token-{token.Id}")" @onsubmit="RevokeAsync" method="post">
+                            <AntiforgeryToken/>
+                            <input type="hidden" name="TokenId" value="@token.Id"/>
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    aria-label="@($"{L["Manage_McpTokens_Revoke"]}: {token.Name}")">@L["Manage_McpTokens_Revoke"]</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@code {
+    private ApplicationUser? user;
+    private IReadOnlyList<McpAccessTokenInfo> tokens = [];
+    private IssuedMcpAccessToken? issued;
+    private string? errorMessage;
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "create-mcp-token")]
+    private InputModel Input { get; set; } = default!;
+
+    [SupplyParameterFromForm] private Guid? TokenId { get; set; }
+
+    private string CodexConfig =>
+        $"""
+         [mcp_servers.moneybrain]
+         url = "{McpOptions.Value.Resource}"
+         bearer_token_env_var = "MONEYBRAIN_MCP_TOKEN"
+         """;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+
+        user = await UserManager.GetUserAsync(HttpContext.User);
+        if (user is null)
+        {
+            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            return;
+        }
+
+        // The response can contain a newly issued token.
+        HttpContext.Response.Headers.CacheControl = "no-store";
+        tokens = await Tokens.ListAsync(user.Id, HttpContext.RequestAborted);
+    }
+
+    private async Task CreateAsync()
+    {
+        if (user is null)
+        {
+            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            return;
+        }
+
+        int? lifetimeDays = Input.LifetimeDays == 0 ? null : Input.LifetimeDays;
+        try
+        {
+            issued = await Tokens.IssueAsync(user.Id, Input.Name, McpOptions.Value.EnableWrites && Input.AllowWrites,
+                lifetimeDays, HttpContext.RequestAborted);
+            Input = new();
+        }
+        catch (InvalidOperationException)
+        {
+            errorMessage = L["Manage_McpTokens_LimitReached", McpAccessTokenService.MaxActiveTokensPerUser];
+        }
+        catch (ArgumentException)
+        {
+            errorMessage = L["Manage_McpTokens_InvalidInput"];
+        }
+
+        tokens = await Tokens.ListAsync(user.Id, HttpContext.RequestAborted);
+    }
+
+    private async Task RevokeAsync()
+    {
+        if (user is null)
+        {
+            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            return;
+        }
+
+        if (TokenId is not { } tokenId || !await Tokens.RevokeAsync(user.Id, tokenId, HttpContext.RequestAborted))
+        {
+            errorMessage = L["Manage_McpTokens_NotFound"];
+            tokens = await Tokens.ListAsync(user.Id, HttpContext.RequestAborted);
+            return;
+        }
+
+        RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_McpTokens_RevokedMessage"], HttpContext);
+    }
+
+    private string StatusText(McpAccessTokenInfo token) =>
+        token.RevokedAt is not null ? L["Manage_McpTokens_Revoked"]
+        : token.ExpiresAt is { } expiresAt && expiresAt <= DateTime.UtcNow ? L["Manage_McpTokens_Expired"]
+        : L["Manage_McpTokens_Active"];
+
+    private static string FormatDate(DateTime value) =>
+        value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private static string FormatDateTime(DateTime value) =>
+        value.ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture);
+
+    private sealed class InputModel
+    {
+        [Required]
+        [StringLength(McpAccessTokenService.MaxNameLength)]
+        public string Name { get; set; } = "";
+
+        public int LifetimeDays { get; set; } = 90;
+
+        public bool AllowWrites { get; set; }
+    }
+}

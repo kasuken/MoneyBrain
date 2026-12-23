@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-23
+
+### Added
+- **MCP personal access tokens.** Create tokens in **Account > Manage > MCP access tokens** and connect Codex, Claude Code, VS Code or any MCP client with an `Authorization: Bearer` header, without OAuth. Each token has a name, is read-only or allows changes, can expire after 30, 90 or 365 days or never, and can be revoked at any time. Only a SHA-256 hash is stored and the token is shown once. Each user can have up to 20 active tokens. Changes still need `Mcp__EnableWrites=true` and a confirmation on each tool call. See [docs/MCP.md](docs/MCP.md) for client setup.
+
+### Changed
+- **OAuth for MCP is now optional.** It runs only when OAuth clients are configured or `Mcp__OAuthEnabled=true`, and the signing and encryption certificates are needed only then. Enabling MCP with tokens only needs `Mcp__Enabled`, `Mcp__PublicUrl` and, for changes, `Mcp__EnableWrites`. Existing OAuth setups with configured clients work as before.
+
 ## [1.3.1] - 2026-12-23
 
 ### Security

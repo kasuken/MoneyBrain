@@ -16,7 +16,9 @@ namespace MoneyBrain.Web.Tests.Infrastructure;
 
 internal sealed class MoneyBrainFactory(bool enabled = true, bool enableWrites = false, bool shortLivedTokens = false,
     bool configureClient = false,
-    IReadOnlyDictionary<string, string?>? extraSettings = null)
+    IReadOnlyDictionary<string, string?>? extraSettings = null,
+    bool oauth = true,
+    string environment = "Development")
     : WebApplicationFactory<Program>
 {
     private readonly SqliteConnection connection = new("Data Source=:memory:");
@@ -24,7 +26,7 @@ internal sealed class MoneyBrainFactory(bool enabled = true, bool enableWrites =
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment(environment);
         builder.ConfigureLogging(logging =>
         {
             logging.SetMinimumLevel(LogLevel.Warning);
@@ -34,6 +36,10 @@ internal sealed class MoneyBrainFactory(bool enabled = true, bool enableWrites =
         builder.UseSetting("Mcp:Enabled", enabled.ToString());
         builder.UseSetting("Mcp:EnableWrites", enableWrites.ToString());
         builder.UseSetting("Mcp:PublicUrl", "https://localhost");
+        // Most tests exercise OAuth without configured clients, so it is enabled explicitly; oauth: false
+        // leaves the setting unset to exercise the token-only default.
+        if (oauth)
+            builder.UseSetting("Mcp:OAuthEnabled", "true");
         // Program reads some switches while building services, before ConfigureAppConfiguration is applied.
         foreach (var pair in extraSettings ?? new Dictionary<string, string?>())
             builder.UseSetting(pair.Key, pair.Value);
@@ -48,6 +54,8 @@ internal sealed class MoneyBrainFactory(bool enabled = true, bool enableWrites =
                 ["CacheSettings:Provider"] = "Memory",
                 ["Logging:LogLevel:Default"] = "Warning"
             };
+            if (oauth)
+                settings["Mcp:OAuthEnabled"] = "true";
             if (configureClient)
             {
                 settings["Mcp:Clients:0:ClientId"] = OAuthFlow.ClientId;

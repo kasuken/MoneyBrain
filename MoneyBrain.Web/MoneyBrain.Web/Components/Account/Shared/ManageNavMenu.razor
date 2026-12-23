@@ -33,6 +33,12 @@
     @if (McpOptions.Value.Enabled)
     {
         <li class="nav-item">
+            <NavLink class="nav-link" href="Account/Manage/McpTokens">@McpL["AccessTokens"]</NavLink>
+        </li>
+    }
+    @if (McpOptions.Value.IsOAuthEnabled)
+    {
+        <li class="nav-item">
             <a class="nav-link" href="/Account/Manage/ConnectedClients" data-enhance-nav="false">@McpL["ConnectedClients"]</a>
         </li>
     }

@@ -24,4 +24,5 @@
   <data name="RevokeClient" xml:space="preserve"><value>Zugriff für {0} widerrufen</value></data>
   <data name="MoreGrants" xml:space="preserve"><value>Die ersten 100 Autorisierungen werden angezeigt. Widerrufe unerwünschte Einträge und lade die Seite erneut, um weitere zu sehen.</value></data>
   <data name="BackToAccount" xml:space="preserve"><value>Zurück zu den Kontoeinstellungen</value></data>
+  <data name="AccessTokens" xml:space="preserve"><value>MCP-Zugriffstoken</value></data>
 </root>

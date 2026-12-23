@@ -6,7 +6,7 @@ using OpenIddict.Validation.AspNetCore;
 
 namespace MoneyBrain.Web.Application.Mcp;
 
-/// <summary>Authorizes tool operations exclusively against a validated OAuth bearer identity.</summary>
+/// <summary>Authorizes tool operations exclusively against a validated bearer identity (OAuth or personal access token).</summary>
 public sealed class McpAccess(IHttpContextAccessor httpContextAccessor, IOptions<McpSettings> settings)
 {
     /// <summary>The read-only financial data scope.</summary>
@@ -45,7 +45,8 @@ public sealed class McpAccess(IHttpContextAccessor httpContextAccessor, IOptions
     {
         var identity = httpContextAccessor.HttpContext?.User.Identities.FirstOrDefault(identity =>
             identity.IsAuthenticated &&
-            identity.AuthenticationType == OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
+            identity.AuthenticationType is OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme
+                or McpTokenAuthenticationHandler.SchemeName);
         // Never combine a browser identity's subject/scopes with an unrelated bearer identity.
         return identity is null ? null : new ClaimsPrincipal(identity);
     }
