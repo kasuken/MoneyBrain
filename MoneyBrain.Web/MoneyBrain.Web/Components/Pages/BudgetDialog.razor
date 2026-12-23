@@ -4,6 +4,7 @@
 @using MoneyBrain.Web.Domain.Entities
 @using MoneyBrain.Web.Resources
 @using Microsoft.Extensions.Localization
+@inherits CancellableComponentBase
 @inject IBudgetService BudgetService
 @inject ICategoryService CategoryService
 @inject IDialogService DialogService
@@ -13,8 +14,15 @@
 @inject IUserSettingsService SettingsService
 
 <MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6" HtmlTag="h2">@MudDialog.Title</MudText>
+    </TitleContent>
     <DialogContent>
-        <MudStack Spacing="3">
+        @if (_loading)
+        {
+            <MudProgressLinear Indeterminate aria-label="@L["Msg_Loading"]" />
+        }
+        <MudStack Spacing="3" inert="@_loading">
             <MudTextField @bind-Value="_name" 
                           Label="@L["BudgetDlg_BudgetName"]" 
                           Variant="Variant.Outlined" 
@@ -28,17 +36,17 @@
                           Lines="2"
                           MaxLength="500" />
 
-            <MudSwitch @bind-Value="_isDefault" 
-                       Label="@L["BudgetDlg_DefaultBudget"]" 
-                       Color="Color.Primary">
-                <MudText Typo="Typo.caption" Style="color: var(--mb-text-muted);">
+            <div>
+                <MudSwitch @bind-Value="_isDefault" Label="@L["BudgetDlg_DefaultBudget"]"
+                           aria-describedby="default-budget-hint" Color="Color.Primary" />
+                <MudText Typo="Typo.caption" HtmlTag="p" id="default-budget-hint" Color="Color.Secondary">
                     @L["BudgetDlg_DefaultBudgetDesc"]
                 </MudText>
-            </MudSwitch>
+            </div>
 
             @if (!_isDefault)
             {
-                <div class="d-flex gap-2">
+                <MudStack Row Breakpoint="Breakpoint.Xs" Spacing="2">
                     <MudSelect @bind-Value="_selectedMonth" 
                                Label="@L["BudgetDlg_Month"]" 
                                Variant="Variant.Outlined"
@@ -57,18 +65,17 @@
                                      Required="true"
                                      Min="2000"
                                      Max="2100" />
-                </div>
+                </MudStack>
                 
                 @if (IsNew && _defaultBudgets.Count > 0)
                 {
-                    <MudSwitch @bind-Value="_copyFromDefault" 
-                               Label="@L["BudgetDlg_CopyFromDefault"]" 
-                               Color="Color.Primary"
-                               T="bool">
-                        <MudText Typo="Typo.caption" Style="color: var(--mb-text-muted);">
+                    <div>
+                        <MudSwitch @bind-Value="_copyFromDefault" Label="@L["BudgetDlg_CopyFromDefault"]"
+                                   aria-describedby="copy-budget-hint" Color="Color.Primary" />
+                        <MudText Typo="Typo.caption" HtmlTag="p" id="copy-budget-hint" Color="Color.Secondary">
                             @L["BudgetDlg_CopyFromDefaultDesc"]
                         </MudText>
-                    </MudSwitch>
+                    </div>
                     
                     @if (_copyFromDefault)
                     {
@@ -104,8 +111,8 @@
 
             <MudDivider Class="my-2" />
 
-            <div class="d-flex justify-space-between align-center">
-                <MudText Typo="Typo.h6">@L["BudgetDlg_Categories"]</MudText>
+            <div class="d-flex flex-wrap gap-2 justify-space-between align-center">
+                <MudText Typo="Typo.h6" HtmlTag="h3">@L["BudgetDlg_Categories"]</MudText>
                 <MudButton Variant="Variant.Outlined" 
                            Size="Size.Small"
                            StartIcon="@Icons.Material.Filled.Add"
@@ -117,7 +124,7 @@
 
             @if (_budgetCategories.Count == 0)
             {
-                <MudText Typo="Typo.body2" Color="Color.Surface" Class="text-center py-3">
+                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="text-center py-3">
                     @L["BudgetDlg_NoCategoriesYet"]
                 </MudText>
             }
@@ -134,15 +141,15 @@
                         <MudTh Style="text-align: right;">@L["Col_Actions"]</MudTh>
                     </HeaderContent>
                     <RowTemplate>
-                        <MudTd>@context.Category.Name</MudTd>
-                        <MudTd Style="text-align: right;">@CurrencyFormattingService.FormatCurrency(context.PlannedAmount, _userSettings?.CurrencyCode ?? "USD")</MudTd>
-                        <MudTd Style="text-align: center;">
+                        <MudTd DataLabel="@L["Col_Category"]">@context.Category.Name</MudTd>
+                        <MudTd DataLabel="@L["BudgetDlg_Amount"]" Style="text-align: right;">@CurrencyFormattingService.FormatCurrency(context.PlannedAmount, _userSettings?.CurrencyCode ?? "USD")</MudTd>
+                        <MudTd DataLabel="@L["BudgetDlg_Rollover"]" Style="text-align: center;">
                             @if (context.AllowRollover)
                             {
                                 <MudIcon Icon="@Icons.Material.Filled.Check" Size="Size.Small" Color="Color.Success" />
                             }
                         </MudTd>
-                        <MudTd>
+                        <MudTd DataLabel="@L["Col_Notes"]">
                             @{
                                 var notesText = string.IsNullOrWhiteSpace(context.Notes) ? L["BudgetDlg_NoNotes"] : context.Notes;
                                 <MudText Typo="Typo.body2" Style="color: var(--mb-text-muted);">
@@ -150,8 +157,9 @@
                                 </MudText>
                             }
                         </MudTd>
-                        <MudTd Style="text-align: right;">
+                        <MudTd DataLabel="@L["Col_Actions"]" Style="text-align: right;">
                             <MudIconButton Icon="@Icons.Material.Filled.Delete" 
+                                           aria-label="@($"{L["Common_Delete"]}: {context.Category.Name}")"
                                            Size="Size.Small"
                                            Color="Color.Error"
                                            OnClick="@(() => RemoveCategory(context))" />
@@ -170,6 +178,7 @@
     <DialogActions>
         <DialogActionButtons OnCancel="Cancel"
                              OnSubmit="Submit"
+                             SubmitDisabled="_loading"
                              IsSubmitting="_isSubmitting"
                              SubmitText="@(IsNew ? L["BudgetDlg_CreateBudget"] : L["BudgetDlg_UpdateBudget"])" />
     </DialogActions>
@@ -181,6 +190,7 @@
     [Parameter] public string UserId { get; set; } = string.Empty;
     [Parameter] public Budget? Budget { get; set; }
     [Parameter] public bool IsNew { get; set; } = true;
+    [Parameter] public DateTime? InitialPeriod { get; set; }
 
     private string _name = string.Empty;
     private string? _description;
@@ -193,26 +203,33 @@
     private List<BudgetCategory> _budgetCategories = [];
     private List<Category> _allCategories = [];
     private List<Budget> _defaultBudgets = [];
+    private bool _loading = true;
     private bool _copyFromDefault = false;
     private int _selectedDefaultBudgetId = 0;
     private UserSettings? _userSettings;
 
     protected override async Task OnInitializedAsync()
     {
+        var token = LoadToken;
         if (!string.IsNullOrEmpty(UserId))
         {
-            _userSettings = await SettingsService.GetSettingsAsync(UserId);
+            _userSettings = await SettingsService.GetSettingsAsync(UserId, token);
         }
 
-        // Load all available categories
-        var groups = await CategoryService.GetCategoryGroupsAsync(UserId, includeCategories: true);
+        token.ThrowIfCancellationRequested();
+        var groups = await CategoryService.GetCategoryGroupsAsync(UserId, includeCategories: true, cancellationToken: token);
+        token.ThrowIfCancellationRequested();
         _allCategories = groups.SelectMany(g => g.Categories.Where(c => c.IsActive)).ToList();
         
         // Load default budgets for copying (only when creating new budget)
         if (IsNew)
         {
-            var allBudgets = await BudgetService.GetBudgetsAsync(UserId);
-            _defaultBudgets = allBudgets.Where(b => b.IsDefault).ToList();
+            if (InitialPeriod is { } period)
+            {
+                _selectedYear = period.Year;
+                _selectedMonth = period.Month;
+            }
+            _defaultBudgets = await BudgetService.GetDefaultBudgetsAsync(UserId, token);
         }
 
         if (!IsNew && Budget != null)
@@ -224,12 +241,13 @@
             _selectedMonth = Budget.Month ?? DateTime.UtcNow.Month;
             
             // Load existing budget categories
-            var loadedBudget = await BudgetService.GetBudgetByIdAsync(Budget.Id, UserId);
+            var loadedBudget = await BudgetService.GetBudgetByIdAsync(Budget.Id, UserId, token);
             if (loadedBudget != null)
             {
                 _budgetCategories = loadedBudget.BudgetCategories.ToList();
             }
         }
+        _loading = false;
     }
 
     private void Cancel()
@@ -317,6 +335,7 @@
         {
             { x => x.AvailableCategories, availableCategories },
             { x => x.UserId, UserId },
+            { x => x.CurrencyCode, _userSettings?.CurrencyCode ?? "USD" },
             { x => x.BudgetId, Budget?.Id ?? 0 },
             { x => x.IsNewBudget, IsNew }
         };
@@ -328,7 +347,6 @@
         if (result is { Canceled: false, Data: List<BudgetCategory> categories })
         {
             _budgetCategories.AddRange(categories);
-            StateHasChanged();
         }
     }
 
@@ -346,7 +364,6 @@
         }
         
         _budgetCategories.Remove(budgetCategory);
-        StateHasChanged();
     }
     
     private async Task CopyFromDefaultBudget()
@@ -383,7 +400,6 @@
                 }
             }
             
-            StateHasChanged();
             SnackbarService.Add(string.Format(L["BudgetDlg_CopiedCategories"], _budgetCategories.Count, defaultBudget.Name), Severity.Success);
         }
         catch (Exception ex)

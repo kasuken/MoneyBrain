@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-23
+
+### Added
+- **Monthly dashboard.** See today's net worth separately from the selected month's posted income, spending, pending transactions and remaining budget.
+- **Transaction shortcuts.** Filter for pending or unreconciled entries, keep filters when returning to the ledger, and post selected transactions or the matching pending entries after confirmation.
+
+### Changed
+- **Phone and tablet layouts.** Scan more transactions at once, open a row for details and return to the same position. Navigation, dialogs and tables work better on narrow screens and with a keyboard.
+- **Transaction entry.** Start with the filtered account already selected and check the signed amount before saving.
+- **Setup and public pages.** Account setup, password recovery and help have clearer next steps. The website shows real examples and explains how self-hosting differs from MoneyBrain Cloud.
+
+### Fixed
+- **Budget totals.** The dashboard, category budgets and budget reports now agree on posted spending, including split categories. Pending entries and transfers do not count toward spending.
+- **Outdated balances.** Account changes, posting transactions and credit card billing now refresh affected financial summaries.
+- **Translations.** Restored missing labels, account names and row counts across English, Italian, Spanish and German. Form errors, mobile tables, CSV previews and budget templates now follow the selected language, and cached tips switch languages with the app.
+
 ## [1.4.0] - 2026-12-23
 
 ### Added

@@ -14,14 +14,13 @@
 @inject IPayeeService PayeeService
 @inject IAccountService AccountService
 @inject ICategoryService CategoryService
-@inject IDialogService DialogService
 @inject IUserSettingsService SettingsService
 @inject IStringLocalizer<SharedResource> L
-@inject IJSRuntime JS
 
-<MudDialog @bind-isVisible="_isVisible" Options="@(FullScreen ? _fullScreenOptions : _defaultOptions)">
+<AppDialog Title="@(IsNew ? L["Trans_DialogAddTitle"] : L["Trans_DialogEditTitle"])"
+                  OnCancel="OnCancel" Busy="_isSaving">
     <DialogContent>
-        @if (!IsNew && Transaction?.IsReconciled == true)
+        @if (Locked)
         {
             <MudAlert Severity="MudBlazor.Severity.Warning" Class="mb-4" Icon="@Icons.Material.Filled.Lock">
                 <strong>@L["TxnDlg_ReconciledWarningTitle"]</strong><br/>
@@ -29,7 +28,7 @@
             </MudAlert>
         }
         
-        @if (IsNew && _accounts.FirstOrDefault(a => a.Id == _selectedAccountId)?.SubType == AccountSubType.CreditCard)
+        @if (IsNew && SelectedAccount?.SubType == AccountSubType.CreditCard && _status == TransactionStatus.Pending)
         {
             <MudAlert Severity="MudBlazor.Severity.Info" Class="mb-4" Icon="@Icons.Material.Filled.CreditCard">
                 <strong>@L["TxnDlg_CreditCardTitle"]</strong><br/>
@@ -37,41 +36,44 @@
             </MudAlert>
         }
         
-        <MudForm @ref="_form" @bind-IsValid="@_isValid">
-            <MudSelect T="int" Value="_selectedAccountId" ValueChanged="@OnAccountChanged" Label="@L["Col_Account"]" Required="true" Disabled="@(!IsNew && Transaction?.IsReconciled == true)">
+        <MudForm @ref="_form" @bind-IsValid="@_isValid" Disabled="@(Locked || !_loaded || _isSaving)">
+            <MudSelect T="int?" Value="_selectedAccountId" ValueChanged="OnAccountChanged" Label="@L["Col_Account"]"
+                       Placeholder="@L["Lbl_SelectAccount"]" Required RequiredError="@L["ReconcileDlg_AccountRequired"]" Disabled="@(!IsNew)">
                 @foreach (var account in _accounts)
                 {
-                    <MudSelectItem @key="account.Id" T="int" Value="@account.Id">@account.Name</MudSelectItem>
+                    <MudSelectItem @key="account.Id" T="int?" Value="@account.Id">@account.Name</MudSelectItem>
                 }
             </MudSelect>
+            @if (_loaded && _accounts.Count == 0)
+            {
+                <MudAlert Severity="Severity.Info">@L["Accounts_NoAccountsYet"]</MudAlert>
+            }
 
-            <MudDatePicker @bind-Date="_date" Label="@L["Col_Date"]" Required="true" MaxDate="DateTime.Today.AddDays(30)" Disabled="@(!IsNew && Transaction?.IsReconciled == true)" />
+            <MudDatePicker @bind-Date="_date" Label="@L["Col_Date"]" Required="true" MaxDate="DateTime.Today.AddDays(30)" />
 
-            <MudNumericField @bind-Value="_amount" Label="@L["Col_Amount"]" Required="true" Format="F2"
+            <MudNumericField @ref="_amountInput" @bind-Value="_amount" Label="@L["Col_Amount"]" Required="true" Format="F2" Immediate
                              Adornment="Adornment.Start" AdornmentText="@_currencySymbol"
-                             HelperText="@L["TxnDlg_AmountHelper"]"
-                             @onfocus="SelectAmountOnFocus"
-                             Disabled="@(!IsNew && Transaction?.IsReconciled == true)" />
+                             HelperText="@(_useSplits || _selectedCategoryId is null ? L["TxnDlg_SignedAmount"] : L["TxnDlg_AmountHelper"])"
+                             @onfocus="SelectAmountOnFocus" />
 
             <MudAutocomplete T="string" @bind-Value="_payeeName" Label="@L["Col_Payee"]"
-                             SearchFunc="@SearchPayees" Clearable="true" CoerceValue="true"
-                             Disabled="@(!IsNew && Transaction?.IsReconciled == true)" />
+                             SearchFunc="@SearchPayees" AdornmentAriaLabel="@L["BulkEditDlg_SelectPayee"]"
+                             Clearable="true" CoerceValue="true" />
 
-            <MudSwitch @bind-Value="_useSplits" Color="MudBlazor.Color.Primary" Class="my-2" Disabled="@(!IsNew && Transaction?.IsReconciled == true)">@L["TxnDlg_SplitCategories"]</MudSwitch>
+            <MudSwitch @bind-Value="_useSplits" Color="MudBlazor.Color.Primary" Class="my-2">@L["TxnDlg_SplitCategories"]</MudSwitch>
 
             @if (_useSplits)
             {
                 <TransactionSplitEditor Splits="@_splits" 
                                        TransactionAmount="@_amount" 
-                                       UserId="@UserId" 
-                                       OnSplitsChanged="@OnSplitsChanged" />
+                                       UserId="@UserId" />
             }
             else
             {
-                <MudSelect T="int?" @bind-Value="_selectedCategoryId" Label="@L["Col_Category"]" Clearable="true" Disabled="@(!IsNew && Transaction?.IsReconciled == true)">
+                <MudSelect T="int?" @bind-Value="_selectedCategoryId" Label="@L["Col_Category"]" Clearable="true">
                     @foreach (var group in _categoryGroups)
                     {
-                        <MudSelectItem @key="group.Id" T="int?" Value="@((int?)null)" Disabled="true">
+                        <MudSelectItem @key="group" T="int?" Value="@((int?)null)" Disabled="true">
                             <strong>@group.Name</strong>
                         </MudSelectItem>
                         @foreach (var category in group.Categories)
@@ -82,26 +84,26 @@
                 </MudSelect>
             }
 
-            <MudTextField @bind-Value="_memo" Label="@L["Col_Memo"]" Lines="2" Disabled="@(!IsNew && Transaction?.IsReconciled == true)" />
+            <MudTextField @bind-Value="_memo" Label="@L["Col_Memo"]" Lines="2" />
 
-            <MudTextField @bind-Value="_referenceNumber" Label="@L["TxnDlg_Reference"]" HelperText="@L["TxnDlg_ReferenceHelper"]" Disabled="@(!IsNew && Transaction?.IsReconciled == true)" />
+            <MudTextField @bind-Value="_referenceNumber" Label="@L["TxnDlg_Reference"]" HelperText="@L["TxnDlg_ReferenceHelper"]" />
 
-            <MudSwitch @bind-Value="_isCleared" Color="MudBlazor.Color.Success" Disabled="@(!IsNew && Transaction?.IsReconciled == true)">@L["Status_Cleared"]</MudSwitch>
+            <MudSwitch @bind-Value="_isCleared" Color="MudBlazor.Color.Success">@L["Status_Cleared"]</MudSwitch>
 
-            <MudSelect T="TransactionStatus" @bind-Value="_status" Label="@L["Col_Status"]" Disabled="@(!IsNew && Transaction?.IsReconciled == true)">
+            <MudSelect T="TransactionStatus" @bind-Value="_status" Label="@L["Col_Status"]">
                 <MudSelectItem T="TransactionStatus" Value="@TransactionStatus.Pending">@L["Status_Pending"]</MudSelectItem>
                 <MudSelectItem T="TransactionStatus" Value="@TransactionStatus.Posted">@L["Status_Posted"]</MudSelectItem>
             </MudSelect>
             
             <MudDivider Class="my-4" />
             
-            <MudSwitch @bind-Value="_isRecurring" Color="MudBlazor.Color.Primary" Disabled="@(!IsNew && Transaction?.IsReconciled == true)">
+            <MudSwitch @bind-Value="_isRecurring" Color="MudBlazor.Color.Primary">
                 @L["TxnDlg_MakeRecurring"]
             </MudSwitch>
             
             @if (_isRecurring)
             {
-                <MudSelect T="RecurrenceFrequency?" @bind-Value="_recurrenceFrequency" Label="@L["TxnDlg_RepeatEvery"]" Required="true" Disabled="@(!IsNew && Transaction?.IsReconciled == true)">
+                <MudSelect T="RecurrenceFrequency?" @bind-Value="_recurrenceFrequency" Label="@L["TxnDlg_RepeatEvery"]" Required="true">
                     <MudSelectItem T="RecurrenceFrequency?" Value="@RecurrenceFrequency.Weekly">@L["TxnDlg_Weekly"]</MudSelectItem>
                     <MudSelectItem T="RecurrenceFrequency?" Value="@RecurrenceFrequency.Monthly">@L["TxnDlg_Monthly"]</MudSelectItem>
                     <MudSelectItem T="RecurrenceFrequency?" Value="@RecurrenceFrequency.Quarterly">@L["TxnDlg_Quarterly"]</MudSelectItem>
@@ -109,45 +111,55 @@
                     <MudSelectItem T="RecurrenceFrequency?" Value="@RecurrenceFrequency.Yearly">@L["TxnDlg_Yearly"]</MudSelectItem>
                 </MudSelect>
                 
-                <MudDatePicker @bind-Date="_recurrenceStartDate" Label="@L["TxnDlg_FirstOccurrence"]" Required="true" Disabled="@(!IsNew && Transaction?.IsReconciled == true)"
+                <MudDatePicker @bind-Date="_recurrenceStartDate" Label="@L["TxnDlg_FirstOccurrence"]" Required="true"
                                HelperText="@L["TxnDlg_FirstOccurrenceHelper"]" />
             }
         </MudForm>
     </DialogContent>
+    <Summary>
+        <DialogErrorAlert Message="@_error" />
+        <div class="entry-summary" role="status" aria-atomic="true">
+            <strong>@Direction</strong>
+            <TransactionAmount Amount="@SignedAmount" CurrencyCode="@_currencyCode" />
+            <span>@(SelectedAccount?.Name ?? L["Lbl_SelectAccount"].Value)</span>
+            <span class="entry-status">
+                @(_status == TransactionStatus.Pending ? L["Status_Pending"] : L["Status_Posted"])
+                @if (_isCleared)
+                {
+                    <text> · @L["Status_Cleared"]</text>
+                }
+            </span>
+        </div>
+    </Summary>
     <DialogActions>
-        <MudButton OnClick="Cancel">@((!IsNew && Transaction?.IsReconciled == true) ? L["Btn_Close"] : L["Btn_Cancel"])</MudButton>
-        <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Primary" OnClick="Submit" Disabled="@(!_isValid || (!IsNew && Transaction?.IsReconciled == true) || _isSaving)">
-            @if (_isSaving)
-            {
-                <MudProgressCircular Size="Size.Small" Indeterminate="true" />
-                <MudText Class="ml-2">@L["Msg_Saving"]</MudText>
-            }
-            else
-            {
-                @(IsNew ? L["Btn_Create"] : L["Btn_Update"])
-            }
-        </MudButton>
+        <DialogActionButtons OnCancel="OnCancel" OnSubmit="Submit" IsSubmitting="_isSaving" DisableCancelWhenSubmitting
+                             CancelText="@(Locked ? L["Btn_Close"] : L["Btn_Cancel"])"
+                             SubmitText="@(IsNew ? L["Btn_Create"] : L["Btn_Update"])"
+                             SubmitDisabled="@(!_loaded || !_isValid || Locked || SelectedAccount is null)" />
     </DialogActions>
-</MudDialog>
+</AppDialog>
 
 @code {
-    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = null!;
-
     [Parameter] public string? UserId { get; set; }
     [Parameter] public Transaction? Transaction { get; set; }
     [Parameter] public bool IsNew { get; set; } = true;
     [Parameter] public int? PreselectedAccountId { get; set; }
-    [Parameter] public bool FullScreen { get; set; } = false;
+    /// <summary>Called when the user dismisses the form.</summary>
+    [Parameter, EditorRequired] public EventCallback OnCancel { get; set; }
+    /// <summary>Called after a successful write.</summary>
+    [Parameter, EditorRequired] public EventCallback OnSaved { get; set; }
 
     private MudForm _form = null!;
+    private MudNumericField<decimal>? _amountInput;
     private bool _isValid;
+    private string _currencyCode = "USD";
     private string _currencySymbol = "$";
 
     private List<Account> _accounts = [];
     private List<CategoryGroup> _categoryGroups = [];
     private List<string> _payeeNames = [];
 
-    private int _selectedAccountId;
+    private int? _selectedAccountId;
     private DateTime? _date = DateTime.Today;
     private decimal _amount;
     private string? _payeeName;
@@ -161,11 +173,37 @@
     private bool _isRecurring;
     private RecurrenceFrequency? _recurrenceFrequency;
     private DateTime? _recurrenceStartDate;
-    private bool _isVisible = true;
+    private bool _loaded;
     private bool _isSaving;
-    
-    private DialogOptions _fullScreenOptions = new() { FullScreen = true, CloseButton = true };
-    private DialogOptions _defaultOptions = new() { CloseButton = true };
+    private string? _error;
+    private bool Locked => Transaction?.IsReconciled == true;
+    private Account? SelectedAccount => _accounts.FirstOrDefault(a => a.Id == _selectedAccountId);
+
+    // Category normalization applies to single entries only; a split's total keeps its sign.
+    private decimal SignedAmount
+    {
+        get
+        {
+            if (_useSplits || _selectedCategoryId is not int id)
+                return _amount;
+
+            var type = _categoryGroups.FirstOrDefault(g => g.Categories.Any(c => c.Id == id))?.Type
+                ?? Transaction?.Category?.CategoryGroup?.Type;
+            return type switch
+            {
+                CategoryType.Income => Math.Abs(_amount),
+                CategoryType.Expense => -Math.Abs(_amount),
+                _ => _amount
+            };
+        }
+    }
+
+    private string Direction => SignedAmount switch
+    {
+        > 0 => L["Col_Inflow"],
+        < 0 => L["Col_Outflow"],
+        _ => L["Col_Amount"]
+    };
 
     protected override async Task OnInitializedAsync()
     {
@@ -176,11 +214,12 @@
         var settings = await SettingsService.GetSettingsAsync(UserId);
         if (settings != null)
         {
+            _currencyCode = settings.CurrencyCode;
             _currencySymbol = GetCurrencySymbol(settings.CurrencyCode);
         }
 
         // Load accounts
-        _accounts = (await AccountService.GetUserAccountsAsync(UserId)).ToList();
+        _accounts = (await AccountService.GetUserAccountsAsync(UserId, includeInactive: !IsNew)).ToList();
 
         // Load categories with groups
         _categoryGroups = await CategoryService.GetCategoryGroupsAsync(UserId, includeCategories: true);
@@ -218,87 +257,68 @@
                 }).ToList();
             }
         }
-        else if (PreselectedAccountId.HasValue)
+        else if (IsNew)
         {
-            _selectedAccountId = PreselectedAccountId.Value;
-            // Set default status based on account type
-            SetDefaultStatusForAccount(_selectedAccountId);
-            // Set default category to last used expense category
-            await SetDefaultExpenseCategoryAsync();
+            var accountId = PreselectedAccountId ?? (_accounts.Count == 1 ? _accounts[0].Id : (int?)null);
+            OnAccountChanged(_accounts.FirstOrDefault(a => a.Id == accountId)?.Id);
+            await SetDefaultExpenseCategoryAsync(UserId);
         }
-        else if (_accounts.Any())
-        {
-            _selectedAccountId = _accounts.First().Id;
-            // Set default status based on account type
-            SetDefaultStatusForAccount(_selectedAccountId);
-            // Set default category to last used expense category
-            await SetDefaultExpenseCategoryAsync();
-        }
+        _loaded = true;
     }
 
-    private async Task SetDefaultExpenseCategoryAsync()
+    private async Task SetDefaultExpenseCategoryAsync(string userId)
     {
         // Get the most recent transaction for this user
-        var recentTransactions = await TransactionService.GetUserTransactionsAsync(UserId!, null, null);
+        var recentTransactions = await TransactionService.GetUserTransactionsAsync(userId);
         var lastTransaction = recentTransactions
             .Where(t => t.CategoryId.HasValue && t.Category?.CategoryGroup != null)
             .FirstOrDefault();
 
-        if (lastTransaction?.Category?.CategoryGroup?.Type == CategoryType.Expense)
+        if (lastTransaction?.Category?.CategoryGroup?.Type == CategoryType.Expense &&
+            _categoryGroups.Any(g => g.Categories.Any(c => c.Id == lastTransaction.CategoryId)))
         {
             _selectedCategoryId = lastTransaction.CategoryId;
         }
     }
 
-    private void SetDefaultStatusForAccount(int accountId)
-    {
-        var account = _accounts.FirstOrDefault(a => a.Id == accountId);
-        if (account != null && account.SubType == AccountSubType.CreditCard)
-        {
-            // Credit card transactions default to Pending (will be posted on billing cycle day)
-            _status = TransactionStatus.Pending;
-        }
-        else
-        {
-            // Other accounts default to Posted
-            _status = TransactionStatus.Posted;
-        }
-    }
-
-    private void OnAccountChanged(int newAccountId)
+    private void OnAccountChanged(int? newAccountId)
     {
         _selectedAccountId = newAccountId;
         // Update default status when account changes (only for new transactions)
         if (IsNew)
         {
-            SetDefaultStatusForAccount(newAccountId);
+            _status = SelectedAccount?.SubType == AccountSubType.CreditCard
+                ? TransactionStatus.Pending : TransactionStatus.Posted;
         }
     }
 
-    private async Task<IEnumerable<string>> SearchPayees(string value, CancellationToken token)
+    private Task<IEnumerable<string>> SearchPayees(string value, CancellationToken token)
     {
-        if (string.IsNullOrWhiteSpace(value))
-            return _payeeNames.Take(10);
-
-        return _payeeNames
-            .Where(p => p.Contains(value, StringComparison.OrdinalIgnoreCase))
-            .Take(10);
+        token.ThrowIfCancellationRequested();
+        return Task.FromResult(_payeeNames
+            .Where(p => string.IsNullOrWhiteSpace(value) || p.Contains(value, StringComparison.OrdinalIgnoreCase))
+            .Take(10));
     }
 
     private async Task Submit()
     {
-        await _form.Validate();
-        if (!_isValid)
+        if (_isSaving || Locked || !_loaded || string.IsNullOrWhiteSpace(UserId) ||
+            SelectedAccount is not { } account || _date is not DateTime date || (!IsNew && Transaction is null))
             return;
 
         _isSaving = true;
+        _error = null;
         try
         {
+            await _form.Validate();
+            if (!_form.IsValid)
+                return;
+
             // Handle payee creation if needed
             int? payeeId = null;
             if (!string.IsNullOrWhiteSpace(_payeeName))
             {
-                var payee = await PayeeService.CreateOrGetPayeeAsync(UserId!, _payeeName, _selectedCategoryId);
+                var payee = await PayeeService.CreateOrGetPayeeAsync(UserId, _payeeName, _selectedCategoryId);
                 payeeId = payee.Id;
             }
 
@@ -307,9 +327,9 @@
                 if (_useSplits)
                 {
                     await TransactionService.CreateTransactionWithSplitsAsync(
-                        UserId!,
-                        _selectedAccountId,
-                        _date!.Value,
+                        UserId,
+                        account.Id,
+                        date,
                         _amount,
                         payeeId,
                         _memo,
@@ -322,9 +342,9 @@
                 else
                 {
                     await TransactionService.CreateTransactionAsync(
-                        UserId!,
-                        _selectedAccountId,
-                        _date!.Value,
+                        UserId,
+                        account.Id,
+                        date,
                         _amount,
                         payeeId,
                         _selectedCategoryId,
@@ -340,12 +360,13 @@
             }
             else if (Transaction != null)
             {
+                bool updated;
                 if (_useSplits)
                 {
-                    await TransactionService.UpdateTransactionWithSplitsAsync(
+                    updated = await TransactionService.UpdateTransactionWithSplitsAsync(
                         Transaction.Id,
-                        UserId!,
-                        _date!.Value,
+                        UserId,
+                        date,
                         _amount,
                         payeeId,
                         _memo,
@@ -357,10 +378,10 @@
                 }
                 else
                 {
-                    await TransactionService.UpdateTransactionAsync(
+                    updated = await TransactionService.UpdateTransactionAsync(
                         Transaction.Id,
-                        UserId!,
-                        _date!.Value,
+                        UserId,
+                        date,
                         _amount,
                         payeeId,
                         _selectedCategoryId,
@@ -373,33 +394,23 @@
                         _recurrenceFrequency,
                         _recurrenceStartDate);
                 }
+                if (!updated)
+                {
+                    _error = L["Trans_FailedToUpdate"];
+                    return;
+                }
             }
-
-            MudDialog.Close(DialogResult.Ok(true));
         }
         catch (InvalidOperationException ex)
         {
-            // Show error for reconciled transaction or other validation errors
-            await DialogService.ShowMessageBox(
-                L["TxnDlg_CannotModifyTitle"],
-                ex.Message,
-                yesText: L["Btn_OK"]);
+            _error = ex.Message;
+            return;
         }
         finally
         {
             _isSaving = false;
         }
-    }
-
-    private void Cancel()
-    {
-        MudDialog.Cancel();
-    }
-
-    private Task OnSplitsChanged()
-    {
-        StateHasChanged();
-        return Task.CompletedTask;
+        await OnSaved.InvokeAsync();
     }
 
     private string GetCurrencySymbol(string currencyCode)
@@ -408,17 +419,9 @@
         return currencies.FirstOrDefault(c => c.Code == currencyCode)?.Symbol ?? "$";
     }
 
-    private async Task SelectAmountOnFocus(FocusEventArgs args)
+    private async Task SelectAmountOnFocus()
     {
-        try
-        {
-            await JS.InvokeVoidAsync("moneyBrain.selectOnFocus");
-        }
-        catch (Exception)
-        {
-            // Silently fail if JavaScript is not available or interop fails
-            // This ensures the form remains functional even if the JS file fails to load
-            // or if there are other JavaScript interop issues
-        }
+        if (_amountInput is not null)
+            await _amountInput.SelectAsync();
     }
 }

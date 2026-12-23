@@ -1,21 +1,73 @@
-@* Floating help button that appears on the bottom-right of pages *@
-@rendermode InteractiveServer
-
-@using MoneyBrain.Web.Resources
-@using Microsoft.Extensions.Localization
-@inject IDialogService DialogService
+@using Microsoft.AspNetCore.Components.Sections
 @inject IStringLocalizer<SharedResource> L
 
-<MudFab StartIcon="@Icons.Material.Outlined.HelpOutline"
-        Color="Color.Primary"
-        Size="Size.Medium"
-        OnClick="ShowHelpDialog"
-        Style="position: fixed; bottom: 80px; right: 24px; z-index: 1300;"
-        aria-label="@L["Help_AriaLabel"]" />
+<SectionContent SectionName="page-help">
+    <button type="button" class="mud-menu-item mud-list-item-clickable full-width"
+            aria-haspopup="dialog" @onclick="ShowHelpDialog">
+        <MudIcon Class="mud-menu-item-icon" Icon="@Icons.Material.Outlined.HelpOutline" />
+        <span class="mud-typography mud-typography-body1">@L["Help_AriaLabel"]</span>
+    </button>
+</SectionContent>
+
+@if (_open)
+{
+    <AppDialog Title="@Title" OnCancel="Close" FocusableContent>
+        <DialogContent>
+            <MudStack Spacing="4">
+                @if (!string.IsNullOrWhiteSpace(Description))
+                {
+                    <MudText Typo="Typo.body1">@Description</MudText>
+                }
+                @if (HowToUse is { Count: > 0 })
+                {
+                    <div>
+                        <MudText Typo="Typo.subtitle2" HtmlTag="h3">@L["HelpDlg_HowToUse"]</MudText>
+                        <ol>
+                            @foreach (var step in HowToUse)
+                            {
+                                <li @key="step">@step</li>
+                            }
+                        </ol>
+                    </div>
+                }
+                @if (Features is { Count: > 0 })
+                {
+                    <div>
+                        <MudText Typo="Typo.subtitle2" HtmlTag="h3">@L["HelpDlg_KeyFeatures"]</MudText>
+                        <ul>
+                            @foreach (var feature in Features)
+                            {
+                                <li @key="feature">@feature</li>
+                            }
+                        </ul>
+                    </div>
+                }
+                @if (Tips is { Count: > 0 })
+                {
+                    <div class="help-tips pa-3">
+                        <MudText Typo="Typo.subtitle2" HtmlTag="h3">@L["HelpDlg_TipsTricks"]</MudText>
+                        <ul>
+                            @foreach (var tip in Tips)
+                            {
+                                <li @key="tip">@tip</li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </MudStack>
+        </DialogContent>
+        <DialogActions>
+            <MudButton OnClick="Close" Variant="Variant.Filled" Color="Color.Primary">@L["HelpDlg_GotIt"]</MudButton>
+        </DialogActions>
+    </AppDialog>
+}
 
 @code {
-    [Parameter]
-    public string Title { get; set; } = "";
+    [CascadingParameter(Name = "CloseUserMenu")] private EventCallback CloseUserMenu { get; set; }
+    private bool _open;
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
 
     [Parameter]
     public string? Description { get; set; }
@@ -31,22 +83,10 @@
 
     private async Task ShowHelpDialog()
     {
-        var parameters = new DialogParameters<HelpDialog>
-        {
-            { x => x.Title, Title },
-            { x => x.Description, Description },
-            { x => x.Features, Features },
-            { x => x.HowToUse, HowToUse },
-            { x => x.Tips, Tips }
-        };
-
-        var options = new DialogOptions
-        {
-            MaxWidth = MaxWidth.Small,
-            FullWidth = true,
-            CloseOnEscapeKey = true
-        };
-
-        await DialogService.ShowAsync<HelpDialog>(Title, parameters, options);
+        // SectionContent inherits the page's context, not the menu's automatic close behavior.
+        await CloseUserMenu.InvokeAsync();
+        _open = true;
     }
+
+    private void Close() => _open = false;
 }

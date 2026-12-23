@@ -1,0 +1,51 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* MudBlazor 8's dialog service puts attributes on the content, not the dialog.
+   Keep the title and the role on the same accessible surface. *@
+<div class="mud-dialog-container mud-dialog-center">
+    <MudOverlay Visible DarkBackground LockScroll Class="mud-skip-overlay-section" OnClick="Dismiss" />
+    <div role="dialog" aria-modal="true" aria-labelledby="@_titleId"
+         class="mud-dialog mud-dialog-width-full mb-dialog @WidthClass" @onkeydown="HandleKeyDown">
+        <MudFocusTrap>
+            <div class="mud-dialog-title">
+                <h2 class="mud-typography mud-typography-h6" id="@_titleId" aria-live="polite">@Title</h2>
+                @if (OnCancel.HasDelegate)
+                {
+                    <MudIconButton Class="mud-button-close" Icon="@Icons.Material.Filled.Close"
+                                   aria-label="@L["Btn_Close"]" Disabled="Busy" OnClick="Dismiss" />
+                }
+            </div>
+            <div class="mud-dialog-content" tabindex="@(FocusableContent ? "0" : null)">
+                @DialogContent
+            </div>
+            @Summary
+            <div class="mud-dialog-actions">
+                @DialogActions
+            </div>
+        </MudFocusTrap>
+    </div>
+</div>
+
+@code {
+    /// <summary>Visible title and accessible name of the dialog.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    /// <summary>Scrollable content of the dialog.</summary>
+    [Parameter, EditorRequired] public RenderFragment? DialogContent { get; set; }
+    /// <summary>Lets keyboard users scroll long content that contains no interactive controls.</summary>
+    [Parameter] public bool FocusableContent { get; set; }
+    /// <summary>Optional live preview above the actions.</summary>
+    [Parameter] public RenderFragment? Summary { get; set; }
+    /// <summary>Actions that remain visible during entry.</summary>
+    [Parameter, EditorRequired] public RenderFragment? DialogActions { get; set; }
+    /// <summary>Called on close, backdrop click, or Escape. Omit for required setup.</summary>
+    [Parameter] public EventCallback OnCancel { get; set; }
+    /// <summary>Prevents dismissal while saving.</summary>
+    [Parameter] public bool Busy { get; set; }
+    /// <summary>MudBlazor dialog width for this workflow.</summary>
+    [Parameter] public string WidthClass { get; set; } = "mud-dialog-width-sm";
+
+    private readonly string _titleId = $"dialog-title-{Guid.NewGuid():N}";
+
+    private Task Dismiss() => Busy ? Task.CompletedTask : OnCancel.InvokeAsync();
+    private Task HandleKeyDown(KeyboardEventArgs args) => args.Key == "Escape" ? Dismiss() : Task.CompletedTask;
+}

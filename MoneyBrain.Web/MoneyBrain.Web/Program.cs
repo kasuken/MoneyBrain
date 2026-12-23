@@ -99,6 +99,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
         options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddErrorDescriber<LocalizedIdentityErrors>()
     .AddSignInManager()
     .AddDefaultTokenProviders();
 
@@ -181,9 +182,6 @@ builder.Services.AddScoped<ISpendingInsightService, SpendingInsightService>();
 builder.Services.AddScoped<IBudgetInsightService, BudgetInsightService>();
 builder.Services.AddScoped<INetWorthInsightService, NetWorthInsightService>();
 builder.Services.AddScoped<IBehaviorInsightService, BehaviorInsightService>();
-
-// Mobile detection service
-builder.Services.AddScoped<MoneyBrain.Web.Services.IMobileDetectionService, MoneyBrain.Web.Services.MobileDetectionService>();
 
 // Currency formatting service
 builder.Services.AddScoped<MoneyBrain.Web.Services.ICurrencyFormattingService, MoneyBrain.Web.Services.CurrencyFormattingService>();

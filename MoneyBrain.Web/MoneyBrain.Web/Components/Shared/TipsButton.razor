@@ -1,27 +1,18 @@
-@* Floating tips button that appears on the bottom-right of pages *@
-@rendermode InteractiveServer
-
 @using MoneyBrain.Web.Resources
 @using Microsoft.Extensions.Localization
 @using Microsoft.Extensions.DependencyInjection
 @using MoneyBrain.Web.Application.Tips
-@inject NavigationManager NavigationManager
 @inject IStringLocalizer<SharedResource> L
 @inject IServiceScopeFactory ScopeFactory
 @inject AuthenticationStateProvider AuthStateProvider
 
-<MudBadge Content="@_unseenTipsCount" 
-          Visible="@(_unseenTipsCount > 0)" 
-          Color="Color.Error" 
-          Overlap="true" 
-          Class="pulse"
-          Style="position: fixed; bottom: 80px; right: 96px; z-index: 1300;">
-    <MudFab StartIcon="@Icons.Material.Filled.Lightbulb"
-            Color="Color.Primary"
-            Size="Size.Medium"
-            OnClick="NavigateToTips"
-            aria-label="@L["Nav_Tips"]" />
-</MudBadge>
+<MudMenuItem Icon="@Icons.Material.Outlined.Lightbulb" Href="/tips">
+    @L["Nav_Tips"]
+    @if (_unseenTipsCount > 0)
+    {
+        <span>(@_unseenTipsCount)</span>
+    }
+</MudMenuItem>
 
 @code {
     private int _unseenTipsCount = 0;
@@ -53,16 +44,5 @@
         {
             _unseenTipsCount = 0;
         }
-    }
-
-    private void NavigateToTips()
-    {
-        // Detect current page context (mobile vs desktop) based on URL path
-        // This checks if the user is currently on a /mobile/* page, not device type
-        // Routes to the appropriate Tips view to maintain consistent user experience
-        var currentUrl = NavigationManager.Uri;
-        var isMobilePage = currentUrl.Contains("/mobile/", StringComparison.OrdinalIgnoreCase);
-        
-        NavigationManager.NavigateTo(isMobilePage ? "/mobile/tips" : "/tips");
     }
 }

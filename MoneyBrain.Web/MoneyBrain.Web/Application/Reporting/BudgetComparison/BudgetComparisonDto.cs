@@ -5,6 +5,9 @@ namespace MoneyBrain.Web.Application.Reporting.BudgetComparison;
 /// </summary>
 public class MonthlyBudgetComparisonDto
 {
+    /// <summary>Names of the monthly plans or fallback plans included in the comparison.</summary>
+    public string[] BudgetNames { get; init; } = [];
+
     /// <summary>
     /// Year of the budget period.
     /// </summary>

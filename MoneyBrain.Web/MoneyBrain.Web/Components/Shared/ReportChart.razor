@@ -1,0 +1,28 @@
+<MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@Title (@CurrencyCode)</MudText>
+<div class="report-chart" tabindex="0" role="region" aria-label="@Title">
+    <MudChart ChartType="Type" ChartSeries="Series" XAxisLabels="_ticks"
+              Width="100%" Height="240px" Style="@($"min-width: {_minWidth}px")"
+              AxisChartOptions="_axisOptions" ChartOptions="Options" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string CurrencyCode { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public ChartType Type { get; set; }
+    [Parameter, EditorRequired] public List<ChartSeries> Series { get; set; } = [];
+    [Parameter, EditorRequired] public string[] Labels { get; set; } = [];
+    [Parameter, EditorRequired] public ChartOptions Options { get; set; } = new();
+
+    private readonly AxisChartOptions _axisOptions = new() { MatchBoundsToSize = true };
+    private string[] _ticks = [];
+    private int _minWidth;
+
+    protected override void OnParametersSet()
+    {
+        // Keep every observation, but thin the date labels on dense balance histories.
+        var stride = Type == ChartType.Line ? Math.Max(1, (int)Math.Ceiling(Labels.Length / 12d)) : 1;
+        _ticks = Labels.Select((label, i) => i % stride == 0 ? label : string.Empty).ToArray();
+        var spacing = Type == ChartType.Line ? 72 : 44;
+        _minWidth = 60 + (int)Math.Ceiling((double)Labels.Length / stride) * spacing;
+    }
+}

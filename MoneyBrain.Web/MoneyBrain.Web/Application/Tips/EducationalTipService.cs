@@ -1,6 +1,8 @@
+using Microsoft.Extensions.Localization;
 using MoneyBrain.Web.Application.Common.Helpers;
 using MoneyBrain.Web.Application.Common.Interfaces;
 using MoneyBrain.Web.Application.Tips.DTOs;
+using MoneyBrain.Web.Resources;
 
 namespace MoneyBrain.Web.Application.Tips;
 
@@ -9,7 +11,8 @@ namespace MoneyBrain.Web.Application.Tips;
 /// </summary>
 public class EducationalTipService(
     ICacheService cacheService,
-    ITipPreferenceService tipPreferenceService) : IEducationalTipService
+    ITipPreferenceService tipPreferenceService,
+    IStringLocalizer<SharedResource> localizer) : IEducationalTipService
 {
     /// <inheritdoc />
     public async Task<List<EducationalTipDto>> GetActiveTipsAsync(
@@ -30,8 +33,8 @@ public class EducationalTipService(
             new()
             {
                 Id = 1,
-                Title = "Track Every Expense",
-                Description = "Recording all expenses, even small ones, helps identify spending patterns and areas for improvement. Consider using categories to organize your spending.",
+                Title = localizer["Tip_Spending_Tracking_Title"],
+                Description = localizer["Tip_Spending_Tracking_Content"],
                 Category = "Budgeting",
                 Priority = 5,
                 IsActive = true,
@@ -42,8 +45,8 @@ public class EducationalTipService(
             new()
             {
                 Id = 2,
-                Title = "Build an Emergency Fund",
-                Description = "Set aside 3-6 months of expenses in a separate savings account. This provides financial security and reduces stress during unexpected events.",
+                Title = localizer["Tip_Saving_Emergency_Title"],
+                Description = localizer["Tip_Saving_Emergency_Content"],
                 Category = "Saving",
                 Priority = 5,
                 IsActive = true,
@@ -54,8 +57,8 @@ public class EducationalTipService(
             new()
             {
                 Id = 3,
-                Title = "Review Subscriptions Monthly",
-                Description = "Recurring subscriptions can add up quickly. Review them monthly to cancel unused services and save money.",
+                Title = localizer["Tip_Spending_Subscriptions_Title"],
+                Description = localizer["Tip_Spending_Subscriptions_Content"],
                 Category = "Spending",
                 Priority = 4,
                 IsActive = true,
@@ -66,8 +69,8 @@ public class EducationalTipService(
             new()
             {
                 Id = 4,
-                Title = "Use the 50/30/20 Budget Rule",
-                Description = "Allocate 50% of income to needs, 30% to wants, and 20% to savings and debt repayment. This provides a balanced approach to money management.",
+                Title = localizer["Tip_Budgeting_Rule_Title"],
+                Description = localizer["Tip_Budgeting_Rule_Content"],
                 Category = "Budgeting",
                 Priority = 4,
                 IsActive = true,
@@ -78,8 +81,8 @@ public class EducationalTipService(
             new()
             {
                 Id = 5,
-                Title = "Automate Savings",
-                Description = "Set up automatic transfers to savings accounts on payday. This ensures consistent saving without requiring willpower.",
+                Title = localizer["Tip_General_Automation_Title"],
+                Description = localizer["Tip_General_Automation_Content"],
                 Category = "Saving",
                 Priority = 4,
                 IsActive = true,

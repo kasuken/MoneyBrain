@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MoneyBrain.Web.Application.Common;
-using MoneyBrain.Web.Application.Common.Helpers;
 using MoneyBrain.Web.Application.Common.Interfaces;
+using MoneyBrain.Web.Application.Reporting;
 using MoneyBrain.Web.Data;
 using MoneyBrain.Web.Domain.Entities;
 
@@ -131,6 +131,9 @@ public class BudgetService : IBudgetService
         if (!isDefault && (year == null || month == null))
             throw new InvalidOperationException("Year and month are required for period-specific budgets");
 
+        var wasDefault = budget.IsDefault;
+        var previousYear = budget.Year;
+        var previousMonth = budget.Month;
         budget.Name = name;
         budget.Description = description;
         budget.IsDefault = isDefault;
@@ -140,7 +143,19 @@ public class BudgetService : IBudgetService
 
         await context.SaveChangesAsync(cancellationToken);
 
-        await InvalidateBudgetComparisonCacheAsync(userId, budget);
+        // Moving an override also restores the previous month's default plan.
+        if (wasDefault || isDefault)
+        {
+            await _cacheService.InvalidateAllBudgetMonthsAsync(userId);
+        }
+        else
+        {
+            if (previousYear is int oldYear && previousMonth is int oldMonth &&
+                (oldYear != year || oldMonth != month))
+                await _cacheService.InvalidateBudgetMonthAsync(userId, oldYear, oldMonth);
+
+            await InvalidateBudgetComparisonCacheAsync(userId, budget);
+        }
 
         return budget;
     }
@@ -357,16 +372,8 @@ public class BudgetService : IBudgetService
         return templates.TryGetValue(templateName, out var template) ? template : null;
     }
 
-    private async Task InvalidateBudgetComparisonCacheAsync(string userId, Budget budget)
-    {
-        if (!budget.IsDefault && budget.Year.HasValue && budget.Month.HasValue)
-        {
-            var cacheKey = CacheKeyHelper.ForBudgetComparison(userId, budget.Year.Value, budget.Month.Value);
-            await _cacheService.RemoveAsync(cacheKey);
-        }
-        else
-        {
-            await _cacheService.RemoveByPatternAsync($"user:{userId}:budgetcomparison:*");
-        }
-    }
+    private Task InvalidateBudgetComparisonCacheAsync(string userId, Budget budget) =>
+        !budget.IsDefault && budget.Year is int year && budget.Month is int month
+            ? _cacheService.InvalidateBudgetMonthAsync(userId, year, month)
+            : _cacheService.InvalidateAllBudgetMonthsAsync(userId);
 }

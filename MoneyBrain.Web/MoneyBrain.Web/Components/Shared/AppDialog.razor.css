@@ -1,0 +1,43 @@
+.mb-dialog {
+    position: relative;
+    overflow-wrap: anywhere;
+}
+
+.mb-dialog .mud-dialog-title h2 {
+    margin: 0;
+}
+
+.mb-dialog .mud-dialog-content:focus-visible {
+    outline-offset: -3px;
+}
+
+@media (max-width: 600px) {
+    .mud-dialog.mb-dialog {
+        width: calc(100% - 1.5rem);
+        max-height: calc(100dvh - 1.5rem);
+    }
+
+    .mb-dialog .mud-dialog-content,
+    .mb-dialog .mud-dialog-title {
+        padding-inline-start: 1rem;
+    }
+
+    .mb-dialog .mud-dialog-content {
+        padding-inline-end: 1rem;
+    }
+
+    .mb-dialog .mud-dialog-actions {
+        flex-flow: row wrap;
+    }
+
+    .mb-dialog .mud-dialog-actions ::deep .mud-button-root {
+        flex: 1 1 auto;
+        width: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mud-dialog.mb-dialog {
+        animation: none;
+    }
+}

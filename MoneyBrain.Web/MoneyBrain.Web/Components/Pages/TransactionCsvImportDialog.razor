@@ -14,7 +14,7 @@
 @inject ICurrencyFormattingService CurrencyFormattingService
 @inject IUserSettingsService SettingsService
 
-<MudDialog>
+<AppDialog Title="@L["Trans_DialogImportTitle"]" WidthClass="mud-dialog-width-md" OnCancel="Close" Busy="_isImporting">
     <DialogContent>
         @if (_currentStep == ImportStep.Upload)
         {
@@ -132,7 +132,8 @@
                     </MudItem>
 
                     <MudItem xs="12" sm="6">
-                        <MudSelect T="int" @bind-Value="_mapping.AccountId" Label="@(L["Import_TargetAccount"] + " *")" Variant="Variant.Outlined" Required>
+                        <MudSelect T="int" @bind-Value="_mapping.AccountId" Label="@L["Import_TargetAccount"]" Variant="Variant.Outlined"
+                                   Placeholder="@L["Lbl_SelectAccount"]" Strict Required>
                             @foreach (var account in _accounts)
                             {
                                 <MudSelectItem @key="account.Id" T="int" Value="@account.Id">@account.Name</MudSelectItem>
@@ -258,7 +259,7 @@
     <DialogActions>
         @if (_currentStep == ImportStep.Upload)
         {
-            <MudButton OnClick="Cancel">@L["Btn_Cancel"]</MudButton>
+            <MudButton OnClick="Close">@L["Btn_Cancel"]</MudButton>
             <MudButton Color="Color.Primary" OnClick="NextToMapping" Disabled="@(_selectedFile == null)">@L["Btn_Next"]</MudButton>
         }
         else if (_currentStep == ImportStep.Mapping)
@@ -270,7 +271,7 @@
         }
         else if (_currentStep == ImportStep.Preview)
         {
-            <MudButton OnClick="BackToMapping">@L["Btn_Back"]</MudButton>
+            <MudButton OnClick="BackToMapping" Disabled="_isImporting">@L["Btn_Back"]</MudButton>
             <MudButton Color="Color.Primary" OnClick="ImportTransactions" Disabled="_isImporting">
                 @if (_isImporting)
                 {
@@ -288,10 +289,13 @@
             <MudButton Color="Color.Primary" OnClick="Close">@L["Btn_Close"]</MudButton>
         }
     </DialogActions>
-</MudDialog>
+</AppDialog>
 
 @code {
-    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = null!;
+    /// <summary>Reports the number of imported transactions when dismissed.</summary>
+    [Parameter, EditorRequired] public EventCallback<int> OnClose { get; set; }
+    /// <summary>Account explicitly selected in the ledger.</summary>
+    [Parameter] public int? PreselectedAccountId { get; set; }
     [Parameter] public string? UserId { get; set; }
     
     private enum ImportStep
@@ -321,10 +325,8 @@
         _userSettings = await SettingsService.GetSettingsAsync(UserId);
         _accounts = (await AccountService.GetUserAccountsAsync(UserId)).ToList();
         
-        if (_accounts.Count > 0)
-        {
-            _mapping.AccountId = _accounts[0].Id;
-        }
+        var accountId = PreselectedAccountId ?? (_accounts.Count == 1 ? _accounts[0].Id : (int?)null);
+        _mapping.AccountId = _accounts.FirstOrDefault(a => a.Id == accountId)?.Id ?? 0;
     }
 
     private async Task OnFileSelected(IBrowserFile? file)
@@ -469,13 +471,5 @@
         return "";
     }
 
-    private void Close()
-    {
-        MudDialog.Close(DialogResult.Ok(_importResult?.ImportedCount ?? 0));
-    }
-
-    private void Cancel()
-    {
-        MudDialog.Cancel();
-    }
+    private Task Close() => OnClose.InvokeAsync(_importResult?.ImportedCount ?? 0);
 }

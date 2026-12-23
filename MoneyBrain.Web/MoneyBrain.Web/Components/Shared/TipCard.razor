@@ -13,12 +13,12 @@
             <div class="d-flex justify-space-between align-start">
                 <div class="d-flex align-center gap-2" style="flex: 1;">
                     <MudIcon Icon="@Icon" Color="Color.Primary" Size="Size.Medium" />
-                    <MudText Typo="Typo.h6" Style="font-weight: 600;">@Title</MudText>
+                    <MudText Typo="Typo.h6" HtmlTag="h2" Style="font-weight: 600;">@Title</MudText>
                 </div>
                 <MudIconButton Icon="@Icons.Material.Filled.Close" 
                                Size="Size.Small" 
                                OnClick="DismissTipAsync"
-                               aria-label="@L["Btn_Dismiss"]" />
+                               aria-label="@($"{L["Btn_Dismiss"]}: {Title}")" />
             </div>
             <MudText Typo="Typo.body2" Class="@(!string.IsNullOrEmpty(ColorClass) ? ColorClass : "")">
                 @Content

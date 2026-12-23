@@ -1,0 +1,29 @@
+.ledger-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    color: var(--mud-palette-text-secondary);
+    font-size: .8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ledger-status::before {
+    content: "";
+    height: .45rem;
+    width: .45rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.ledger-status[data-state="Pending"] {
+    color: var(--mud-palette-warning);
+}
+
+.ledger-status[data-state="Cleared"] {
+    color: var(--mud-palette-info);
+}
+
+.ledger-status[data-state="Reconciled"] {
+    color: var(--mud-palette-success);
+}

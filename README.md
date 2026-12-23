@@ -1,114 +1,51 @@
-# MoneyBrain
+# <img src="MoneyBrain.Web/MoneyBrain.Web/wwwroot/icons/logo.png" width="36" alt=""> MoneyBrain
 
-![MoneyBrain - your finances, your control. A green reconciliation check over a precisely ruled ledger.](docs/assets/readme-banner.svg)
-
+[![CI](https://github.com/kasuken/MoneyBrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kasuken/MoneyBrain/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/kasuken/MoneyBrain?style=flat-square)](https://github.com/kasuken/MoneyBrain/releases/latest)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 
-*Your personal finance system, under your control.*
+MoneyBrain is a self-hosted personal finance app for tracking accounts, planning monthly budgets and reconciling statements. Enter transactions yourself or import a CSV. No bank connection or subscription is required to self-host.
 
-> [!NOTE]
-> MoneyBrain is under active development. The focus is on correctness, predictable behavior, and data ownership.
+[Run with Docker](#run-with-docker) · [Develop locally](#develop-locally) · [Try sample data](#import-sample-data) · [What's new in 1.5.0](CHANGELOG.md#150---2026-12-23)
 
-MoneyBrain is a lightweight, self-hosted personal finance app for tracking accounts and transactions, planning monthly budgets (plan vs actual), reconciling against statements, and generating practical reports — without bank sync, telemetry, or “financial advice”.
+![MoneyBrain transaction ledger showing posted and pending transactions with their accounts, categories and amounts](MoneyBrain.Web/MoneyBrain.Web/wwwroot/screenshots/december-transactions.webp)
 
 ## What you can do
 
-- **Track accounts & balances**: assets and liabilities, opening balances, manual adjustments, and balance history.
-- **Manage transactions**: create/edit, search & filter, bulk edits (without touching reconciled data), and posted vs pending.
-- **Transfers (between accounts)**: move money without counting it as income/expense.
-- **Split transactions**: allocate a single transaction across multiple categories.
-- **Categories & groups**: organize spending, rename/merge categories, and keep history intact.
-- **Monthly budgets**: plan amounts per category and compare plan vs actual spending. This is plan-vs-actual budgeting, not envelope budgeting: unspent amounts are not carried forward automatically.
-- **Reconciliation**: reconcile an account against a statement and lock reconciled transactions.
-- **Reports**: cashflow, category spending, budget vs actual, net worth, and account balance history.
-- **CSV import & export**: import transactions with column mapping + preview, export reports to CSV.
-- **Recurring transactions**: generate upcoming transactions automatically.
-- **External AI clients (MCP)**: opt-in access to finance tools for Codex, Claude Code, VS Code and other MCP clients, using personal access tokens (or optional OAuth), with separately enabled writes. See [MCP setup and security](docs/MCP.md).
-- **Progressive Web App (PWA)**: install on any device for an app-like experience.
+- **See where you stand.** Compare today's net worth with monthly income, spending and pending activity. Track assets, liabilities and balance history.
+- **Work through transactions.** Preview CSV imports, filter the ledger, edit multiple entries, schedule recurring payments and split purchases across categories.
+- **Plan by category.** Compare each month's plan with posted spending. Transfers move money between accounts without counting as income or expenses. Unspent amounts do not roll over.
+- **Reconcile with a statement.** Match transactions to your bank statement and lock reconciled entries against edits.
+- **Explore your data.** Review cash flow, category spending and budget variance, save queries in Insight Explorer or export results to CSV.
+- **Use your preferred language.** The app supports English, Italian, Spanish and German, with a compact ledger on phones and tablets.
 
-## 🛠️ Tech Stack
+### How a pending purchase affects your budget
 
-- **Frontend**: Blazor Server (.NET 11) with MudBlazor UI components
-- **Backend**: ASP.NET Core (.NET 11)
-- **Database**: SQL Server (SQL Server 2022 in Docker, LocalDB for local development on Windows)
-- **ORM**: Entity Framework Core
-- **Caching**: In-memory (default), Redis (optional for distributed scenarios)
-- **PWA**: Web app manifest with mobile and desktop installation support
-- **Containerization**: Docker + Docker Compose
+With **$350** planned for groceries and **$38.75** posted, you have **$311.25** left. An $85 pending purchase appears in the ledger but doesn't reduce that amount until you post it. Once posted, you have **$226.25** left for groceries.
 
-**Why this stack:**
-- **Self-hosted**: Runs on your own infrastructure with full data ownership
-- **Deterministic**: Server-side rendering ensures consistent behavior
-- **Performance**: Blazor Server with SignalR for real-time updates
-- **Reliability**: Mature, well-supported technologies with long-term viability
+![December budget comparing planned amounts, posted spending and remaining balances by category](MoneyBrain.Web/MoneyBrain.Web/wwwroot/screenshots/december-budget.webp)
 
-> [!IMPORTANT]
-> No bank sync / PSD2 integrations (by design, v1). MoneyBrain is a tool — not a financial advisor.
+## Develop locally
 
-## 📱 Progressive Web App
-
-MoneyBrain provides a minimal, installation-only PWA:
-
-- **🚀 Installable** - Add to home screen on mobile, tablet, or desktop
-- **🎨 Native feel** - Runs like a native app in standalone mode
-
-The PWA does not register a service worker, cache application resources, or
-provide offline behavior. An internet connection is required.
-
-### Installing MoneyBrain
-
-**Desktop (Chrome/Edge):**
-- Click the install icon in the address bar
-- Or use browser menu → "Install MoneyBrain"
-
-**iOS (Safari):**
-- Tap Share button → "Add to Home Screen"
-
-**Android (Chrome):**
-- Tap menu (⋮) → "Add to Home screen"
-- Or use the in-app install prompt
-
-### Mobile & Responsive Design
-
-MoneyBrain is fully responsive and optimized for mobile devices:
-
-**Mobile-friendly features:**
-- **Touch-optimized UI** - Large tap targets, swipe gestures for common actions
-- **Responsive layouts** - Adapts to phone, tablet, and desktop screen sizes
-- **Fast load times** - Optimized bundle sizes and lazy loading
-- **Install on any device** - Add to home screen on iOS, Android, desktop
-
-**Device-specific optimizations:**
-- **Mobile (< 600px)**: Single-column layouts, bottom navigation, simplified tables
-- **Tablet (600-960px)**: Two-column layouts, side navigation, compact tables
-- **Desktop (> 960px)**: Multi-column layouts, full navigation, detailed tables
-
-**Touch interactions:**
-- Swipe left on transactions to quickly access edit/delete actions
-- Pull down to refresh transaction lists
-- Long-press for bulk selection mode
-- Tap-and-hold on categories to see quick stats
-
-## Quickstart (local)
-
-**Prerequisites:** .NET 11 SDK and SQL Server. The default connection string in `appsettings.json` uses SQL Server LocalDB (Windows). On macOS or Linux, start a SQL Server container (see below) and point `ConnectionStrings:DefaultConnection` at it with user secrets:
+MoneyBrain uses ASP.NET Core and Blazor with MudBlazor, EF Core and SQL Server. Install the [.NET 11 SDK](global.json) and SQL Server LocalDB on Windows, or configure an existing SQL Server using `ConnectionStrings__DefaultConnection` in your local environment. Keep credentials out of source control.
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,1433;Database=moneybrain;User Id=sa;Password=<your-password>;TrustServerCertificate=True" --project MoneyBrain.Web/MoneyBrain.Web/MoneyBrain.Web.csproj
-```
-
-Then run:
-
-```bash
+git clone https://github.com/kasuken/MoneyBrain.git
+cd MoneyBrain
 dotnet restore MoneyBrain.Web/MoneyBrain.Web.sln
-dotnet run --project MoneyBrain.Web/MoneyBrain.Web/MoneyBrain.Web.csproj
+dotnet run --project MoneyBrain.Web/MoneyBrain.Web/MoneyBrain.Web.csproj --launch-profile http
 ```
 
-Open https://localhost:7123 or http://localhost:5103. Database migrations are applied automatically at startup.
+Open **http://localhost:5103**. The app applies database migrations at startup by default. Register a user, then follow the setup wizard to create your first account.
 
-On first run, register the initial user, then start by creating an account and adding/importing transactions.
+To build and run the test suite from the repository root:
 
-## 🐳 Docker (with SQL Server)
+```bash
+dotnet build MoneyBrain.Web/MoneyBrain.Web.sln -c Release --no-restore
+dotnet test MoneyBrain.Web/MoneyBrain.Web.sln -c Release --no-build --no-restore
+```
+
+## Run with Docker
 
 Run MoneyBrain and SQL Server 2022 with Docker Compose.
 
@@ -124,17 +61,22 @@ Run MoneyBrain and SQL Server 2022 with Docker Compose.
 git clone https://github.com/kasuken/MoneyBrain.git
 cd MoneyBrain
 
-# Create your .env file and set a strong SQL Server password
 cp .env.example .env
+```
 
-# Build and start the containers
-docker compose up -d
+Set `MSSQL_SA_PASSWORD` in `.env` to a strong, unique password, then start the stack:
+
+```bash
+docker compose up -d --build
 
 # View logs
 docker compose logs -f moneybrain
 ```
 
-The application will be available at **http://localhost:8080**.
+Open **http://localhost:8080** once SQL Server is ready. Register a user, complete setup and [try the sample transactions](#import-sample-data).
+
+> [!TIP]
+> To install MoneyBrain on your device, use **Install** in Chrome or Edge, or **Share → Add to Home Screen** in Safari. The app needs a connection to your server; it doesn't work offline.
 
 ### Docker Compose services
 
@@ -153,23 +95,13 @@ Settings come from `.env` and the `environment` section of `docker-compose.yml`:
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `MSSQL_SA_PASSWORD` (`.env`) | SQL Server `sa` password, also used in the app's connection string. Must meet SQL Server complexity rules. | none, required |
-| `ConnectionStrings__DefaultConnection` | Database connection string | `Server=sqlserver;Database=moneybrain;User Id=sa;...` |
+| `ConnectionStrings__DefaultConnection` | Database connection string | Compose uses the bundled SQL Server |
 | `CacheSettings__Provider` | `Memory` or `Redis` | `Memory` |
 | `Licensing__Enabled` | Subscription licensing used by the hosted service | `false` |
+| `Mcp__Enabled` | Allow external MCP clients to connect using personal access tokens or optional OAuth. [Setup and permissions](docs/MCP.md) | `false` |
 
 > [!WARNING]
-> Never commit your `.env` file. For production, use a dedicated SQL login instead of `sa`.
-
-### Production configuration
-
-For production deployments, create a `docker-compose.override.yml`, for example to use a dedicated SQL login or an external SQL Server:
-
-```yaml
-services:
-  moneybrain:
-    environment:
-      - ConnectionStrings__DefaultConnection=Server=<host>;Database=moneybrain;User Id=<user>;Password=<password>;TrustServerCertificate=True
-```
+> Never commit your `.env` file. For production, use a dedicated SQL login instead of `sa`, supply the database connection through your deployment's secret store and keep SQL Server port 1433 off the public internet.
 
 ### HTTPS and reverse proxy
 
@@ -188,6 +120,8 @@ The container serves **plain HTTP on port 8080** and has no TLS of its own. Do n
 
 ```yaml
 services:
+  sqlserver:
+    ports: !reset []        # reachable only inside the Docker network
   moneybrain:
     ports: !reset []        # reachable only through Caddy
     environment:
@@ -206,6 +140,8 @@ services:
 volumes:
   caddy-data:
 ```
+
+Save the following as `Caddyfile` beside `docker-compose.yml`:
 
 ```caddyfile
 moneybrain.example.com {
@@ -241,9 +177,6 @@ docker compose up -d
 # Stop containers
 docker compose down
 
-# Stop and remove volumes (WARNING: deletes all data)
-docker compose down -v
-
 # Rebuild after code changes
 docker compose build --no-cache
 docker compose up -d
@@ -252,26 +185,30 @@ docker compose up -d
 docker compose logs -f moneybrain
 
 # Open a SQL shell
-docker compose exec sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C -d moneybrain
+docker compose exec sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -d moneybrain
 ```
 
 ### Data persistence
 
-SQL Server data is persisted in the Docker volume `sqlserver-data`, so it survives container restarts and updates.
+SQL Server data is persisted in the Docker volume `sqlserver-data`, so it survives container restarts and updates. Removing the volume deletes the database. Back up before upgrades and bulk imports.
 
-To back up your data:
+Run these commands from the repository root. `sqlcmd` prompts for the SQL Server password. Keep the backup outside the repository and store a protected copy off the server.
 
 ```bash
 # Create a backup inside the container and copy it out
-docker compose exec sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C \
-  -Q "BACKUP DATABASE [moneybrain] TO DISK = N'/var/opt/mssql/data/moneybrain.bak' WITH INIT"
-docker compose cp sqlserver:/var/opt/mssql/data/moneybrain.bak ./moneybrain.bak
+docker compose exec sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b \
+  -Q "BACKUP DATABASE [moneybrain] TO DISK = N'/var/opt/mssql/data/moneybrain.bak' WITH INIT" &&
+docker compose cp sqlserver:/var/opt/mssql/data/moneybrain.bak ../moneybrain.bak
+```
 
-# Restore from a backup. Stop the app first so nothing is connected to the database
-docker compose stop moneybrain
-docker compose cp ./moneybrain.bak sqlserver:/var/opt/mssql/data/moneybrain.bak
-docker compose exec sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C \
-  -Q "RESTORE DATABASE [moneybrain] FROM DISK = N'/var/opt/mssql/data/moneybrain.bak' WITH REPLACE"
+> [!WARNING]
+> Restoring **overwrites the current database**. Verify the backup first and close any other database connections. If the restore fails, resolve the error before restarting the app.
+
+```bash
+docker compose stop moneybrain &&
+docker compose cp ../moneybrain.bak sqlserver:/var/opt/mssql/data/moneybrain.bak &&
+docker compose exec sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b \
+  -Q "RESTORE DATABASE [moneybrain] FROM DISK = N'/var/opt/mssql/data/moneybrain.bak' WITH REPLACE" &&
 docker compose start moneybrain
 ```
 
@@ -307,15 +244,15 @@ Other Redis options (`Database`, `InstanceName`, `SslEnabled`, `ConnectTimeout`,
 
 #### Currencies
 
-Each account has its own currency, set when you create the account. Multi-currency accounts with exchange rates are planned for future versions.
+Choose the currency when you create an account. MoneyBrain does not automatically convert balances using exchange rates.
 
 ## Import sample data
 
-There’s a small sample file at `samples/sample-transactions.csv`.
+Try the [sample transactions](samples/sample-transactions.csv) in a separate test account.
 
-1. Run the app.
-2. Go to **Transactions** → **Import CSV**.
-3. Upload `samples/sample-transactions.csv`, map columns if needed, preview, then import.
+1. Open **Transactions** → **Import CSV** and upload `samples/sample-transactions.csv`.
+2. Select the test account in the mapping step. Use `MM/dd/yyyy` for dates and a decimal point for amounts. Check that **Description** maps to **Payee**.
+3. Preview the rows. The first entry should be a grocery expense of 125.50 on January 15, 2026. Import when the dates and amounts look right.
 
 > [!TIP]
 > If categories in the CSV don’t exist yet, create them first (Categories) to get cleaner matches.
@@ -334,73 +271,18 @@ Rows that match an existing transaction in the target account (same date, amount
 
 **Transactions** → **Export CSV** downloads the transactions currently shown (active filters apply) with all fields: `Date, Account, Amount, Payee, Category, Memo, ReferenceNumber, Cleared, Status, Reconciled, Tags, TransferAccount, Splits`. Dates are ISO (`yyyy-MM-dd`) and amounts use a decimal point, so the file imports again with the date format `yyyy-MM-dd` and the amount format `1,234.56` (these are selected automatically for MoneyBrain exports). `Account`, `Reconciled`, `Tags`, `TransferAccount` and `Splits` are informational and ignored on import; transfers appear as one row per account, so re-import only the rows you need.
 
+## Reviewing the month
 
-
-## 💡 Tips & Insights
-
-### Financial management tips
-
-- **Track recurring expenses**: Use scheduled transactions for bills, subscriptions, and regular payments
-- **Category organization**: Group similar categories (e.g., "Food" → "Groceries", "Dining Out") for better reporting
-- **Net worth tracking**: Take monthly snapshots to visualize long-term financial progress
-- **Reconciliation routine**: Reconcile accounts monthly against statements to catch errors early
-- **Budget realism**: Start conservative with budget amounts, adjust based on actual spending patterns
-
-### Power user features
-
-- **Bulk edits**: Select multiple transactions to update categories, tags, or payees at once
-- **Split transactions**: Break a single expense across multiple categories (e.g., shopping trip with groceries + household items)
-- **Transfer tracking**: Mark transfers between accounts to prevent double-counting in reports
-- **Custom date ranges**: Use flexible date filters in reports for quarterly, yearly, or custom period analysis
-- **CSV round-trip**: Export transactions, make bulk edits in Excel, re-import (be careful!)
-
-### Data insights
-
-- **Budget variance**: Compare planned vs. actual spending to identify over/under-budget categories
-- **Spending trends**: Use category reports over time to spot seasonal patterns
-- **Account balance history**: Track how balances change to identify cash flow issues
-- **Cleared vs. pending**: Monitor pending transactions to forecast actual vs. projected balances
-
-
-## 🔍 Insight Explorer
-
-### Common queries and filters
-
-MoneyBrain's search and filter capabilities enable powerful transaction analysis:
-
-**Filter examples:**
-- Recent uncleared: `status:posted cleared:false`
-- This month's spending: Posted transactions in current month, grouped by category
-- All transfers: `type:transfer` (automatically excluded from budgets)
-- Budget variance: Planned vs. actual per category for selected month
-- Reconciliation candidates: Uncleared transactions within statement date range
-
-**Reporting capabilities:**
-- **Cashflow report**: Income vs. expenses over time
-- **Category spending**: Breakdown by category with group subtotals
-- **Budget vs. actual**: Compare planned amounts to real spending
-- **Net worth**: Assets minus liabilities, with historical trend
-- **Account balance history**: Track balance changes for any account
-
-**Export & analysis:**
-- All reports exportable to CSV for further analysis
-- Transaction export includes all fields (date, account, amount, payee, category, memo, reference, cleared, status, reconciled, tags, transfer, splits)
-- Import column mapping for flexible CSV formats
-
-## Data ownership & backups
-
-> [!NOTE]
-> MoneyBrain is intended to be self-hosted. Your data stays in your own SQL Server database.
-
-- Back up the database regularly, especially before bulk imports. See [Data persistence](#data-persistence) for a Docker backup and restore example.
+1. In **Transactions**, filter by account and **Pending**. Open a row to check the details. Select the entries that have posted and confirm the count before posting them.
+2. In **Budgets**, compare the month's posted spending with your plan. Use a month-specific amount for a one-off expense without changing your defaults.
+3. In **Reconciliation**, compare the account with your statement. Reconciled transactions are locked against edits.
+4. In **Insight Explorer**, choose transactions, filter by status and group amounts by category. Save the query to run it again next month.
 
 ## Privacy
 
-**MoneyBrain collects nothing.** A self-hosted instance has no telemetry, analytics, tracking, advertising or crash reporting, and the server sends your data nowhere. Everything you enter stays in your own SQL Server database.
+Self-hosted MoneyBrain stores your financial data in your own SQL Server database. It has no built-in telemetry, analytics or advertising. See [Data persistence](#data-persistence) for backup and restore instructions.
 
-- The only network connections the server makes on its own are the ones you configure: the SQL Server and, optionally, Redis.
-- Connecting an AI client through the optional [MCP server](docs/MCP.md) is off by default and gives that client the access you approve.
-- The browser currently loads the Roboto and Inter web fonts from Google Fonts, so Google can see that a visitor opened the page. Until the fonts are bundled with the app, block `fonts.googleapis.com` and `fonts.gstatic.com` if that matters to you (the interface falls back to system fonts).
+- The optional [MCP server](docs/MCP.md) is off by default. Clients you authorize can read financial data and may send it to their provider. Writes require separate permissions and confirmation.
 - The hosted MoneyBrain Cloud service is a separate deployment with its own data and billing (Stripe); none of that applies to your self-hosted instance.
 
 ## Project scope (v1)
@@ -408,17 +290,11 @@ MoneyBrain's search and filter capabilities enable powerful transaction analysis
 - In scope: budgeting, reconciliation, reporting, CSV import/export, recurring transactions.
 - Out of scope: bank sync, invoicing, payroll, tax filing, multi-entity accounting.
 
-## What’s next
-
-MoneyBrain is evolving toward the PRD in `.github/prd.instructions.md`. Some areas are planned but may not be fully implemented yet (for example: a full rules engine with preview).
-
 ## Hosted or self-hosted
 
 MoneyBrain is available as free, open-source self-hosted software and as a paid hosted service. With MoneyBrain Cloud, data stays on the hosted server; with self-hosting, data stays on the user's own server. The deployments do not sync data between servers. Both editions include the core finance features.
 
 The Docker Compose setup in this repository runs the self-hosted app with SQL Server, an in-memory cache and no subscription checks. `Licensing:Enabled` is `false` by default, so self-hosted users do not need Stripe keys. The hosted deployment enables licensing and uses Stripe recurring subscriptions. Configure the Stripe credentials and recurring Price IDs through deployment settings (for example `Stripe__SecretKey`, `Stripe__WebhookSecret`, `Stripe__CloudMonthlyPriceId`, and `Stripe__CloudAnnualPriceId`); do not put credentials in checked-in configuration. Only subscriptions that use one of these two prices grant a license, so other products in the same Stripe account do not give access. A complimentary plan is a subscription on one of these prices with a 100% coupon. Set the Stripe Customer Portal to allow customers to cancel their subscriptions.
-
-MoneyBrain Cloud is $3.99 per month or $39.99 per year. The future MoneyBrain Family plan is planned at $6.99 per month or $69.99 per year and is not part of the initial launch.
 
 ## Releasing
 
@@ -431,15 +307,11 @@ gh workflow run release.yml -R kasuken/MoneyBrain -f redeploy=v1.0.0 # roll back
 
 The steps are shared with the other kasuken SaaS apps; see [RELEASING.md](https://github.com/kasuken/.github/blob/main/RELEASING.md).
 
-## Contributing
+## Project policies
 
-Contributions are welcome! Please read the [contributing guidelines](https://github.com/kasuken/.github/blob/main/CONTRIBUTING.md) and the [Code of Conduct](https://github.com/kasuken/.github/blob/main/CODE_OF_CONDUCT.md) before opening a pull request. All contributors must sign the [Contributor License Agreement](https://github.com/kasuken/.github/blob/main/CLA.md); a bot will ask you to on your first pull request.
-
-## Security
+Before opening a pull request, read the [contributing guidelines](https://github.com/kasuken/.github/blob/main/CONTRIBUTING.md) and [Code of Conduct](https://github.com/kasuken/.github/blob/main/CODE_OF_CONDUCT.md), and sign the [Contributor License Agreement](https://github.com/kasuken/.github/blob/main/CLA.md) when prompted.
 
 Please **do not** report security vulnerabilities in public issues. Use [private vulnerability reporting](https://github.com/kasuken/MoneyBrain/security/advisories/new) instead. See the [Security Policy](https://github.com/kasuken/.github/blob/main/SECURITY.md) for details.
-
-## License
 
 MoneyBrain is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (`AGPL-3.0-only`). If you run a modified version of MoneyBrain as a network service, the AGPL requires you to make your modified source code available to its users. Set `SourceCodeUrl` in configuration to point the in-app "Source code" link at your repository.
 

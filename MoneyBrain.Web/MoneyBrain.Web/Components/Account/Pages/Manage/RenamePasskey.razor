@@ -11,15 +11,17 @@
 @inject UserManager<ApplicationUser> UserManager
 @inject IdentityRedirectManager RedirectManager
 
+<PageTitle>@L["Manage_RenamePasskey_Title"]</PageTitle>
+
 <EditForm Model="Input" OnValidSubmit="Rename" FormName="rename-passkey" method="post">
     <DataAnnotationsValidator/>
     @if (passkey?.Name is { } name)
     {
-        <h4>@string.Format(L["Manage_RenamePasskey_TitleWithName"].Value, name)</h4>
+        <h2>@L["Manage_RenamePasskey_TitleWithName", name]</h2>
     }
     else
     {
-        <h4>@L["Manage_RenamePasskey_Title"]</h4>
+        <h2>@L["Manage_RenamePasskey_Title"]</h2>
     }
     <hr/>
     <ValidationSummary class="text-danger" role="alert"/>
@@ -50,7 +52,7 @@
         user = (await UserManager.GetUserAsync(HttpContext.User))!;
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -61,14 +63,14 @@
         }
         catch (FormatException)
         {
-            RedirectManager.RedirectToWithStatus("Account/Manage/Passkeys", "Error: The specified passkey ID had an invalid format.", HttpContext);
+            RedirectManager.RedirectToWithStatus("Account/Manage/Passkeys", L["Manage_Passkeys_InvalidId"], HttpContext, isError: true);
             return;
         }
 
         passkey = await UserManager.GetPasskeyAsync(user, credentialId);
         if (passkey is null)
         {
-            RedirectManager.RedirectToWithStatus("Account/Manage/Passkeys", "Error: The specified passkey could not be found.", HttpContext);
+            RedirectManager.RedirectToWithStatus("Account/Manage/Passkeys", L["Manage_Passkeys_NotFound"], HttpContext, isError: true);
             return;
         }
     }
@@ -79,17 +81,17 @@
         var result = await UserManager.AddOrUpdatePasskeyAsync(user!, passkey);
         if (!result.Succeeded)
         {
-            RedirectManager.RedirectToWithStatus("Account/Manage/Passkeys", "Error: The passkey could not be updated.", HttpContext);
+            RedirectManager.RedirectToWithStatus("Account/Manage/Passkeys", L["Manage_Passkeys_UpdateError"], HttpContext, isError: true);
             return;
         }
 
-        RedirectManager.RedirectToWithStatus("Account/Manage/Passkeys", "Passkey updated successfully.", HttpContext);
+        RedirectManager.RedirectToWithStatus("Account/Manage/Passkeys", L["Manage_Passkeys_Updated"], HttpContext);
     }
 
     private sealed class InputModel
     {
-        [Required]
-        [StringLength(200, ErrorMessage = "Passkey names must be no longer than {1} characters.")]
+        [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.Required))]
+        [StringLength(200, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.NameLength))]
         public string Name { get; set; } = "";
     }
 

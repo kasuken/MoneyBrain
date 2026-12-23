@@ -4,6 +4,7 @@ using MoneyBrain.Web.Application.Transactions.PayeeNormalization;
 using MoneyBrain.Web.Data;
 using MoneyBrain.Web.Domain.Entities;
 using MoneyBrain.Web.Domain.Enums;
+using MoneyBrain.Web.Resources;
 
 namespace MoneyBrain.Web.Application.Transactions.CsvImport;
 
@@ -65,12 +66,12 @@ public class TransactionCsvImportService : ITransactionCsvImportService
                 }
                 else
                 {
-                    previewRow.Errors.Add($"Invalid date (expected {mapping.DateFormat}): {dateText}");
+                    previewRow.Errors.Add(ValidationMessages.InvalidDate(mapping.DateFormat, dateText));
                 }
             }
             else
             {
-                previewRow.Errors.Add("Date column is required");
+                previewRow.Errors.Add(ValidationMessages.DateRequired);
             }
             
             // Parse amount
@@ -83,12 +84,13 @@ public class TransactionCsvImportService : ITransactionCsvImportService
                 }
                 else
                 {
-                    previewRow.Errors.Add($"Invalid amount (expected {(mapping.AmountFormat == CsvAmountFormat.European ? "1.234,56" : "1,234.56")}): {amountText}");
+                    var example = mapping.AmountFormat == CsvAmountFormat.European ? "1.234,56" : "1,234.56";
+                    previewRow.Errors.Add(ValidationMessages.InvalidAmount(example, amountText));
                 }
             }
             else
             {
-                previewRow.Errors.Add("Amount column is required");
+                previewRow.Errors.Add(ValidationMessages.AmountRequired);
             }
             
             // Parse payee
@@ -146,7 +148,7 @@ public class TransactionCsvImportService : ITransactionCsvImportService
             
         if (account == null)
         {
-            result.Errors.Add("Invalid account ID");
+            result.Errors.Add(ValidationMessages.InvalidAccount);
             return result;
         }
         
@@ -170,7 +172,7 @@ public class TransactionCsvImportService : ITransactionCsvImportService
             if (previewRow.HasErrors)
             {
                 result.SkippedCount++;
-                result.Errors.Add($"Row {previewRow.RowNumber}: {string.Join(", ", previewRow.Errors)}");
+                result.Errors.Add(ValidationMessages.RowError(previewRow.RowNumber, string.Join(", ", previewRow.Errors)));
                 continue;
             }
             
@@ -184,7 +186,7 @@ public class TransactionCsvImportService : ITransactionCsvImportService
             if (!previewRow.Date.HasValue || !previewRow.Amount.HasValue)
             {
                 result.SkippedCount++;
-                result.Errors.Add($"Row {previewRow.RowNumber}: Missing required fields");
+                result.Errors.Add(ValidationMessages.RowError(previewRow.RowNumber, ValidationMessages.MissingFields));
                 continue;
             }
             
@@ -228,7 +230,7 @@ public class TransactionCsvImportService : ITransactionCsvImportService
             {
                 _logger.LogWarning(ex, "CSV import failed for row {RowNumber}", previewRow.RowNumber);
                 result.SkippedCount++;
-                result.Errors.Add($"Row {previewRow.RowNumber}: {ex.Message}");
+                result.Errors.Add(ValidationMessages.RowError(previewRow.RowNumber, ex.Message));
             }
         }
         

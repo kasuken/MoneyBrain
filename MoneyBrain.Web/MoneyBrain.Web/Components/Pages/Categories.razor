@@ -1,4 +1,5 @@
 @page "/categories"
+@inherits CancellableComponentBase
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.Extensions.Localization
 @using MoneyBrain.Web.Application.Categories
@@ -13,20 +14,22 @@
 
 <PageTitle>@L["Nav_Categories"] | @L["App_MoneyBrain"]</PageTitle>
 
-<div class="mb-page mb-animate-in">
+<div class="mb-page mb-animate-in mb-category-groups">
     <!-- Header -->
     <div class="mb-section-header">
         <div>
             <h1 class="mb-title">@L["Nav_Categories"]</h1>
             <p class="mb-subtitle">@L["Cat_Subtitle"]</p>
         </div>
-        <div class="d-flex gap-2">
-            <MudButtonGroup Variant="Variant.Outlined" Color="Color.Secondary">
-                <MudButton OnClick="@(() => SetViewMode("categories"))" 
+        <div class="d-flex flex-wrap gap-2">
+            <MudButtonGroup OverrideStyles="false">
+                <MudButton OnClick="@(() => SetViewMode("categories"))" Color="Color.Secondary"
+                           aria-pressed="@(_viewMode == "categories" ? "true" : "false")"
                            Variant="@(_viewMode == "categories" ? Variant.Filled : Variant.Outlined)">
                     @L["Nav_Categories"]
                 </MudButton>
-                <MudButton OnClick="@(() => SetViewMode("budgets"))"
+                <MudButton OnClick="@(() => SetViewMode("budgets"))" Color="Color.Secondary" Disabled="@_isLoading"
+                           aria-pressed="@(_viewMode == "budgets" ? "true" : "false")"
                            Variant="@(_viewMode == "budgets" ? Variant.Filled : Variant.Outlined)">
                     @L["Nav_Budgets"]
                 </MudButton>
@@ -54,8 +57,8 @@
     {
         <!-- Budget View -->
         <MudPaper Class="pa-4 mb-4">
-            <div class="d-flex justify-space-between align-center">
-                <MudText Typo="Typo.h6">
+            <div class="d-flex flex-wrap gap-2 justify-space-between align-center">
+                <MudText Typo="Typo.h6" HtmlTag="h2">
                     @if (_showingDefaults)
                     {
                         <text>@L["Cat_DefaultMonthlyBudgets"]</text>
@@ -65,7 +68,7 @@
                         <text>@string.Format(L["Cat_MonthBudgets"], _selectedMonthName, _selectedYear)</text>
                     }
                 </MudText>
-                <div class="d-flex gap-2 align-center">
+                <div class="d-flex flex-wrap gap-2 align-center">
                     @if (!_showingDefaults)
                     {
                         <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" 
@@ -92,11 +95,15 @@
             </div>
         </MudPaper>
 
-        @if (_categoryGroups.Count == 0)
+        @if (_loadingBudgets)
+        {
+            <MudProgressLinear Indeterminate aria-label="@L["Msg_Loading"]" />
+        }
+        else if (_categoryGroups.Count == 0)
         {
             <div class="mb-empty-state">
                 <MudIcon Icon="@Icons.Material.Outlined.Category" Class="mb-empty-state-icon" />
-                <MudText Typo="Typo.h6" Class="mb-2">@L["Cat_NoCategoriesYet"]</MudText>
+                <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@L["Cat_NoCategoriesYet"]</MudText>
                 <MudText Typo="Typo.body2" Class="mb-4" Style="color: var(--mb-text-muted);">
                     @L["Cat_CreateCategoriesFirstForBudgets"]
                 </MudText>
@@ -108,7 +115,7 @@
                 @foreach (var group in OrderedGroups)
                 {
                     <MudPaper @key="group.Id" Class="pa-4">
-                        <MudText Typo="Typo.h6" Class="mb-3">@group.Name</MudText>
+                        <MudText Typo="Typo.h6" HtmlTag="h3" Class="mb-3">@group.Name</MudText>
 
                         @if (group.Categories.Any(c => c.IsActive))
                         {
@@ -119,13 +126,13 @@
                                     <MudTh>@L["Col_Category"]</MudTh>
                                     <MudTh Style="text-align: right;">@L["Cat_Budgeted"]</MudTh>
                                     <MudTh Style="text-align: right;">@L["Cat_Actual"]</MudTh>
-       <MudTh Style="text-align: right;">@L["Dashboard_Remaining"]</MudTh>
+                                    <MudTh Style="text-align: right;">@L["Dashboard_Remaining"]</MudTh>
                                     <MudTh>@L["Lbl_Notes"]</MudTh>
                                     <MudTh Style="text-align: right;">@L["Col_Actions"]</MudTh>
                                 </HeaderContent>
                                 <RowTemplate>
-                                    <MudTd>@context.Name</MudTd>
-                                    <MudTd Style="text-align: right;">
+                                    <MudTd DataLabel="@L["Col_Category"]">@context.Name</MudTd>
+                                    <MudTd DataLabel="@L["Cat_Budgeted"]" Style="text-align: right;">
                                         @{
                                             var budget = _monthlyBudgets.FirstOrDefault(b => b.CategoryId == context.Id);
                                             var hasOverride = budget != null && !budget.IsDefault;
@@ -154,7 +161,7 @@
                                             }
                                         }
                                     </MudTd>
-                                    <MudTd Style="text-align: right;">
+                                    <MudTd DataLabel="@L["Cat_Actual"]" Style="text-align: right;">
                                         @{
                                             var actualSpent = _actualSpending.ContainsKey(context.Id) ? _actualSpending[context.Id] : 0m;
                                             var budget = _monthlyBudgets.FirstOrDefault(b => b.CategoryId == context.Id);
@@ -173,7 +180,7 @@
                                             }
                                         }
                                     </MudTd>
-                                    <MudTd Style="text-align: right;">
+                                    <MudTd DataLabel="@L["Dashboard_Remaining"]" Style="text-align: right;">
                                         @{
                                             var actualSpent = _actualSpending.ContainsKey(context.Id) ? _actualSpending[context.Id] : 0m;
                                             var budget = _monthlyBudgets.FirstOrDefault(b => b.CategoryId == context.Id);
@@ -208,7 +215,7 @@
                                             }
                                         }
                                     </MudTd>
-                                    <MudTd>
+                                    <MudTd DataLabel="@L["Lbl_Notes"]">
                                         @{
                                             var budget = _monthlyBudgets.FirstOrDefault(b => b.CategoryId == context.Id);
                                             var notesText = budget != null && !string.IsNullOrWhiteSpace(budget.Notes) ? budget.Notes : "—";
@@ -217,8 +224,9 @@
                                             </MudText>
                                         }
                                     </MudTd>
-                                    <MudTd Style="text-align: right;">
+                                    <MudTd DataLabel="@L["Col_Actions"]" Style="text-align: right;">
                                         <MudIconButton Icon="@Icons.Material.Filled.Edit" 
+                                                       aria-label="@($"{L["Common_Edit"]}: {context.Name}")"
                                                        Size="Size.Small"
                                                        OnClick="@(() => OpenBudgetDialog(context, _showingDefaults))" />
                                     </MudTd>
@@ -227,7 +235,7 @@
                         }
                         else
                         {
-                            <MudText Typo="Typo.body2" Color="Color.Surface" Class="text-center py-3">
+                            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="text-center py-3">
                                 @L["Cat_NoCategoriesInGroup"]
                             </MudText>
                         }
@@ -240,7 +248,7 @@
     {
         <div class="mb-empty-state">
             <MudIcon Icon="@Icons.Material.Outlined.Category" Class="mb-empty-state-icon" />
-            <MudText Typo="Typo.h6" Class="mb-2">@L["Cat_NoCategoryGroupsYet"]</MudText>
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@L["Cat_NoCategoryGroupsYet"]</MudText>
             <MudText Typo="Typo.body2" Class="mb-4" Style="color: var(--mb-text-muted);">
                 @L["Cat_CreateGroupsDescription"]
             </MudText>
@@ -256,10 +264,9 @@
             @foreach (var group in OrderedGroups)
             {
                 <MudPaper @key="group.Id" Class="pa-4">
-                    <div class="d-flex justify-space-between align-center mb-3">
-                        <div class="d-flex align-center gap-2">
-                            <MudIcon Icon="@Icons.Material.Filled.DragIndicator" Size="Size.Small" Color="Color.Default" />
-                            <MudText Typo="Typo.h6">@group.Name</MudText>
+                    <div class="d-flex flex-wrap justify-space-between gap-2 align-center mb-3">
+                        <div class="d-flex flex-wrap align-center gap-2">
+                            <MudText Typo="Typo.h6" HtmlTag="h2">@group.Name</MudText>
                             
                             @if (group.Type == CategoryType.Income)
                             {
@@ -275,18 +282,21 @@
                             }
                             
                             <MudChip T="string" Size="Size.Small" Color="Color.Info">
-                                @string.Format(L["Cat_CategoryCount"], group.Categories.Count(c => c.IsActive))
+                                @L["Nav_Categories"]: @group.Categories.Count(c => c.IsActive)
                             </MudChip>
                         </div>
                         <div class="d-flex gap-1">
                             <MudIconButton Icon="@Icons.Material.Filled.Add" 
+                                           aria-label="@($"{L["Cat_NewCategory"]}: {group.Name}")"
                                            Size="Size.Small"
                                            Color="Color.Primary"
                                            OnClick="@(() => OpenCreateCategoryDialog(group.Id))" />
                             <MudIconButton Icon="@Icons.Material.Filled.Edit" 
+                                           aria-label="@($"{L["Common_Edit"]}: {group.Name}")"
                                            Size="Size.Small"
                                            OnClick="@(() => OpenEditGroupDialog(group))" />
                             <MudIconButton Icon="@Icons.Material.Filled.Delete" 
+                                           aria-label="@($"{L["Common_Delete"]}: {group.Name}")"
                                            Size="Size.Small"
                                            Color="Color.Error"
                                            OnClick="@(() => DeleteGroup(group))" />
@@ -295,17 +305,17 @@
 
                     @if (group.Categories.Any(c => c.IsActive))
                     {
-                        <MudList T="string" Dense="true" disablePadding="true">
+                        <MudList T="string" Dense="true" Padding="false" ReadOnly>
                             @foreach (var category in OrderedCategories(group))
                             {
                                 <MudListItem @key="category.Id" T="string" Class="px-0">
                                     <div class="d-flex justify-space-between align-center w-100">
                                         <div class="d-flex align-center gap-2">
-                                            <MudIcon Icon="@Icons.Material.Filled.DragIndicator" Size="Size.Small" Color="Color.Surface" />
                                             <MudText>@category.Name</MudText>
                                         </div>
                                         <div class="d-flex gap-1">
-                                            <MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" Dense="true">
+                                            <MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" Dense="true"
+                                                     AriaLabel="@($"{L["Common_Actions"]}: {category.Name}")">
                                                 <MudMenuItem Icon="@Icons.Material.Filled.History" OnClick="@(() => OpenUsageHistoryDialog(category))">
                                                     @L["Cat_ViewUsageHistory"]
                                                 </MudMenuItem>
@@ -329,7 +339,7 @@
                     }
                     else
                     {
-                        <MudText Typo="Typo.body2" Color="Color.Surface" Class="text-center py-3">
+                        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="text-center py-3">
                             @L["Cat_NoCategoriesClickToAdd"]
                         </MudText>
                     }

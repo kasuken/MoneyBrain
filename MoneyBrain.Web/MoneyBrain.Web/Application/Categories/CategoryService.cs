@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MoneyBrain.Web.Application.Common;
 using MoneyBrain.Web.Application.Common.Helpers;
 using MoneyBrain.Web.Application.Common.Interfaces;
+using MoneyBrain.Web.Application.Reporting;
 using MoneyBrain.Web.Application.Transactions;
 using MoneyBrain.Web.Data;
 using MoneyBrain.Web.Domain.Entities;
@@ -472,9 +473,8 @@ public class CategoryService : ICategoryService
         // Invalidate cached category data so post-merge reads are fresh.
         await _cacheService.RemoveAsync(CacheKeyHelper.ForUserCategories(userId));
         // Default budgets can affect periods without any source transactions.
-        await _cacheService.RemoveByPatternAsync($"user:{userId}:budgetcomparison:*");
-        foreach (var month in affectedMonths)
-            await TransactionCacheHelper.InvalidateRelatedCachesAsync(_cacheService, userId, month);
+        await _cacheService.InvalidateAllBudgetMonthsAsync(userId);
+        await TransactionCacheHelper.InvalidateRelatedCachesAsync(_cacheService, userId, affectedMonths);
 
         return true;
     }

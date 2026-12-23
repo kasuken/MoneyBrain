@@ -80,12 +80,6 @@ public class TransactionService : ITransactionService
             throw new InvalidOperationException("Transfer transactions must be changed through the transfer editor");
     }
 
-    private static async Task InvalidateCachesAsync(ICacheService cacheService, string userId, IEnumerable<DateTime> dates)
-    {
-        foreach (var month in dates.Select(d => new DateTime(d.Year, d.Month, 1)).Distinct())
-            await TransactionCacheHelper.InvalidateRelatedCachesAsync(cacheService, userId, month);
-    }
-
     private static IQueryable<Transaction> ApplyDateRange(
         IQueryable<Transaction> query,
         DateTime? startDate,
@@ -290,7 +284,7 @@ public class TransactionService : ITransactionService
 
         await dbTransaction.CommitAsync(cancellationToken);
 
-        await InvalidateCachesAsync(_cacheService, userId, [previousDate, date]);
+        await TransactionCacheHelper.InvalidateRelatedCachesAsync(_cacheService, userId, previousDate, date);
 
         return true;
     }
@@ -592,7 +586,7 @@ public class TransactionService : ITransactionService
 
             await dbTransaction.CommitAsync(cancellationToken);
 
-            await InvalidateCachesAsync(_cacheService, userId, updatedTransactions.Select(t => t.Date));
+            await TransactionCacheHelper.InvalidateRelatedCachesAsync(_cacheService, userId, updatedTransactions.Select(t => t.Date));
         }
 
         return result;
@@ -826,7 +820,7 @@ public class TransactionService : ITransactionService
 
         await dbTransaction.CommitAsync(cancellationToken);
 
-        await InvalidateCachesAsync(_cacheService, userId, [previousDate, date]);
+        await TransactionCacheHelper.InvalidateRelatedCachesAsync(_cacheService, userId, previousDate, date);
 
         return true;
     }
@@ -891,7 +885,7 @@ public class TransactionService : ITransactionService
             await dbTransaction.CommitAsync(cancellationToken);
 
             // Reports and budgets filter on status, so their cached months are now stale.
-            await InvalidateCachesAsync(_cacheService, userId, updatedDates);
+            await TransactionCacheHelper.InvalidateRelatedCachesAsync(_cacheService, userId, updatedDates);
         }
 
         return result;
@@ -958,7 +952,7 @@ public class TransactionService : ITransactionService
             await dbTransaction.CommitAsync(cancellationToken);
 
             // Reports and budgets filter on status, so their cached months are now stale.
-            await InvalidateCachesAsync(_cacheService, userId, updatedDates);
+            await TransactionCacheHelper.InvalidateRelatedCachesAsync(_cacheService, userId, updatedDates);
         }
 
         return result;
@@ -1011,7 +1005,7 @@ public class TransactionService : ITransactionService
         {
             await context.SaveChangesAsync(cancellationToken);
             await dbTransaction.CommitAsync(cancellationToken);
-            await InvalidateCachesAsync(_cacheService, userId, updatedDates);
+            await TransactionCacheHelper.InvalidateRelatedCachesAsync(_cacheService, userId, updatedDates);
         }
 
         return result;

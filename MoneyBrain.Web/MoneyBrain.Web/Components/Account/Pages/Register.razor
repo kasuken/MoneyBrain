@@ -20,34 +20,24 @@
 
 <PageTitle>@L["Auth_Register_PageTitle"]</PageTitle>
 
-<div class="mb-page mb-animate-in">
-    <div style="max-width: 480px; margin: 0 auto; padding-top: 4rem;">
-        <div style="text-align: center; margin-bottom: 3rem;">
-            <div class="mb-logo" style="justify-content: center; margin-bottom: 1rem;">
-                <div class="mb-logo-icon">M</div>
-                <span>MoneyBrain</span>
-            </div>
-            <h1 style="font-weight: 700; color: var(--mb-text-primary); margin-bottom: 0.5rem; font-size: 1.75rem;">@L["Auth_Register_CreateAccount"]</h1>
-            <p style="color: var(--mb-text-secondary); margin-bottom: 0;">@L["Auth_Register_StartManaging"]</p>
-        </div>
-
-        <div class="mb-card" style="padding: 2rem;">
-            <StatusMessage Message="@Message"/>
+<h1>@L["Auth_Register_CreateAccount"]</h1>
+<p>@L["Auth_Register_StartManaging"]</p>
+            <StatusMessage Message="@Message" IsError="true"/>
             <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register">
                 <DataAnnotationsValidator/>
                 <ValidationSummary class="text-danger" role="alert"/>
                 <div class="form-floating mb-3">
-                    <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com"/>
+                    <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" inputmode="email" autocomplete="username" aria-required="true" placeholder="name@example.com"/>
                     <label for="Input.Email">@L["Auth_Email"]</label>
                     <ValidationMessage For="() => Input.Email" class="text-danger"/>
                 </div>
                 <div class="form-floating mb-3">
-                    <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password"/>
+                    <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder=" "/>
                     <label for="Input.Password">@L["Auth_Password"]</label>
                     <ValidationMessage For="() => Input.Password" class="text-danger"/>
                 </div>
                 <div class="form-floating mb-3">
-                    <InputText type="password" @bind-Value="Input.ConfirmPassword" id="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password"/>
+                    <InputText type="password" @bind-Value="Input.ConfirmPassword" id="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder=" "/>
                     <label for="Input.ConfirmPassword">@L["Auth_ConfirmPassword"]</label>
                     <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger"/>
                 </div>
@@ -55,12 +45,9 @@
                 <hr style="margin: 1.5rem 0;"/>
                 <p style="text-align: center; color: var(--mb-text-secondary); margin-bottom: 0;">
                     @L["Auth_Register_AlreadyHaveAccount"]
-                    <a href="Account/Login" style="color: var(--mb-primary); font-weight: 500; text-decoration: none; margin-left: 0.25rem;">@L["Auth_Register_SignIn"]</a>
+                    <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Login", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">@L["Auth_Register_SignIn"]</a>
                 </p>
             </EditForm>
-        </div>
-    </div>
-</div>
 
 @code {
     private IEnumerable<IdentityError>? identityErrors;
@@ -69,7 +56,7 @@
 
     [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
 
-    private string? Message => identityErrors is null ? null : $"Error: {string.Join(", ", identityErrors.Select(error => error.Description))}";
+    private string? Message => identityErrors is null ? null : string.Join(", ", identityErrors.Select(error => error.Description));
 
     protected override void OnInitialized()
     {
@@ -140,20 +127,20 @@
 
     private sealed class InputModel
     {
-        [Required]
-        [EmailAddress]
+        [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.Required))]
+        [EmailAddress(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.InvalidEmail))]
         [Display(Name = "Email")]
         public string Email { get; set; } = "";
 
-        [Required]
-        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.Required))]
+        [StringLength(100, MinimumLength = 6, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.PasswordLength))]
         [DataType(DataType.Password)]
         [Display(Name = "Password")]
         public string Password { get; set; } = "";
 
         [DataType(DataType.Password)]
         [Display(Name = "Confirm password")]
-        [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+        [Compare("Password", ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.PasswordMismatch))]
         public string ConfirmPassword { get; set; } = "";
     }
 

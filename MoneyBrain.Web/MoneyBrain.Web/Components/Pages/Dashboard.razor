@@ -1,335 +1,195 @@
 @page "/dashboard"
 @using Microsoft.AspNetCore.Authorization
-@using MoneyBrain.Web.Application.Accounts
-@using MoneyBrain.Web.Application.Settings
-@using MoneyBrain.Web.Application.Reporting.Cashflow
-@using MoneyBrain.Web.Application.Reporting.NetWorth
-@using MoneyBrain.Web.Application.Reporting.BudgetComparison
-@using MoneyBrain.Web.Application.Budgets
-@using MoneyBrain.Web.Application.Tips
-@using MoneyBrain.Web.Application.Tips.DTOs
-@using MoneyBrain.Web.Domain.Entities
-@using MoneyBrain.Web.Domain.Enums
-@using Microsoft.Extensions.Localization
-@using MoneyBrain.Web.Resources
-
 @attribute [Authorize]
 
 <PageTitle>@L["Nav_Dashboard"] | MoneyBrain</PageTitle>
 
-<div class="mb-page mb-animate-in">
+<div class="mb-page dashboard">
     @if (_loading)
     {
         <DashboardLoader />
     }
     else
     {
-        <!-- Overview Section -->
-        <div class="mb-section-header mt-6">
-            <h1 class="mb-section-title">@L["Dashboard_Overview"]</h1>
-            <div class="d-flex align-center gap-2">
-                <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" 
-                               Size="MudBlazor.Size.Small" 
-                               OnClick="PreviousMonth"
-                               aria-label="@L["Accessibility_PreviousMonth"]" />
-                <div class="mb-date-range">
-                    <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Size="MudBlazor.Size.Small" aria-hidden="true" />
-                    @_periodStart.ToString("MMM dd, yyyy") – @_periodEnd.ToString("MMM dd, yyyy")
-                </div>
-                <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" 
-                               Size="MudBlazor.Size.Small" 
-                               OnClick="NextMonth" 
-                               Disabled="@(_periodEnd >= DateTime.Today)"
-                               aria-label="@L["Accessibility_NextMonth"]" />
-            </div>
+        <section>
+            <h1>@L["Nav_NetWorth"] &middot; @L["Time_Today"]</h1>
+            <div class="balance">@FormatCurrency(_totalBalance)</div>
+        </section>
+
+        <div class="month">
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="@(() => ChangeMonthAsync(-1))"
+                           Disabled="@(_loadingMonth || _loadingBudget)" aria-label="@L["Accessibility_PreviousMonth"]" />
+            <h2 aria-live="polite">@_periodStart.ToString("MMMM yyyy")</h2>
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="@(() => ChangeMonthAsync(1))"
+                           Disabled="@(_loadingMonth || _loadingBudget || _periodStart.AddMonths(1) > DateTime.Today)"
+                           aria-label="@L["Accessibility_NextMonth"]" />
         </div>
-        
-        <!-- Stats Cards -->
-        <div class="mb-grid-stats mb-4">
-            <div class="mb-card-stat">
-                <div class="mb-label">@L["Dashboard_TotalBalance"]</div>
-                <div class="mb-amount @GetBalanceClass(_totalBalance)">@FormatCurrency(_totalBalance)</div>
-            </div>
-            <div class="mb-card-stat info">
-                <div class="mb-label">@L["Dashboard_PeriodChange"]</div>
-                <div class="mb-amount @GetBalanceClass(_periodChange)">@FormatCurrency(_periodChange)</div>
-                @if (_pendingPeriodChange != 0)
-                {
-                    <div class="mb-pending-amount @GetBalanceClass(_pendingPeriodChange)">
-                        <span class="pending-label">@L["Dashboard_Pending"]:</span>@FormatCurrency(_pendingPeriodChange)<span class="separator">|</span>@FormatCurrency(_combinedPeriodChange)
-                    </div>
-                }
-            </div>
-            <div class="mb-card-stat expense">
-                <div class="mb-label">@L["Dashboard_TotalExpenses"]</div>
-                <div class="mb-amount negative">@FormatCurrency(_totalExpenses)</div>
-                @if (_pendingExpenses > 0)
-                {
-                    <div class="mb-pending-amount negative">
-                        <span class="pending-label">@L["Dashboard_Pending"]:</span>@FormatCurrency(_pendingExpenses)<span class="separator">|</span>@FormatCurrency(_combinedExpenses)
-                    </div>
-                }
-            </div>
-            <div class="mb-card-stat income">
-                <div class="mb-label">@L["Dashboard_TotalIncome"]</div>
-                <div class="mb-amount positive">@FormatCurrency(_totalIncome)</div>
-                @if (_pendingIncome > 0)
-                {
-                    <div class="mb-pending-amount positive">
-                        <span class="pending-label">@L["Dashboard_Pending"]:</span>@FormatCurrency(_pendingIncome)<span class="separator">|</span>@FormatCurrency(_combinedIncome)
-                    </div>
-                }
-            </div>
-        </div>
-        
-        <!-- Budget Summary -->
-        @* @if (_budgetComparison != null && _budgetComparison.TotalBudgeted > 0)
-        { *@
-            <div class="mb-section-header mt-6">
-                <h2 class="mb-section-title">@L["Dashboard_BudgetSummary"]</h2>
-                <MudButton Variant="Variant.Text" 
-                           Color="Color.Primary" 
-                           EndIcon="@Icons.Material.Filled.ArrowForward"
-                           OnClick="@(() => NavigationManager.NavigateTo("/budgets"))">
-                    @L["Dashboard_ViewAllBudgets"]
-                </MudButton>
-            </div>
-            
-            @if (_activeBudgets.Any())
-            {
-                <MudPaper Class="pa-3 mb-4">
-                    <MudText Typo="Typo.body2" Style="font-weight: 500; margin-bottom: 8px;">@L["Dashboard_ActiveBudgetsFor"] @_periodStart.ToString("MMMM yyyy")</MudText>
-                    <MudStack Row="true" Spacing="2">
-                        @foreach (var budget in _activeBudgets)
-                        {
-                            <MudChip @key="budget.Id" T="string" 
-                                     Size="Size.Small" 
-                                     Color="@(budget.IsDefault ? Color.Info : Color.Primary)"
-                                     Icon="@(budget.IsDefault ? Icons.Material.Filled.Star : Icons.Material.Filled.AccountBalanceWallet)">
-                                @budget.Name @(!string.IsNullOrWhiteSpace(budget.Description) ? $" - {budget.Description}" : "")
-                            </MudChip>
-                        }
-                    </MudStack>
-                </MudPaper>
-            }
-            
-            <div class="mb-grid-stats mb-4">
-                <div class="mb-card-stat">
-                    <div class="mb-label">@L["Dashboard_BudgetedThisMonth"]</div>
-                    <div class="mb-amount neutral">@FormatCurrency(_budgetComparison?.TotalBudgeted ?? 0)</div>
-                </div>
-                <div class="mb-card-stat @((_budgetComparison?.IsOverBudget ?? false) ? "expense" : "income")">
-                    <div class="mb-label">@L["Dashboard_ActualSpending"]</div>
-                    <div class="mb-amount @((_budgetComparison?.IsOverBudget ?? false) ? "negative" : "positive")">@FormatCurrency(_budgetComparison?.TotalActual ?? 0)</div>
-                </div>
-                <div class="mb-card-stat @((_budgetComparison?.Remaining ?? 0) >= 0 ? "income" : "expense")">
-                    <div class="mb-label">@L["Dashboard_Remaining"]</div>
-                    <div class="mb-amount @GetBalanceClass(_budgetComparison?.Remaining ?? 0)">@FormatCurrency(_budgetComparison?.Remaining ?? 0)</div>
-                </div>
-                <div class="mb-card-stat @GetBudgetHealthClass(_budgetComparison?.PercentageUsed ?? 0)">
-                    <div class="mb-label">@L["Dashboard_BudgetUsed"]</div>
-                    <div class="mb-amount">@((_budgetComparison?.PercentageUsed ?? 0).ToString("F1"))%</div>
-                </div>
-            </div>
-            
-            @if (_budgetComparison?.Categories?.Any() == true)
-            {
-                <MudPaper Class="pa-4 mb-4">
-                    <div class="d-flex justify-space-between align-center mb-3">
-                        <MudText Typo="Typo.h6">@L["Dashboard_TopBudgetCategories"]</MudText>
-                        @if (_budgetComparison.CategoriesOverBudget > 0)
-                        {
-                            <MudChip T="string" Color="Color.Error" Size="Size.Small">@_budgetComparison.CategoriesOverBudget @L["Dashboard_OverBudget"]</MudChip>
-                        }
-                    </div>
-                    <MudStack Spacing="2">
-                        @foreach (var category in _budgetComparison.Categories.Where(c => c.Actual > 0).Take(5))
-                        {
-                            <div @key="category.CategoryId">
-                                <div class="d-flex justify-space-between align-center mb-1">
-                                    <MudText Typo="Typo.body2" Style="font-weight: 500;">@category.CategoryName</MudText>
-                                    <MudText Typo="Typo.body2">
-                                        <span class="@(category.IsOverBudget ? "negative" : "")">@category.Actual.ToString("N2")</span> / @category.Budgeted.ToString("N2") @_currencyCode
-                                    </MudText>
-                                </div>
-                                <MudProgressLinear Color="@(category.IsOverBudget ? Color.Error : category.PercentageUsed > 90 ? Color.Warning : Color.Success)" 
-                                                   Value="@((double)Math.Min(category.PercentageUsed, 100))" 
-                                                   Size="Size.Small" />
-                            </div>
-                        }
-                    </MudStack>
-                </MudPaper>
-            }
-        @* } *@
-        
-        <!-- Charts Section -->
-        <div class="mb-grid-charts">
-            <div class="mb-chart-container">
-                <div class="mb-chart-header">
-                    <div>
-                        <div class="mb-chart-title">@L["Dashboard_IncomeVsExpenses"]</div>
-                        <div class="mb-chart-subtitle">@_periodStart.ToString("MMMM yyyy")</div>
-                    </div>
-                </div>
-                @if (_totalIncome > 0 || _totalExpenses > 0)
-                {
-                    <MudChart ChartType="ChartType.Bar" 
-                              ChartSeries="@_incomeExpenseChartSeries" 
-                              XAxisLabels="@_incomeExpenseChartLabels"
-                              Width="100%" 
-                              Height="250px"
-                              ChartOptions="@(new ChartOptions { YAxisTicks = 5 })" />
-                }
-                else
-                {
-                    <div style="height: 250px; display: flex; align-items: center; justify-content: center; color: var(--mb-text-muted);">
-                        <MudStack AlignItems="AlignItems.Center">
-                            <MudIcon Icon="@Icons.Material.Outlined.BarChart" Style="font-size: 3rem; opacity: 0.5;" />
-                            <MudText Typo="Typo.body2">@L["Dashboard_NoTransactionsThisMonth"]</MudText>
-                        </MudStack>
-                    </div>
-                }
-            </div>
-            
-            <div class="mb-chart-container">
-                <div class="mb-chart-header">
-                    <div>
-                        <div class="mb-chart-title">@L["Dashboard_TopExpenseCategories"]</div>
-                        <div class="mb-chart-subtitle">@_periodStart.ToString("MMMM yyyy")</div>
-                    </div>
-                </div>
-                @if (_totalExpenses > 0)
-                {
-                    <MudChart ChartType="ChartType.Donut" 
-                              InputData="@_categoryPieData" 
-                              InputLabels="@_categoryPieLabels"
-                              Width="100%" 
-                              Height="250px" />
-                }
-                else
-                {
-                    <div style="height: 250px; display: flex; align-items: center; justify-content: center; color: var(--mb-text-muted);">
-                        <MudStack AlignItems="AlignItems.Center">
-                            <MudIcon Icon="@Icons.Material.Outlined.PieChart" Style="font-size: 3rem; opacity: 0.5;" />
-                            <MudText Typo="Typo.body2">@L["Dashboard_NoExpensesThisMonth"]</MudText>
-                        </MudStack>
-                    </div>
-                }
-            </div>
-        </div>
-        
-        <!-- Trend Charts Section -->
-        @if (_hasTrendData)
+
+        @if (_loadingMonth)
         {
-            <div class="mb-section-header mt-6">
-                <h2 class="mb-section-title">@L["Dashboard_TrendsLast6Months"]</h2>
+            <MudProgressLinear Indeterminate aria-label="@L["Msg_Loading"]" />
+        }
+        else
+        {
+            <div class="mb-grid-charts mb-6">
+                <section class="mb-card">
+                    <div class="line">
+                        <h3>@L["Status_Posted"] &middot; @L["Col_Net"]</h3>
+                        <strong class="mb-amount @GetBalanceClass(_periodChange)">@(_periodChange > 0 ? "+" : "")@FormatCurrency(_periodChange)</strong>
+                    </div>
+                    <dl>
+                        <div class="line"><dt>@L["Dashboard_Income"]</dt><dd>@FormatCurrency(_totalIncome)</dd></div>
+                        <div class="line"><dt>@L["Dashboard_Expenses"]</dt><dd>@FormatCurrency(_totalExpenses)</dd></div>
+                    </dl>
+                    @if (_pendingIncome != 0 || _pendingExpenses != 0)
+                    {
+                        <h3 class="pending">@L["Dashboard_PendingExcluded"]</h3>
+                        <dl>
+                            @if (_pendingIncome != 0)
+                            {
+                                <div class="line"><dt>@L["Dashboard_Income"]</dt><dd>@FormatCurrency(_pendingIncome)</dd></div>
+                            }
+                            @if (_pendingExpenses != 0)
+                            {
+                                <div class="line"><dt>@L["Dashboard_Expenses"]</dt><dd>@FormatCurrency(_pendingExpenses)</dd></div>
+                            }
+                        </dl>
+                    }
+                </section>
+                <section class="mb-card">
+                    <div class="line">
+                        <h3>@L["Dashboard_BudgetSummary"]</h3>
+                        <MudLink Href="/budgets" Typo="Typo.body2">@L["Dashboard_ViewAllBudgets"]</MudLink>
+                    </div>
+                    @if (_loadingBudget)
+                    {
+                        <MudProgressLinear Class="mt-3" Indeterminate aria-label="@L["Msg_Loading"]" />
+                    }
+                    else if (_budgetUnavailable)
+                    {
+                        <p role="alert" class="my-3">@L["Dashboard_BudgetUnavailable"]</p>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="LoadBudgetDataAsync">@L["Btn_Retry"]</MudButton>
+                    }
+                    else if (_budgetComparison is { CategoryCount: > 0 } plan)
+                    {
+                        <p class="plans">@string.Join(", ", plan.BudgetNames)</p>
+                        <dl>
+                            <div class="line"><dt>@L["Dashboard_BudgetedThisMonth"]</dt><dd>@FormatCurrency(plan.TotalBudgeted)</dd></div>
+                            <div class="line"><dt>@L["Dashboard_ActualSpending"] &middot; @L["Status_Posted"]</dt><dd>@FormatCurrency(plan.TotalActual)</dd></div>
+                            <div class="line"><dt>@L["Dashboard_Remaining"]</dt><dd class="mb-amount @GetBalanceClass(plan.Remaining)">@FormatCurrency(plan.Remaining)</dd></div>
+                        </dl>
+                        @if (plan.TotalBudgeted > 0)
+                        {
+                            <MudProgressLinear Color="@(plan.IsOverBudget ? Color.Error : Color.Primary)" Rounded
+                                               Value="@((double)Math.Clamp(plan.PercentageUsed, 0, 100))" aria-label="@L["Dashboard_BudgetUsed"]" />
+                            <p class="plans">@L["Dashboard_BudgetUsed"]: @plan.PercentageUsed.ToString("N1")%</p>
+                        }
+                    }
+                    else
+                    {
+                        <p class="my-3">@L["BudgetVsActual_NoBudgetedCategories"]</p>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateBudgetAsync">@L["Budget_CreateBudget"]</MudButton>
+                    }
+                </section>
             </div>
-            
+
+            @if (_budgetComparison is { CategoryCount: > 0 } budget)
+            {
+                <section class="mb-card mb-6">
+                    <div class="line">
+                        <h3>@L["Dashboard_TopBudgetCategories"]</h3>
+                        @if (budget.CategoriesOverBudget > 0)
+                        {
+                            <strong class="over">@budget.CategoriesOverBudget @L["Dashboard_OverBudget"]</strong>
+                        }
+                    </div>
+                    @foreach (var category in budget.Categories.OrderByDescending(c => c.IsOverBudget)
+                        .ThenByDescending(c => c.Actual - c.Budgeted).ThenByDescending(c => c.Actual).Take(5))
+                    {
+                        <div class="line category" @key="category.CategoryId">
+                            <span>@category.CategoryName</span>
+                            <span class="@(category.IsOverBudget ? "over" : null)">
+                                @FormatCurrency(category.Actual) / @FormatCurrency(category.Budgeted)
+                                @if (category.IsOverBudget)
+                                {
+                                    <strong> &middot; @FormatCurrency(-category.Remaining) @L["Dashboard_OverBudget"]</strong>
+                                }
+                            </span>
+                        </div>
+                    }
+                </section>
+            }
+
             <div class="mb-grid-charts">
-                <div class="mb-chart-container">
-                    <div class="mb-chart-header">
-                        <div>
-                            <div class="mb-chart-title">@L["Dashboard_NetWorthTrend"]</div>
-                            <div class="mb-chart-subtitle">@L["Dashboard_FinancialHealthOverTime"]</div>
-                        </div>
-                    </div>
-                    @if (_netWorthTrendSeries.Any() && _netWorthTrendSeries[0].Data.Length > 0)
+                <section class="mb-chart-container">
+                    <h3>@L["Dashboard_IncomeVsExpenses"]</h3>
+                    @if (_totalIncome != 0 || _totalExpenses != 0 || _pendingIncome != 0 || _pendingExpenses != 0)
                     {
-                        <MudChart ChartType="ChartType.Line" 
-                                  ChartSeries="@_netWorthTrendSeries" 
-                                  XAxisLabels="@_netWorthTrendLabels"
-                                  Width="100%" 
-                                  Height="250px"
-                                  ChartOptions="@(new ChartOptions { YAxisTicks = 5, LineStrokeWidth = 3 })" />
+                        <MudChart ChartType="ChartType.Bar" ChartSeries="_incomeExpenseChartSeries" XAxisLabels="_incomeExpenseChartLabels"
+                                  Width="100%" Height="240px" ChartOptions="_chartOptions" />
                     }
                     else
                     {
-                        <div style="height: 250px; display: flex; align-items: center; justify-content: center; color: var(--mb-text-muted);">
-                            <MudStack AlignItems="AlignItems.Center">
-                                <MudIcon Icon="@Icons.Material.Outlined.TrendingUp" Style="font-size: 3rem; opacity: 0.5;" />
-                                <MudText Typo="Typo.body2">@L["Dashboard_NotEnoughDataYet"]</MudText>
-                            </MudStack>
-                        </div>
+                        <p class="my-4">@L["Dashboard_NoTransactionsThisMonth"]</p>
                     }
-                </div>
-                
-                <div class="mb-chart-container">
-                    <div class="mb-chart-header">
-                        <div>
-                            <div class="mb-chart-title">@L["Dashboard_MonthlyCashflow"]</div>
-                            <div class="mb-chart-subtitle">@L["Dashboard_IncomeVsExpensesOverTime"]</div>
-                        </div>
-                    </div>
-                    @if (_cashflowTrendSeries.Any() && _cashflowTrendSeries[0].Data.Length > 0)
+                </section>
+                <section class="mb-chart-container">
+                    <h3>@L["Dashboard_TopExpenseCategories"]</h3>
+                    @if (_categoryPieData.Length > 0)
                     {
-                        <MudChart ChartType="ChartType.Line" 
-                                  ChartSeries="@_cashflowTrendSeries" 
-                                  XAxisLabels="@_cashflowTrendLabels"
-                                  Width="100%" 
-                                  Height="250px"
-                                  ChartOptions="@(new ChartOptions { YAxisTicks = 5, LineStrokeWidth = 3 })" />
+                        <MudChart ChartType="ChartType.Donut" InputData="_categoryPieData" InputLabels="_categoryPieLabels"
+                                  Width="100%" Height="240px" ChartOptions="_chartOptions" />
                     }
                     else
                     {
-                        <div style="height: 250px; display: flex; align-items: center; justify-content: center; color: var(--mb-text-muted);">
-                            <MudStack AlignItems="AlignItems.Center">
-                                <MudIcon Icon="@Icons.Material.Outlined.ShowChart" Style="font-size: 3rem; opacity: 0.5;" />
-                                <MudText Typo="Typo.body2">@L["Dashboard_NotEnoughDataYet"]</MudText>
-                            </MudStack>
-                        </div>
+                        <p class="my-4">@L["Dashboard_NoExpensesThisMonth"]</p>
                     }
-                </div>
+                </section>
             </div>
         }
-        
-        <!-- Tips & Insights Section -->
-        @if (_userSettings?.ShowTipsAndInsights == true && _userSettings.ShowEducationalTips && _educationalTips.Any())
+
+        @if (_hasTrendData)
+        {
+            <h2 class="mt-6 mb-4">@L["Dashboard_TrendsLast6Months"]</h2>
+            <div class="mb-grid-charts">
+                @if (_netWorthTrendSeries.Count > 0)
+                {
+                    <section class="mb-chart-container">
+                        <h3>@L["Dashboard_NetWorthTrend"]</h3>
+                        <MudChart ChartType="ChartType.Line" ChartSeries="_netWorthTrendSeries" XAxisLabels="_netWorthTrendLabels"
+                                  Width="100%" Height="240px" ChartOptions="_chartOptions" />
+                    </section>
+                }
+                @if (_cashflowTrendSeries.Count > 0)
+                {
+                    <section class="mb-chart-container">
+                        <h3>@L["Dashboard_MonthlyCashflow"]</h3>
+                        <MudChart ChartType="ChartType.Line" ChartSeries="_cashflowTrendSeries" XAxisLabels="_cashflowTrendLabels"
+                                  Width="100%" Height="240px" ChartOptions="_chartOptions" />
+                    </section>
+                }
+            </div>
+        }
+
+        @if (_educationalTips.Count > 0)
         {
             <div class="mb-section-header mt-6">
-                <h2 class="mb-section-title">@L["Dashboard_TipsInsights"]</h2>
-                <MudButton Variant="Variant.Text" 
-                           Color="Color.Primary" 
-                           EndIcon="@Icons.Material.Filled.ArrowForward"
-                           OnClick="@(() => NavigationManager.NavigateTo("/tips"))">
-                    @L["Dashboard_ViewAllTips"]
-                </MudButton>
+                <h2>@L["Dashboard_TipsSection"]</h2>
+                <MudLink Href="/tips">@L["Tips_ViewAll"]</MudLink>
             </div>
-            
             <MudGrid>
-                @foreach (var tip in _educationalTips.Take(2))
+                @foreach (var tip in _educationalTips)
                 {
                     <MudItem @key="tip.Id" xs="12" md="6">
-                        <TipCard TipId="@tip.Id.ToString()" 
-                                 Title="@tip.Title" 
-                                 Content="@tip.Description" 
-                                 Icon="@GetCategoryIcon(tip.Category)" />
+                        <TipCard TipId="@tip.Id.ToString()" Title="@tip.Title" Content="@tip.Description" Icon="@GetCategoryIcon(tip.Category)"
+                                 OnDismissed="@(() => _educationalTips.Remove(tip))" />
                     </MudItem>
                 }
             </MudGrid>
         }
     }
-    
-    <HelpButton Title="@L["Dashboard_HelpTitle"]"
-                Description="@L["Dashboard_HelpDescription"]"
-                Features="@(new[] { 
-                    L["Dashboard_HelpFeature1"].Value,
-                    L["Dashboard_HelpFeature2"].Value,
-                    L["Dashboard_HelpFeature3"].Value,
-                    L["Dashboard_HelpFeature4"].Value,
-                    L["Dashboard_HelpFeature5"].Value
-                })"
-                HowToUse="@(new[] {
-                    L["Dashboard_HelpHowTo1"].Value,
-                    L["Dashboard_HelpHowTo2"].Value,
-                    L["Dashboard_HelpHowTo3"].Value,
-                    L["Dashboard_HelpHowTo4"].Value
-                })"
-                Tips="@(new[] {
-                    L["Dashboard_HelpTip1"].Value,
-                    L["Dashboard_HelpTip2"].Value,
-                    L["Dashboard_HelpTip3"].Value,
-                    L["Dashboard_HelpTip4"].Value
-                })" />
+    <HelpButton Title="@L["Dashboard_HelpTitle"]" Description="@L["Dashboard_HelpDescription"]"
+                Features="@(Enumerable.Range(1, 5).Select(i => L[$"Dashboard_HelpFeature{i}"].Value).ToArray())"
+                HowToUse="@(Enumerable.Range(1, 4).Select(i => L[$"Dashboard_HelpHowTo{i}"].Value).ToArray())"
+                Tips="@(Enumerable.Range(1, 4).Select(i => L[$"Dashboard_HelpTip{i}"].Value).ToArray())" />
 </div>
-
-@* code moved to Dashboard.razor.cs *@

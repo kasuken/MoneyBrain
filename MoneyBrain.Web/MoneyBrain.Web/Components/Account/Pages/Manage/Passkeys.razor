@@ -14,7 +14,7 @@
 
 <PageTitle>@L["Manage_Passkeys_PageTitle"]</PageTitle>
 
-<h3>@L["Manage_Passkeys_Title"]</h3>
+<h2>@L["Manage_Passkeys_Title"]</h2>
 
 <StatusMessage/>
 
@@ -53,7 +53,7 @@ else
     <AntiforgeryToken/>
     @if (currentPasskeys is { Count: >= MaxPasskeyCount })
     {
-        <p class="text-danger">@L["Manage_Passkeys_MaxReached"]</p>
+        <p class="text-danger">@L["Manage_Passkeys_MaxReached", MaxPasskeyCount]</p>
     }
     else
     {
@@ -84,7 +84,7 @@ else
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -95,39 +95,39 @@ else
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
         if (!string.IsNullOrEmpty(Input.Error))
         {
-            RedirectManager.RedirectToCurrentPageWithStatus($"Error: {Input.Error}", HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus(Input.Error, HttpContext, isError: true);
             return;
         }
 
         if (string.IsNullOrEmpty(Input.CredentialJson))
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: The browser did not provide a passkey.", HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_Passkeys_NoCredential"], HttpContext, isError: true);
             return;
         }
 
         if (currentPasskeys!.Count >= MaxPasskeyCount)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus($"Error: You have reached the maximum number of allowed passkeys.", HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_Passkeys_MaxReached", MaxPasskeyCount], HttpContext, isError: true);
             return;
         }
 
         var attestationResult = await SignInManager.PerformPasskeyAttestationAsync(Input.CredentialJson);
         if (!attestationResult.Succeeded)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus($"Error: Could not add the passkey: {attestationResult.Failure.Message}", HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus($"{L["Manage_Passkeys_AddError"]} {attestationResult.Failure.Message}", HttpContext, isError: true);
             return;
         }
 
         var addPasskeyResult = await UserManager.AddOrUpdatePasskeyAsync(user, attestationResult.Passkey);
         if (!addPasskeyResult.Succeeded)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: The passkey could not be added to your account.", HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_Passkeys_AddError"], HttpContext, isError: true);
             return;
         }
 
@@ -147,7 +147,7 @@ else
                 await DeletePasskey();
                 break;
             default:
-                RedirectManager.RedirectToCurrentPageWithStatus($"Error: Unknown action '{Action}'.", HttpContext);
+                RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_Passkeys_UnknownAction", Action ?? string.Empty], HttpContext, isError: true);
                 break;
         }
     }
@@ -156,7 +156,7 @@ else
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -167,14 +167,14 @@ else
         }
         catch (FormatException)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: The specified passkey ID had an invalid format.", HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_Passkeys_InvalidId"], HttpContext, isError: true);
             return;
         }
 
         var result = await UserManager.RemovePasskeyAsync(user, credentialId);
         if (!result.Succeeded)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: The passkey could not be deleted.", HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_Passkeys_DeleteError"], HttpContext, isError: true);
             return;
         }
 

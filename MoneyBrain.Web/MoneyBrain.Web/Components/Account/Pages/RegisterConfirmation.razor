@@ -17,7 +17,7 @@
 
 <h1>@L["Auth_RegisterConfirm_Title"]</h1>
 
-<StatusMessage Message="@statusMessage"/>
+<StatusMessage Message="@statusMessage" IsError="true"/>
 
 @if (emailConfirmationLink is not null)
 {
@@ -32,6 +32,7 @@ else
 {
     <p role="alert">@L["Auth_RegisterConfirm_CheckEmail"]</p>
 }
+<a class="mt-3" href="Account/Login">@L["Nav_SignIn"]</a>
 
 @code {
     private string? emailConfirmationLink;
@@ -55,7 +56,7 @@ else
         if (user is null)
         {
             HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
-            statusMessage = "Error finding user for unspecified email";
+            statusMessage = L["Auth_ConfirmEmailChange_UserNotFound"];
         }
         else if (EmailSender is IdentityNoOpEmailSender)
         {

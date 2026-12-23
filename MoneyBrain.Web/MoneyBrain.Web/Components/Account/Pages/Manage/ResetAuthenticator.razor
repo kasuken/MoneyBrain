@@ -14,7 +14,7 @@
 <PageTitle>@L["Manage_ResetAuth_PageTitle"]</PageTitle>
 
 <StatusMessage/>
-<h3>@L["Manage_ResetAuth_Title"]</h3>
+<h2>@L["Manage_ResetAuth_Title"]</h2>
 <div class="alert alert-warning" role="alert">
     <p>
         <span class="glyphicon glyphicon-warning-sign"></span>
@@ -39,7 +39,7 @@
         var user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 

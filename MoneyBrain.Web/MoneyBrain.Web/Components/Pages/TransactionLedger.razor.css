@@ -1,0 +1,177 @@
+/* Use the named group template instead of the grid's unlabelled expander. */
+.ledger ::deep .mud-table-row-expander,
+.ledger ::deep .ledger-compact {
+    display: none;
+}
+
+.ledger ::deep .ledger-group {
+    color: var(--mud-palette-text-primary);
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 600;
+}
+
+.ledger ::deep .mud-datagrid-group {
+    background: var(--mud-palette-background);
+    padding-block: .125rem;
+}
+
+.ledger ::deep .mud-table-row .mud-table-cell {
+    padding-inline: .625rem;
+}
+
+.ledger ::deep .mud-table-body .mud-table-cell {
+    overflow-wrap: anywhere;
+}
+
+.ledger ::deep .ledger-select {
+    width: 2.75rem;
+    padding-inline: .375rem;
+}
+
+.ledger ::deep .ledger-date,
+.ledger ::deep .ledger-actions {
+    width: 1%;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.ledger ::deep .ledger-memo {
+    max-width: 20rem;
+}
+
+.ledger ::deep .ledger-value,
+.ledger ::deep .ledger-actions {
+    text-align: end;
+}
+
+.ledger ::deep .ledger-value .column-header {
+    justify-content: flex-end;
+}
+
+.ledger-payee,
+.ledger-entry {
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    border: 0;
+    cursor: pointer;
+    text-align: start;
+    text-transform: none;
+    min-height: 2rem;
+    padding: 0;
+}
+
+.ledger-payee {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ledger-payee:hover {
+    text-decoration: underline;
+}
+
+.ledger-payee:focus-visible,
+.ledger-entry:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -2px;
+}
+
+.detail-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--mud-palette-divider);
+}
+
+.detail-fields {
+    display: grid;
+    grid-template-columns: fit-content(38%) 1fr;
+    gap: .625rem 1rem;
+    margin-block: 1rem;
+    font-size: .9375rem;
+}
+
+.detail-fields dt {
+    color: var(--mud-palette-text-secondary);
+    font-weight: 500;
+}
+
+.detail-fields dd {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+@media (max-width: 1099px) {
+    /* The memo remains available in the transaction details. */
+    .ledger ::deep .ledger-memo {
+        display: none;
+    }
+}
+
+@media (max-width: 959px) {
+    /* A single grid keeps paging, sorting and selection intact at either width. */
+    .ledger ::deep .mud-table-root {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .ledger ::deep .mud-table-head,
+    .ledger ::deep .mud-table-foot,
+    .ledger ::deep .mud-table-body > tr > td:not(.ledger-compact, .mud-datagrid-group),
+    .ledger ::deep .mud-table-body > tr:has(.ledger-group[aria-expanded="true"]) {
+        display: none;
+    }
+
+    .ledger ::deep .mud-table-body .mud-table-row td.ledger-compact:last-child {
+        display: table-cell;
+        padding: 0;
+    }
+
+    .ledger-entry {
+        display: flex;
+        width: 100%;
+        min-height: 4.375rem;
+        padding: .75rem;
+        align-items: center;
+        gap: .625rem;
+    }
+
+    .ledger-entry[aria-checked="true"] {
+        background: var(--mud-palette-primary-hover);
+    }
+
+    .ledger-entry:disabled {
+        color: var(--mud-palette-text-secondary);
+        cursor: default;
+    }
+
+    .entry-body {
+        display: grid;
+        flex: 1;
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .25rem .5rem;
+        align-items: baseline;
+        justify-items: end;
+    }
+
+    .entry-body strong,
+    .entry-meta {
+        width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .entry-body strong {
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .entry-meta {
+        color: var(--mud-palette-text-secondary);
+        font-size: .8125rem;
+    }
+}

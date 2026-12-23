@@ -96,6 +96,7 @@ public partial class Accounts
         var parameters = new DialogParameters<AccountDialog>
         {
             { x => x.UserId, _userId },
+            { x => x.CurrencyCode, _currencyCode },
             { x => x.IsNew, true }
         };
 
@@ -115,6 +116,7 @@ public partial class Accounts
         var parameters = new DialogParameters<AccountDialog>
         {
             { x => x.UserId, _userId },
+            { x => x.CurrencyCode, _currencyCode },
             { x => x.Account, account },
             { x => x.IsNew, false }
         };
@@ -160,7 +162,7 @@ public partial class Accounts
 
     private string FormatCurrency(decimal amount)
     {
-        var sign = amount >= 0 ? "+" : "-";
+        var sign = amount >= 0 ? "" : "-";
         return $"{sign}{CurrencyFormattingService.FormatCurrency(Math.Abs(amount), _currencyCode)}";
     }
 
@@ -220,20 +222,20 @@ public partial class Accounts
 
         var summary = account.SpendingSummary;
         var isCreditCard = account.SubType == AccountSubType.CreditCard;
-        var qualifier = isCreditCard ? "pending (unbilled)" : "posted & pending";
+        var details = isCreditCard ? L["Accounts_UnbilledDetails"] : L["Accounts_SpendingDetails"];
         
         if (summary.IsOverLimit)
         {
-            return $"⚠️ Over limit by {FormatAmount(Math.Abs(summary.Remaining ?? 0))}! Includes {qualifier} transactions. Click to view details.";
+            return $"⚠️ {L["Accounts_OverLimit", FormatAmount(Math.Abs(summary.Remaining ?? 0))]} {details}";
         }
         if (summary.Remaining.HasValue)
         {
-            return $"✓ Remaining: {FormatAmount(summary.Remaining.Value)} ({100 - (summary.PercentUsed ?? 0):N0}% available). Includes {qualifier} transactions. Click to view details.";
+            return $"✓ {L["Accounts_RemainingLimit", FormatAmount(summary.Remaining.Value), 100 - (summary.PercentUsed ?? 0)]} {details}";
         }
-        return $"Includes {qualifier} transactions. Click to view this month's transactions.";
+        return details;
     }
 
-    private void ViewMonthlyTransactions(AccountWithBalance account)
+    private static string MonthlyTransactionsUrl(AccountWithBalance account)
     {
         var now = DateTime.Now;
         var startDate = new DateTime(now.Year, now.Month, 1);
@@ -245,7 +247,7 @@ public partial class Accounts
         
         // Navigate to transactions page with filters for this account's expenses this month
         var url = $"/transactions?accountId={account.Id}&startDate={startDate:yyyy-MM-dd}&endDate={endDate:yyyy-MM-dd}&status={status}";
-        NavigationManager.NavigateTo(url);
+        return url;
     }
 
     private record AccountWithBalance(MoneyBrain.Web.Domain.Entities.Account Account, decimal CurrentBalance, MonthlySpendingSummary? SpendingSummary)

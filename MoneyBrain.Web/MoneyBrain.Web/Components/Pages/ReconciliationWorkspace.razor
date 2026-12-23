@@ -185,16 +185,16 @@
                             }
                         }
                     </MudTd>
-                    <MudTd DataLabel="Date">@context.Date.ToString("yyyy-MM-dd")</MudTd>
-                    <MudTd DataLabel="Payee">@(context.Payee?.Name ?? "-")</MudTd>
-                    <MudTd DataLabel="Category">@(context.Category?.Name ?? "-")</MudTd>
-                    <MudTd DataLabel="Memo">@(context.Memo ?? "-")</MudTd>
-                    <MudTd DataLabel="Amount">
+                    <MudTd DataLabel="@L["Lbl_Date"]">@context.Date.ToString("yyyy-MM-dd")</MudTd>
+                    <MudTd DataLabel="@L["Lbl_Payee"]">@(context.Payee?.Name ?? "-")</MudTd>
+                    <MudTd DataLabel="@L["Lbl_Category"]">@(context.Category?.Name ?? "-")</MudTd>
+                    <MudTd DataLabel="@L["Lbl_Memo"]">@(context.Memo ?? "-")</MudTd>
+                    <MudTd DataLabel="@L["Lbl_Amount"]">
                         <span class="@GetAmountClass(context.Amount)">
                             @FormatCurrency(context.Amount)
                         </span>
                     </MudTd>
-                    <MudTd DataLabel="Cleared">
+                    <MudTd DataLabel="@L["Col_Cleared"]">
                         @if (context.IsCleared)
                         {
                             <MudIcon Icon="@Icons.Material.Filled.Check" Color="MudBlazor.Color.Success" Size="Size.Small" />

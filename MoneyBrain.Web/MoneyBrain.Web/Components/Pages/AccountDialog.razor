@@ -19,6 +19,7 @@
                           Class="mb-3" />
 
             <MudSelect @bind-Value="_model.Type"
+                       @bind-Value:after="ResetAccountSubtype"
                        Label="@L["AcctDlg_AccountType"]"
                        Required="true"
                        Variant="Variant.Outlined"
@@ -61,11 +62,13 @@
                              Label="@L["AcctDlg_OpeningBalance"]"
                              Variant="Variant.Outlined"
                              Class="mb-3"
-                             Format="C2"
+                             Format="N2"
+                             Adornment="Adornment.Start" AdornmentText="@CurrencyCode"
                              Culture="@System.Globalization.CultureInfo.CurrentCulture"
                              HelperText="@L["AcctDlg_OpeningBalanceHelper"]" />
 
             <MudNumericField @bind-Value="_model.MonthlySpendingLimit"
+                             Adornment="Adornment.Start" AdornmentText="@CurrencyCode"
                              Label="@L["AcctDlg_MonthlySpendingLimit"]"
                              Variant="Variant.Outlined"
                              Class="mb-3"
@@ -113,7 +116,7 @@
                           Variant="Variant.Outlined"
                           Class="mb-3" />
 
-            <MudCheckBox T="bool" @bind-checked="_model.IsActive"
+            <MudCheckBox T="bool" @bind-Value="_model.IsActive"
                          Label="@L["AcctDlg_Active"]"
                          Color="Color.Primary" />
         </MudForm>
@@ -137,8 +140,8 @@
 </MudDialog>
 
 @code {
-    [CascadingParameter]
-    MudBlazor.IDialogService DialogService { get; set; } = default!;
+    /// <summary>Currency used for account balances and spending limits.</summary>
+    [Parameter, EditorRequired] public string CurrencyCode { get; set; } = string.Empty;
 
     [Parameter]
     public string? UserId { get; set; }
@@ -157,6 +160,9 @@
     private bool _isSaving;
     private AccountModel _model = new();
     private List<Account> _assetAccounts = [];
+
+    private void ResetAccountSubtype() =>
+        _model.SubType = _model.Type == AccountType.Asset ? AccountSubType.Checking : AccountSubType.CreditCard;
 
     protected override async Task OnInitializedAsync()
     {

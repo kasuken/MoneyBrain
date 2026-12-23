@@ -14,16 +14,10 @@
 @inject ISnackbar SnackbarService
 @inject IStringLocalizer<SharedResource> L
 
-<MudDialog>
+<AppDialog Title="@L["Trans_DialogBulkEditTitle"]" OnCancel="OnCancel" Busy="_isSubmitting">
     <DialogContent>
         <MudText Typo="Typo.body1" Class="mb-4">
-            @((MarkupString)string.Format(L["BulkEditDlg_UpdateCount"], $"<strong>{SelectedTransactionIds.Count}</strong>"))
-            @if (_reconciledCount > 0)
-            {
-                <MudChip T="string" Size="MudBlazor.Size.Small" Color="MudBlazor.Color.Warning" Class="ms-2">
-                    @string.Format(L["BulkEditDlg_ReconciledSkipped"], _reconciledCount)
-                </MudChip>
-            }
+            @L["BulkEditDlg_UpdateCount", SelectedTransactionIds.Count]
         </MudText>
 
         <MudStack Spacing="4">
@@ -38,7 +32,7 @@
                             <MudSelectItem T="int?" Value="null">@L["BulkEditDlg_SelectCategory"]</MudSelectItem>
                             @foreach (var group in _categoryGroups.OrderBy(g => g.Name))
                             {
-                                <MudSelectItem @key="group.Id" T="int?" Value="null" Disabled="true">
+                                <MudSelectItem @key="group" T="int?" Value="null" Disabled="true">
                                     <strong>@group.Name</strong>
                                 </MudSelectItem>
                                 @foreach (var category in group.Categories.Where(c => c.IsActive).OrderBy(c => c.Name))
@@ -79,7 +73,7 @@
                 @if (_updateTags)
                 {
                     <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
-                        <MudTextField @bind-Value="_tagsInput" Label="@L["BulkEditDlg_Tags"]" Variant="Variant.Outlined"
+                        <MudTextField @bind-Value="_tagsInput" Label="@L["Lbl_Tags"]" Variant="Variant.Outlined"
                                       Disabled="!_updateTags || _clearTags" FullWidth="true"
                                       HelperText="@L["BulkEditDlg_TagsHelper"]" />
                         <MudCheckBox @bind-Value="_clearTags" Label="@L["Btn_Clear"]" Color="MudBlazor.Color.Secondary" 
@@ -88,18 +82,8 @@
                 }
             </MudStack>
 
-            <!-- Status -->
-            <MudStack Spacing="2">
-                <MudCheckBox @bind-Value="_updateStatus" Label="@L["BulkEditDlg_UpdateStatus"]" Color="MudBlazor.Color.Primary" />
-                @if (_updateStatus)
-                {
-                    <MudSelect T="TransactionStatus?" @bind-Value="_status" Label="@L["Col_Status"]" Variant="Variant.Outlined" 
-                               Disabled="!_updateStatus" FullWidth="true">
-                        <MudSelectItem T="TransactionStatus?" Value="TransactionStatus.Pending">@L["Status_Pending"]</MudSelectItem>
-                        <MudSelectItem T="TransactionStatus?" Value="TransactionStatus.Posted">@L["Status_Posted"]</MudSelectItem>
-                    </MudSelect>
-                }
-            </MudStack>
+            @* Posting is a separate, scope-confirmed action in the Pending view. *@
+            <MudCheckBox @bind-Value="_markPending" Label="@L["Trans_MarkPending"]" Color="Color.Primary" />
 
             <!-- Cleared Flag -->
             <MudStack Spacing="2">
@@ -108,12 +92,6 @@
                 {
                     <MudCheckBox @bind-Value="_isCleared" Label="@L["BulkEditDlg_MarkCleared"]" Color="MudBlazor.Color.Info" 
                                  Disabled="!_updateCleared" />
-                    @if (_reconciledCount > 0)
-                    {
-                        <MudAlert Severity="MudBlazor.Severity.Info" Dense="true">
-                            @L["BulkEditDlg_ReconciledClearedWarning"]
-                        </MudAlert>
-                    }
                 }
             </MudStack>
         </MudStack>
@@ -121,38 +99,38 @@
         <DialogErrorAlert Message="@_errorMessage" />
     </DialogContent>
     <DialogActions>
-        <DialogActionButtons OnCancel="Cancel"
+        <DialogActionButtons OnCancel="OnCancel" DisableCancelWhenSubmitting
                              OnSubmit="Submit"
                              IsSubmitting="_isSubmitting"
                              SubmitText="@string.Format(L["BulkEditDlg_UpdateButton"], SelectedTransactionIds.Count)" />
     </DialogActions>
-</MudDialog>
+</AppDialog>
 
 @code {
-    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = null!;
+    /// <summary>Closes the dialog without applying changes.</summary>
+    [Parameter, EditorRequired] public EventCallback OnCancel { get; set; }
+    /// <summary>Reports the update and any skipped transactions.</summary>
+    [Parameter, EditorRequired] public EventCallback<BulkEditResult> OnSaved { get; set; }
     
     [Parameter] public string UserId { get; set; } = string.Empty;
     [Parameter] public List<int> SelectedTransactionIds { get; set; } = [];
-    [Parameter] public int ReconciledCount { get; set; }
 
     private List<CategoryGroup> _categoryGroups = [];
     private List<Payee> _payees = [];
     private bool _isSubmitting;
     private string? _errorMessage;
-    private int _reconciledCount;
 
     // Update flags
     private bool _updateCategory;
     private bool _updatePayee;
     private bool _updateTags;
-    private bool _updateStatus;
+    private bool _markPending;
     private bool _updateCleared;
 
     // Values
     private int? _categoryId;
     private int? _payeeId;
     private string _tagsInput = string.Empty;
-    private TransactionStatus? _status;
     private bool _isCleared;
 
     // Clear flags
@@ -162,26 +140,22 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _reconciledCount = ReconciledCount;
-        
         // Load categories
-        _categoryGroups = (await CategoryService.GetCategoryGroupsAsync(UserId)).ToList();
+        _categoryGroups = await CategoryService.GetCategoryGroupsAsync(UserId, includeCategories: true);
         
         // Load payees
         _payees = await PayeeService.GetPayeesAsync(UserId);
     }
 
-    private void Cancel()
-    {
-        MudDialog.Cancel();
-    }
-
     private async Task Submit()
     {
+        if (_isSubmitting)
+            return;
+
         _errorMessage = null;
 
         // Validate at least one update is selected
-        if (!_updateCategory && !_updatePayee && !_updateTags && !_updateStatus && !_updateCleared)
+        if (!_updateCategory && !_updatePayee && !_updateTags && !_markPending && !_updateCleared)
         {
             _errorMessage = L["BulkEditDlg_SelectOneField"];
             return;
@@ -227,9 +201,9 @@
             }
         }
 
-        if (_updateStatus && _status.HasValue)
+        if (_markPending)
         {
-            request.Status = _status.Value;
+            request.Status = TransactionStatus.Pending;
         }
 
         if (_updateCleared)
@@ -239,18 +213,20 @@
 
         _isSubmitting = true;
 
+        BulkEditResult result;
         try
         {
-            var result = await TransactionService.BulkUpdateTransactionsAsync(UserId, request);
-            MudDialog.Close(DialogResult.Ok(result));
+            result = await TransactionService.BulkUpdateTransactionsAsync(UserId, request);
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
             _errorMessage = string.Format(L["BulkEditDlg_UpdateFailed"], ex.Message);
+            return;
         }
         finally
         {
             _isSubmitting = false;
         }
+        await OnSaved.InvokeAsync(result);
     }
 }

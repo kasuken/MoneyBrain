@@ -1,0 +1,69 @@
+.account-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+}
+
+nav ::deep ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+nav ::deep .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
+nav ::deep .nav-link.active {
+    font-weight: 700;
+}
+
+.account-content ::deep h2 {
+    font-size: 1.25rem;
+    font-weight: 650;
+    margin-bottom: 1rem;
+}
+
+.account-content ::deep h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-block: 1rem 0.5rem;
+}
+
+.account-content ::deep .row > * {
+    width: 100%;
+    padding: 0;
+}
+
+.account-content ::deep .btn {
+    min-height: 44px;
+    margin-bottom: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.account-content ::deep .btn-primary {
+    background-color: var(--mb-primary);
+    border-color: var(--mb-primary);
+}
+
+.account-content ::deep .btn-primary:hover {
+    background-color: var(--mb-primary-dark);
+}
+
+@media (min-width: 48rem) {
+    .account-grid {
+        grid-template-columns: 15rem minmax(0, 1fr);
+    }
+
+    nav ::deep ul {
+        flex-direction: column;
+    }
+}

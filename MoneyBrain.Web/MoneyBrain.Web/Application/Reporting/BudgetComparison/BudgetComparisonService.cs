@@ -7,7 +7,7 @@ using MoneyBrain.Web.Data;
 namespace MoneyBrain.Web.Application.Reporting.BudgetComparison;
 
 /// <summary>
-/// Service for comparing budgeted amounts against actual spending from ledger entries.
+/// Service for comparing budgeted amounts against posted category spending.
 /// </summary>
 public class BudgetComparisonService : IBudgetComparisonService
 {
@@ -71,14 +71,14 @@ public class BudgetComparisonService : IBudgetComparisonService
 
         // Get all budgets for this month (period-specific or default)
         var budgetsForPeriod = await _budgetService.GetBudgetsForPeriodAsync(userId, year, month, cancellationToken);
-        var defaultBudgets = await _budgetService.GetDefaultBudgetsAsync(userId, cancellationToken);
-        
-        // Combine: period-specific budgets take precedence, fall back to defaults
-        var allBudgets = budgetsForPeriod.Any() ? budgetsForPeriod : defaultBudgets;
+        var allBudgets = budgetsForPeriod.Count > 0
+            ? budgetsForPeriod
+            : await _budgetService.GetDefaultBudgetsAsync(userId, cancellationToken);
         
         // Flatten all budget categories from all budgets
         var budgetedCategories = allBudgets
             .SelectMany(b => b.BudgetCategories)
+            .Where(bc => bc.Category.UserId == userId)
             .GroupBy(bc => bc.CategoryId)
             .Select(g => new
             {
@@ -88,38 +88,9 @@ public class BudgetComparisonService : IBudgetComparisonService
             })
             .ToList();
 
-        // Get actual spending from ledger entries for this month
-        var firstDayOfMonth = new DateTime(year, month, 1);
-        var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
-
         await using var context = await _contextFactory.CreateDbContextAsync(cancellationToken);
-        var actualSpending = await context.LedgerEntries
-            .AsNoTracking()
-            .Where(le => le.UserId == userId 
-                         && le.CategoryId != null 
-                         && le.DebitAmount > 0 // Expenses are debits
-                         && le.EntryDate >= firstDayOfMonth 
-                         && le.EntryDate <= lastDayOfMonth)
-            .Include(le => le.Category)
-            .ThenInclude(c => c!.CategoryGroup)
-            .GroupBy(le => new 
-            { 
-                CategoryId = le.CategoryId!.Value, 
-                CategoryName = le.Category!.Name,
-                CategoryGroupName = le.Category.CategoryGroup.Name
-            })
-            .Select(g => new 
-            { 
-                g.Key.CategoryId,
-                g.Key.CategoryName,
-                g.Key.CategoryGroupName,
-                TotalSpent = g.Sum(le => le.DebitAmount),
-                TransactionCount = g.Select(le => le.TransactionId).Distinct().Count()
-            })
-            .ToListAsync(cancellationToken);
-
-        var actualSpendingByCategoryId = actualSpending
-            .ToDictionary(a => a.CategoryId);
+        var actualSpendingByCategoryId = await BudgetActual.ForMonth(context, userId, year, month)
+            .ToDictionaryAsync(actual => actual.CategoryId, cancellationToken);
 
         // Build category comparisons
         var categoryComparisons = new List<CategoryBudgetComparisonDto>(budgetedCategories.Count);
@@ -135,7 +106,7 @@ public class BudgetComparisonService : IBudgetComparisonService
                 CategoryName = budgetedCategory.Category?.Name ?? "Unknown",
                 CategoryGroupName = budgetedCategory.Category?.CategoryGroup?.Name,
                 Budgeted = budgetedCategory.PlannedAmount,
-                Actual = spending?.TotalSpent ?? 0,
+                Actual = spending?.Amount ?? 0,
                 TransactionCount = spending?.TransactionCount ?? 0
             });
         }
@@ -143,11 +114,13 @@ public class BudgetComparisonService : IBudgetComparisonService
         // Sort by budgeted amount descending
         categoryComparisons = categoryComparisons
             .OrderByDescending(c => c.Budgeted)
-            .ThenBy(c => c.CategoryName)
+            .ThenBy(c => c.CategoryName, StringComparer.Ordinal)
+            .ThenBy(c => c.CategoryId)
             .ToList();
 
         var result = new MonthlyBudgetComparisonDto
         {
+            BudgetNames = allBudgets.Select(b => b.Name).ToArray(),
             Year = year,
             Month = month,
             TotalBudgeted = categoryComparisons.Sum(c => c.Budgeted),

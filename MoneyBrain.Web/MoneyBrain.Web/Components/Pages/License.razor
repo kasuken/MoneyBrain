@@ -42,20 +42,20 @@
                 <div class="d-flex align-center gap-4">
                     <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Large" />
                     <div>
-                        <MudText Typo="Typo.h6">@L["License_SelfHosted"]</MudText>
+                        <MudText Typo="Typo.h6" HtmlTag="h2">@L["License_SelfHosted"]</MudText>
                         <MudText Typo="Typo.body2" Color="Color.Secondary">@L["License_FreeForever"]</MudText>
                     </div>
                 </div>
             </div>
         }
-        else if (_licenseInfo == null)
+        else if (_licenseInfo == null || _licenseInfo.Status == LicenseStatus.None)
         {
             <div class="mb-card">
                 <MudAlert Severity="Severity.Warning" Class="mb-4">
                     @L["License_NoActiveLicense"]
                 </MudAlert>
                 
-                <MudText Typo="Typo.h6" Class="mb-4">@L["License_GetStarted"]</MudText>
+                <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-4">@L["License_GetStarted"]</MudText>
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/pricing" FullWidth>
                     @L["License_ViewPlans"]
                 </MudButton>
@@ -69,7 +69,7 @@
                     <div class="d-flex align-center gap-3">
                         <MudIcon Icon="@GetStatusIcon()" Color="@GetStatusColor()" Size="Size.Large" />
                         <div>
-                            <MudText Typo="Typo.h6">@(_licenseInfo.PlanName ?? "Subscription")</MudText>
+                            <MudText Typo="Typo.h6" HtmlTag="h2">@(_licenseInfo.PlanName ?? "Subscription")</MudText>
                             <MudChip T="string" Size="Size.Small" Color="@GetStatusColor()" Variant="Variant.Filled">
                                 @GetStatusText()
                             </MudChip>
@@ -157,7 +157,7 @@
                             }
                             else
                             {
-                                <text>@L["License_Subscribe"]</text>
+                                <text>@(_licenseInfo.Status == LicenseStatus.Expired ? L["License_Renew"] : L["License_ViewPlans"])</text>
                             }
                         </MudButton>
                     }
@@ -165,16 +165,6 @@
             </div>
         }
 
-        @* Help Section *@
-        <div class="mb-card mt-4">
-            <MudText Typo="Typo.subtitle1" Class="mb-2">@L["License_NeedHelp"]</MudText>
-            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">
-                @L["License_NeedHelpDescription"]
-            </MudText>
-            <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Email">
-                @L["License_ContactSupport"]
-            </MudButton>
-        </div>
     </div>
 </div>
 
@@ -217,12 +207,11 @@
 
     private string GetStatusText() => _licenseInfo?.Status switch
     {
-        LicenseStatus.Active => L["License_StatusActive"],
+        LicenseStatus.Active => L["Status_Active"],
         LicenseStatus.Trial => L["License_StatusTrial"],
-        LicenseStatus.Expired => L["License_StatusExpired"],
-        LicenseStatus.Cancelled => L["License_StatusCancelled"],
-        LicenseStatus.None => L["License_StatusNoLicense"],
-        _ => L["License_StatusUnknown"]
+        LicenseStatus.Expired => L["License_Expired"],
+        LicenseStatus.Cancelled => L["License_Cancelled"],
+        _ => L["License_NoActiveLicense"]
     };
 
     private async Task ManageSubscription()
@@ -248,7 +237,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error: {ex.Message}", Severity.Error);
+            Snackbar.Add($"{L["Msg_Error"]}: {ex.Message}", Severity.Error);
         }
         finally
         {

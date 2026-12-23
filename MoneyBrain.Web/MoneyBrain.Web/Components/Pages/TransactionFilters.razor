@@ -1,0 +1,141 @@
+@using MoneyBrain.Web.Application.Transactions.Filtering
+@using MoneyBrain.Web.Domain.Enums
+@inject IStringLocalizer<SharedResource> L
+
+@if (Visible)
+{
+    <MudPaper Class="mb-3 pa-4">
+        <MudGrid Spacing="2">
+            <MudItem xs="12" sm="6" md="4">
+                <MudSelect T="int?" @bind-Value="_draft.AccountId" Label="@L["Lbl_Account"]" Variant="Variant.Outlined" Clearable>
+                    @foreach (var account in Accounts)
+                    {
+                        <MudSelectItem @key="account.Id" T="int?" Value="@account.Id">@account.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4">
+                <MudTextField @bind-Value="_draft.SearchText" Label="@L["Lbl_Search"]" Variant="Variant.Outlined"
+                              Placeholder="@L["Trans_SearchPlaceholder"]" Clearable
+                              Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4">
+                <MudSelect T="TransactionType?" @bind-Value="_draft.TransactionType" Label="@L["Trans_TransactionType"]" Variant="Variant.Outlined" Clearable>
+                    <MudSelectItem T="TransactionType?" Value="@TransactionType.Income">@L["Trans_TypeIncome"]</MudSelectItem>
+                    <MudSelectItem T="TransactionType?" Value="@TransactionType.Expense">@L["Trans_TypeExpense"]</MudSelectItem>
+                    <MudSelectItem T="TransactionType?" Value="@TransactionType.Transfer">@L["Trans_TypeTransfer"]</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4">
+                <MudDatePicker @bind-Date="_draft.StartDate" Label="@L["Lbl_StartDate"]" Variant="Variant.Outlined" Clearable />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4">
+                <MudDatePicker @bind-Date="_draft.EndDate" Label="@L["Lbl_EndDate"]" Variant="Variant.Outlined" Clearable />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4">
+                <MudSelect T="TransactionStatus?" @bind-Value="_draft.Status" Label="@L["Lbl_Status"]" Variant="Variant.Outlined" Clearable>
+                    <MudSelectItem T="TransactionStatus?" Value="@TransactionStatus.Pending">@L["Status_Pending"]</MudSelectItem>
+                    <MudSelectItem T="TransactionStatus?" Value="@TransactionStatus.Posted">@L["Status_Posted"]</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="6" md="4">
+                <MudNumericField @bind-Value="_draft.MinAmount" Label="@L["Trans_MinAmount"]" Variant="Variant.Outlined" Format="N2" />
+            </MudItem>
+            <MudItem xs="6" md="4">
+                <MudNumericField @bind-Value="_draft.MaxAmount" Label="@L["Trans_MaxAmount"]" Variant="Variant.Outlined" Format="N2" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4">
+                <MudSelect T="bool?" @bind-Value="_draft.IsCleared" Label="@L["Col_Cleared"]" Variant="Variant.Outlined" Clearable>
+                    <MudSelectItem T="bool?" Value="true">@L["Status_Cleared"]</MudSelectItem>
+                    <MudSelectItem T="bool?" Value="false">@L["Status_Uncleared"]</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4">
+                <MudSelect T="bool?" @bind-Value="_draft.IsReconciled" Label="@L["Col_Reconciled"]" Variant="Variant.Outlined" Clearable>
+                    <MudSelectItem T="bool?" Value="true">@L["Status_Reconciled"]</MudSelectItem>
+                    <MudSelectItem T="bool?" Value="false">@L["Trans_Unreconciled"]</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="4">
+                <MudCheckBox @bind-Value="_draft.IncludeTransfers" Label="@L["Trans_IncludeTransfers"]" Color="Color.Primary" />
+            </MudItem>
+        </MudGrid>
+        <MudStack Row Wrap="Wrap.Wrap" Spacing="2" Class="mt-4">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => OnApply.InvokeAsync(_draft))">@L["Trans_ApplyFilters"]</MudButton>
+            <MudButton Variant="Variant.Outlined" OnClick="Clear">@L["Trans_ClearAll"]</MudButton>
+        </MudStack>
+    </MudPaper>
+}
+
+@if (Applied.HasActiveFilters)
+{
+    <div class="ledger-filters" role="group" aria-label="@L["Insight_Filters"]">
+        @foreach (var label in Labels())
+        {
+            <span>@label</span>
+        }
+        @if (!Visible)
+        {
+            <MudButton Size="Size.Small" Color="Color.Primary" OnClick="Clear">@L["Trans_ResetFilters"]</MudButton>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>Filters that produced the displayed results.</summary>
+    [Parameter, EditorRequired] public TransactionFilter Applied { get; set; } = new();
+    /// <summary>Accounts available to this user.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Account> Accounts { get; set; } = [];
+    /// <summary>Whether to show the filter editor.</summary>
+    [Parameter] public bool Visible { get; set; }
+    /// <summary>Applies a new search without mutating the current results' scope.</summary>
+    [Parameter, EditorRequired] public EventCallback<TransactionFilter> OnApply { get; set; }
+
+    private TransactionFilter _draft = new();
+    private TransactionFilter? _source;
+
+    protected override void OnParametersSet()
+    {
+        if (_source == Applied)
+            return;
+
+        _source = Applied;
+        _draft = Copy(Applied);
+    }
+
+    internal static TransactionFilter Copy(TransactionFilter filter) => new()
+    {
+        AccountId = filter.AccountId, SearchText = filter.SearchText, TransactionType = filter.TransactionType,
+        StartDate = filter.StartDate, EndDate = filter.EndDate, Status = filter.Status,
+        MinAmount = filter.MinAmount, MaxAmount = filter.MaxAmount, IsCleared = filter.IsCleared,
+        IsReconciled = filter.IsReconciled, IncludeTransfers = filter.IncludeTransfers
+    };
+
+    private Task Clear() => OnApply.InvokeAsync(new TransactionFilter());
+
+    private IEnumerable<string> Labels()
+    {
+        if (Applied.AccountId is int id)
+            yield return $"{L["Lbl_Account"]}: {Accounts.FirstOrDefault(a => a.Id == id)?.Name ?? L["Msg_NotFound"].Value}";
+        if (Applied.Status is { } status)
+            yield return status == TransactionStatus.Pending ? L["Status_Pending"] : L["Status_Posted"];
+        if (Applied.IsReconciled is bool reconciled)
+            yield return reconciled ? L["Status_Reconciled"] : L["Trans_Unreconciled"];
+        if (Applied.IsCleared is bool cleared)
+            yield return cleared ? L["Status_Cleared"] : L["Status_Uncleared"];
+        if (Applied.TransactionType is { } type)
+            yield return L[$"Trans_Type{type}"];
+        if (Applied.StartDate is { } start)
+            yield return $"{L["Lbl_StartDate"]}: {start:d}";
+        if (Applied.EndDate is { } end)
+            yield return $"{L["Lbl_EndDate"]}: {end:d}";
+        if (Applied.MinAmount is { } min)
+            yield return $"{L["Trans_MinAmount"]}: {min:N2}";
+        if (Applied.MaxAmount is { } max)
+            yield return $"{L["Trans_MaxAmount"]}: {max:N2}";
+        if (!Applied.IncludeTransfers)
+            yield return L["Trans_ExcludeTransfers"];
+        if (!string.IsNullOrWhiteSpace(Applied.SearchText))
+            yield return $"{L["Lbl_Search"]}: {Applied.SearchText}";
+    }
+}

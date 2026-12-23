@@ -1,0 +1,17 @@
+.ledger-amount {
+    display: block;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.ledger-amount[data-direction="in"] {
+    color: var(--mud-palette-success);
+}
+
+.ledger-amount[data-direction="out"] {
+    color: var(--mud-palette-error);
+}

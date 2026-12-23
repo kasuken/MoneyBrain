@@ -17,7 +17,7 @@
 
 <PageTitle>@L["Manage_McpTokens_PageTitle"]</PageTitle>
 
-<h3>@L["Manage_McpTokens_Title"]</h3>
+<h2>@L["Manage_McpTokens_Title"]</h2>
 <StatusMessage/>
 @if (errorMessage is not null)
 {
@@ -41,7 +41,7 @@
     </div>
 }
 
-<h4>@L["Manage_McpTokens_Create"]</h4>
+<h3>@L["Manage_McpTokens_Create"]</h3>
 <div class="row">
     <div class="col-xl-6">
         <EditForm Model="Input" FormName="create-mcp-token" OnValidSubmit="CreateAsync" method="post">
@@ -74,7 +74,7 @@
     </div>
 </div>
 
-<h4 class="mt-4">@L["Manage_McpTokens_Existing"]</h4>
+<h3 class="mt-4">@L["Manage_McpTokens_Existing"]</h3>
 @if (tokens.Count == 0)
 {
     <p>@L["Manage_McpTokens_None"]</p>
@@ -147,7 +147,7 @@ else
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -160,7 +160,7 @@ else
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -187,7 +187,7 @@ else
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -214,8 +214,8 @@ else
 
     private sealed class InputModel
     {
-        [Required]
-        [StringLength(McpAccessTokenService.MaxNameLength)]
+        [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.Required))]
+        [StringLength(McpAccessTokenService.MaxNameLength, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.NameLength))]
         public string Name { get; set; } = "";
 
         public int LifetimeDays { get; set; } = 90;

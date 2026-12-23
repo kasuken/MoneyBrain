@@ -13,7 +13,7 @@
 <PageTitle>@L["Manage_Disable2FA_PageTitle"]</PageTitle>
 
 <StatusMessage/>
-<h3>@L["Manage_Disable2FA_Title"]</h3>
+<h2>@L["Manage_Disable2FA_Title"]</h2>
 
 <div class="alert alert-warning" role="alert">
     <p>
@@ -41,7 +41,7 @@
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -55,7 +55,7 @@
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 

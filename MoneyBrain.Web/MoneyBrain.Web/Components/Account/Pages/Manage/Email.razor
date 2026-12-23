@@ -17,7 +17,7 @@
 
 <PageTitle>@L["Manage_Email_PageTitle"]</PageTitle>
 
-<h3>@L["Manage_Email_Title"]</h3>
+<h2>@L["Manage_Email_Title"]</h2>
 
 <StatusMessage Message="@message"/>
 <div class="row">
@@ -31,7 +31,7 @@
             @if (isEmailConfirmed)
             {
                 <div class="form-floating mb-3 input-group">
-                    <input type="text" value="@email" id="email" class="form-control" placeholder="Enter your email" disabled/>
+                    <input type="text" value="@email" id="email" class="form-control" placeholder=" " disabled/>
                     <div class="input-group-append">
                         <span class="h-100 input-group-text text-success font-weight-bold">✓</span>
                     </div>
@@ -41,13 +41,13 @@
             else
             {
                 <div class="form-floating mb-3">
-                    <input type="text" value="@email" id="email" class="form-control" placeholder="Enter your email" disabled/>
+                    <input type="text" value="@email" id="email" class="form-control" placeholder=" " disabled/>
                     <label for="email" class="form-label">@L["Auth_Email"]</label>
                     <button type="submit" class="btn btn-link" form="send-verification-form">@L["Manage_Email_SendVerification"]</button>
                 </div>
             }
             <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.NewEmail" id="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" placeholder="Enter a new email"/>
+                <InputText @bind-Value="Input.NewEmail" id="Input.NewEmail" class="form-control" inputmode="email" autocomplete="email" aria-required="true" placeholder=" "/>
                 <label for="Input.NewEmail" class="form-label">@L["Manage_Email_NewEmail"]</label>
                 <ValidationMessage For="() => Input.NewEmail" class="text-danger"/>
             </div>
@@ -74,7 +74,7 @@
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -94,7 +94,7 @@
 
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -119,7 +119,7 @@
 
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -137,8 +137,8 @@
 
     private sealed class InputModel
     {
-        [Required]
-        [EmailAddress]
+        [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.Required))]
+        [EmailAddress(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.InvalidEmail))]
         [Display(Name = "New email")]
         public string? NewEmail { get; set; }
     }

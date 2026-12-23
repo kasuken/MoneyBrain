@@ -1,0 +1,35 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+
+<div class="public-shell">
+    <header>
+        <a class="mb-logo" href="/">
+            <img src="/icons/OnlyLogo.png" height="38" alt="" />
+            MoneyBrain
+        </a>
+        <details>
+            <summary>
+                <span class="visually-hidden">@L["Lang_SelectLanguage"]:</span>
+                @System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToUpperInvariant()
+            </summary>
+            <nav aria-label="@L["Lang_SelectLanguage"]">
+                <a lang="en" href="@LanguageUrl("en")">English</a>
+                <a lang="it" href="@LanguageUrl("it")">Italiano</a>
+                <a lang="es" href="@LanguageUrl("es")">Español</a>
+                <a lang="de" href="@LanguageUrl("de")">Deutsch</a>
+            </nav>
+        </details>
+    </header>
+    <main id="main-content" tabindex="-1">
+        <div class="mb-card">
+            @Body
+        </div>
+    </main>
+    <Footer />
+</div>
+
+@code {
+    private string LanguageUrl(string culture) =>
+        $"/Culture/Set?culture={culture}&returnUrl={Uri.EscapeDataString(new Uri(Navigation.Uri).PathAndQuery)}";
+}

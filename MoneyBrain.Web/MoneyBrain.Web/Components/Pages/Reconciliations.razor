@@ -46,7 +46,7 @@
     {
         <div class="mb-empty-state">
             <MudIcon Icon="@Icons.Material.Outlined.AccountBalance" Class="mb-empty-state-icon" />
-            <MudText Typo="Typo.h6" Class="mb-2">@L["Reconcile_NoAccounts"]</MudText>
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@L["Reconcile_NoAccounts"]</MudText>
             <MudText Typo="Typo.body2" Class="mb-4" Style="color: var(--mb-text-muted);">
                 @L["Reconcile_NoAccountsHint"]
             </MudText>
@@ -60,7 +60,7 @@
     {
         <div class="mb-empty-state">
             <MudIcon Icon="@Icons.Material.Outlined.CheckCircle" Class="mb-empty-state-icon" />
-            <MudText Typo="Typo.h6" Class="mb-2">@L["Reconcile_NoReconciliations"]</MudText>
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@L["Reconcile_NoReconciliations"]</MudText>
             <MudText Typo="Typo.body2" Class="mb-4" Style="color: var(--mb-text-muted);">
                 @L["Reconcile_NoReconciliationsHint"]
             </MudText>
@@ -105,19 +105,19 @@
                 <MudTh Style="width: 120px;">@L["Lbl_Actions"]</MudTh>
             </HeaderContent>
             <RowTemplate>
-                <MudTd DataLabel="Account">@GetAccountName(context.AccountId)</MudTd>
-                <MudTd DataLabel="Statement Date">@context.StatementDate.ToString("yyyy-MM-dd")</MudTd>
-                <MudTd DataLabel="Statement Balance">
+                <MudTd DataLabel="@L["Lbl_Account"]">@GetAccountName(context.AccountId)</MudTd>
+                <MudTd DataLabel="@L["Reconcile_StatementDate"]">@context.StatementDate.ToString("yyyy-MM-dd")</MudTd>
+                <MudTd DataLabel="@L["Reconcile_StatementBalance"]">
                     <span class="@GetBalanceClass(context.StatementBalance)">
                         @FormatCurrency(context.StatementBalance)
                     </span>
                 </MudTd>
-                <MudTd DataLabel="Reconciled Balance">
+                <MudTd DataLabel="@L["Reconcile_ReconciledBalance"]">
                     <span class="@GetBalanceClass(context.ReconciledBalance)">
                         @FormatCurrency(context.ReconciledBalance)
                     </span>
                 </MudTd>
-                <MudTd DataLabel="Difference">
+                <MudTd DataLabel="@L["Reconcile_Difference"]">
                     @if (context.Difference == 0)
                     {
                         <MudChip T="string" Size="Size.Small" Color="MudBlazor.Color.Success" Icon="@Icons.Material.Filled.CheckCircle">
@@ -131,7 +131,7 @@
                         </MudChip>
                     }
                 </MudTd>
-                <MudTd DataLabel="Status">
+                <MudTd DataLabel="@L["Lbl_Status"]">
                     @if (context.IsCompleted)
                     {
                         <MudChip T="string" Size="Size.Small" Color="MudBlazor.Color.Success" Icon="@Icons.Material.Filled.Lock">
@@ -145,10 +145,10 @@
                         </MudChip>
                     }
                 </MudTd>
-                <MudTd DataLabel="Completed">
+                <MudTd DataLabel="@L["Reconcile_Completed"]">
                     @(context.CompletedAt?.ToString("yyyy-MM-dd HH:mm") ?? "-")
                 </MudTd>
-                <MudTd DataLabel="Actions">
+                <MudTd DataLabel="@L["Lbl_Actions"]">
                     <div style="display: flex; gap: 8px;">
                         @if (!context.IsCompleted)
                         {
@@ -228,7 +228,7 @@
 
     private string GetAccountName(int accountId)
     {
-        return _accounts.FirstOrDefault(a => a.Id == accountId)?.Name ?? "Unknown";
+        return _accounts.FirstOrDefault(a => a.Id == accountId)?.Name ?? L["Lbl_Unknown"].Value;
     }
 
     private async Task OpenStartReconciliationDialog()

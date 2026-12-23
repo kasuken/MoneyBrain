@@ -5,10 +5,10 @@
     --mb-bg-secondary: #F9FAFB;
     --mb-text-primary: #1A1D21;
     --mb-text-secondary: #4A5568;
-    --mb-text-muted: #A0AEC0;
+    --mb-text-muted: #536478;
     --mb-border: #E2E8F0;
     --mb-card-bg: #FFFFFF;
-    --mb-success: #22C55E;
+    --mb-success: #087443;
     
     /* Spacing & Radius */
     --mb-radius-md: 8px;
@@ -30,7 +30,7 @@
 }
 
 .mb-btn-primary:hover {
-    background-color: #16A34A !important;
+    background-color: var(--mb-primary-dark) !important;
 }
 
 .mb-btn-outline {
@@ -48,7 +48,7 @@
 }
 
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: system-ui, 'Segoe UI', sans-serif;
 }
 
 a, .btn-link {
@@ -69,10 +69,6 @@ a, .btn-link {
     padding-top: 1.1rem;
 }
 
-h1:focus {
-    outline: none;
-}
-
 .valid.modified:not([type=checkbox]) {
     outline: 1px solid #26b050;
 }
@@ -82,7 +78,7 @@ h1:focus {
 }
 
 .validation-message {
-    color: #e50000;
+    color: var(--mb-danger);
 }
 
 .blazor-error-boundary {
@@ -97,15 +93,6 @@ h1:focus {
 
 .darker-border-checkbox.form-check-input {
     border-color: #929292;
-}
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-    color: var(--bs-secondary-color);
-    text-align: end;
-}
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-    text-align: start;
 }
 
 .mb-pending-amount {
@@ -128,313 +115,512 @@ h1:focus {
     margin: 0 0.25rem;
 }
 
-/* =============================================
-   Marketing Page Content Styles (Global)
-   These styles are used by child components of
-   MarketingLayout and need to be global.
-   ============================================= */
-
+/* Public pages share the palette and typeface of MarketingLayout. */
 .marketing-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    width: 100%;
+    width: calc(100% - 2 * var(--gutter));
+    max-width: 74rem;
+    margin-inline: auto;
 }
 
-/* Hero Section */
-.marketing-hero {
-    padding: 6rem 1.5rem;
-    text-align: center;
-    background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 100%);
+.marketing-layout :is(a, button, summary):focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
 }
 
-.marketing-hero-content {
-    max-width: 800px;
-    margin: 0 auto;
+.marketing-layout main :is(h1, h2) {
+    color: var(--ink);
+    margin: 0;
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
 }
 
-.marketing-hero h1 {
-    font-size: 3.5rem;
-    font-weight: 800;
-    line-height: 1.1;
-    color: var(--mb-text-primary);
-    margin-bottom: 1.5rem;
+.marketing-layout h1 {
+    font-size: clamp(2.25rem, 4.75vw, 4rem);
+    line-height: 1.07;
 }
 
-.marketing-hero h1 .highlight {
-    color: var(--mb-success);
+.marketing-layout h1 span,
+.marketing-result {
+    color: var(--green);
 }
 
-.marketing-hero p {
-    font-size: 1.25rem;
-    color: var(--mb-text-secondary);
-    margin-bottom: 2.5rem;
+.marketing-layout h2 {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1.2;
+}
+
+.marketing-layout main p {
+    color: var(--muted);
+    max-width: 65ch;
+    margin: 0.875rem 0 0;
+}
+
+.marketing-layout main .marketing-kicker {
+    color: var(--green);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    margin: 0 0 1rem;
+}
+
+.marketing-lead {
+    font-size: clamp(1.0625rem, 1.55vw, 1.25rem);
     line-height: 1.6;
 }
 
-.marketing-hero-buttons {
+.marketing-layout p a,
+.marketing-layout .marketing-text-link {
+    color: var(--green);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.marketing-layout .marketing-text-link {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.75rem;
+    text-decoration: none;
+}
+
+.marketing-layout p a:hover,
+.marketing-layout .marketing-text-link:hover {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+.marketing-actions {
     display: flex;
-    gap: 1rem;
-    justify-content: center;
+    gap: 0.75rem;
     flex-wrap: wrap;
+    margin-top: 1.75rem;
 }
 
-/* Features Grid */
-.marketing-features {
-    padding: 6rem 1.5rem;
-}
-
-.marketing-section-header {
+.marketing-layout .marketing-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    min-height: 3rem;
+    border: 1px solid var(--green);
+    border-radius: 0.55rem;
+    background: var(--green);
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
     text-align: center;
-    margin-bottom: 3rem;
+    line-height: 1.3;
 }
 
-.marketing-section-header h2 {
-    font-size: 2.5rem;
-    font-weight: 700;
-    color: var(--mb-text-primary);
-    margin-bottom: 1rem;
+.marketing-layout .marketing-button:hover {
+    background: #055630;
 }
 
-.marketing-section-header p {
-    font-size: 1.125rem;
-    color: var(--mb-text-secondary);
-    max-width: 600px;
-    margin: 0 auto;
+.marketing-layout .marketing-button-outline {
+    color: var(--green);
+    background: #fff;
 }
 
-.marketing-features-grid {
+.marketing-layout .marketing-button-outline:hover {
+    background: #e3f5ec;
+}
+
+/* Home */
+.marketing-hero {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 2rem;
-    max-width: 1200px;
-    margin: 0 auto;
+    grid-template-columns: 1.05fr 1fr;
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+    padding-block: clamp(2.5rem, 7vw, 6.5rem);
 }
 
-.marketing-feature-card {
-    background: var(--mb-card-bg);
-    border: 1px solid var(--mb-border);
-    border-radius: var(--mb-radius-lg);
-    padding: 2rem;
-    transition: all 0.2s ease;
+.marketing-budget {
+    --inset: clamp(1rem, 2vw, 1.75rem);
+    margin: 0;
+    padding: var(--inset) var(--inset) 0.625rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    box-shadow: 0 14px 40px #1021380e, 0 2px 6px #10213808;
+    font-variant-numeric: tabular-nums;
 }
 
-.marketing-feature-card:hover {
-    border-color: var(--mb-success);
-    box-shadow: var(--mb-shadow-lg);
-    transform: translateY(-4px);
-}
-
-.marketing-feature-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 12px;
+.marketing-budget figcaption {
     display: flex;
     align-items: center;
-    justify-content: center;
-    margin-bottom: 1.5rem;
-    background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
-    color: var(--mb-success);
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    font-size: 1.125rem;
 }
 
-.marketing-feature-card h3 {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: var(--mb-text-primary);
-    margin-bottom: 0.75rem;
+.marketing-budget time,
+.marketing-balance p {
+    color: var(--muted);
+    font-size: 0.9375rem;
 }
 
-.marketing-feature-card p {
-    color: var(--mb-text-secondary);
-    line-height: 1.6;
+.marketing-balance {
+    margin-block: 1rem;
+    padding: 1rem var(--inset);
+    background: var(--tint);
+    border-radius: 0.625rem;
+}
+
+.marketing-balance strong {
+    color: var(--green);
+    font-size: clamp(2.125rem, 4vw, 3rem);
+    line-height: 1.25;
+    letter-spacing: -0.045em;
+}
+
+.marketing-layout main .marketing-balance p {
+    margin: 0;
+}
+
+.marketing-budget table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(0.875rem, 1.25vw, 1rem);
+}
+
+.marketing-budget :is(th, td) {
+    padding-block: 0.6875rem;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    font-weight: 500;
+}
+
+.marketing-budget th:first-child {
+    text-align: left;
+}
+
+.marketing-budget thead th {
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.marketing-budget td:last-child {
+    color: var(--green);
+    font-weight: 700;
+}
+
+.marketing-band {
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+    border-top: 1px solid var(--line);
+    background: #f8fafc;
+}
+
+.marketing-layout .marketing-capture {
+    display: block;
+    margin-top: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    cursor: zoom-in;
+}
+
+.marketing-capture img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.marketing-capture span {
+    display: none;
+}
+
+/* Features and About */
+.marketing-story {
+    max-width: 62rem;
+    font-size: 1.0625rem;
+}
+
+.marketing-layout main > .marketing-story {
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.marketing-intro {
+    margin-bottom: 2rem;
+}
+
+.marketing-story > section,
+.marketing-steps li {
+    padding-block: 2rem;
+    border-top: 1px solid var(--line);
+}
+
+.marketing-steps {
+    margin: 0;
+    padding-left: 2.5rem;
+    list-style: decimal-leading-zero;
+}
+
+.marketing-steps li::marker {
+    color: var(--green);
+    font-weight: 700;
+}
+
+.marketing-example {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin: 1.25rem 0 0;
+    padding: 1rem;
+    background: var(--tint);
+    border-radius: 0.625rem;
+}
+
+.marketing-example dt {
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.marketing-example dd {
+    margin: 0;
+    font-weight: 650;
 }
 
 /* Pricing */
 .marketing-pricing {
-    padding: 6rem 1.5rem;
-    background: var(--mb-bg-secondary);
+    max-width: 58rem;
+    padding-block: clamp(1.25rem, 4vw, 3.5rem);
 }
 
-.marketing-pricing-cards {
+.marketing-pricing header {
+    margin-bottom: clamp(1rem, 3vw, 2rem);
+    text-align: center;
+}
+
+.marketing-layout .marketing-pricing header p {
+    margin: 0.5rem auto 0;
+}
+
+.marketing-pricing h1 {
+    font-size: clamp(1.75rem, 4vw, 3.25rem);
+}
+
+.marketing-rates,
+.marketing-plans {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 2rem;
-    max-width: 900px;
-    margin: 0 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
 }
 
-.marketing-pricing-card {
-    background: var(--mb-card-bg);
-    border: 1px solid var(--mb-border);
-    border-radius: var(--mb-radius-lg);
-    padding: 2.5rem;
-    text-align: center;
-}
-
-.marketing-pricing-card.featured {
-    border-color: var(--mb-success);
-    box-shadow: var(--mb-shadow-lg);
-    position: relative;
-}
-
-.marketing-pricing-card.featured::before {
-    content: "Recommended";
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--mb-success);
-    color: white;
-    padding: 0.25rem 1rem;
-    border-radius: 20px;
-    font-size: 0.75rem;
-    font-weight: 600;
-}
-
-.marketing-pricing-card h3 {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--mb-text-primary);
-    margin-bottom: 0.5rem;
-}
-
-.marketing-pricing-card .price {
-    font-size: 3rem;
-    font-weight: 800;
-    color: var(--mb-success);
-    margin: 1.5rem 0;
-}
-
-.marketing-pricing-card .price span {
-    font-size: 1rem;
-    font-weight: 400;
-    color: var(--mb-text-muted);
-}
-
-.marketing-pricing-card .pricing-description {
-    margin-bottom: 2rem;
-}
-
-.marketing-pricing-card ul {
-    list-style: none;
-    padding: 0;
-    margin: 2rem 0;
-    text-align: left;
-}
-
-.marketing-pricing-card ul li {
-    padding: 0.75rem 0;
-    color: var(--mb-text-secondary);
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-}
-
-.marketing-pricing-card ul li span {
-    flex: 1;
-}
-
-.marketing-pricing-card ul li .mud-icon-root {
-    color: var(--mb-success);
-    flex-shrink: 0;
-}
-
-.marketing-pricing-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-}
-
-.pricing-future-note {
-    margin: 2rem auto 0;
-    max-width: 700px;
-    color: var(--mb-text-secondary);
-    text-align: center;
-}
-
-/* Pricing Info Note */
-.pricing-info-note {
-    text-align: center;
-    margin-top: 3rem;
-    color: var(--mb-text-secondary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-}
-
-/* About */
-.marketing-about {
-    padding: 6rem 1.5rem;
-}
-
-.marketing-about-content {
-    max-width: 800px;
-    margin: 0 auto;
-}
-
-.marketing-about-content h2 {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--mb-text-primary);
-    margin-bottom: 1.5rem;
-}
-
-.marketing-about-content p {
-    font-size: 1.125rem;
-    color: var(--mb-text-secondary);
-    line-height: 1.8;
-    margin-bottom: 1.5rem;
-}
-
-.marketing-values {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1.5rem;
-    margin-top: 3rem;
-}
-
-.marketing-value {
-    padding: 1.5rem;
-    background: var(--mb-bg-secondary);
-    border-radius: var(--mb-radius-lg);
-}
-
-.marketing-value h4 {
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: var(--mb-text-primary);
-    margin-bottom: 0.5rem;
-}
-
-.marketing-value p {
-    font-size: 0.9375rem;
-    color: var(--mb-text-secondary);
+.marketing-rates {
     margin: 0;
 }
 
-/* CTA */
-.marketing-cta {
-    padding: 6rem 1.5rem;
-    text-align: center;
-    background: linear-gradient(180deg, #FFFFFF 0%, #F0FDF4 100%);
+.marketing-rates > div {
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 1rem 1rem 0 0;
 }
 
-.marketing-cta h2 {
-    font-size: 2.5rem;
-    font-weight: 700;
-    color: var(--mb-text-primary);
-    margin-bottom: 1rem;
-}
-
-.marketing-cta p {
+.marketing-rates dt {
     font-size: 1.125rem;
-    color: var(--mb-text-secondary);
-    margin-bottom: 2rem;
+    font-weight: 650;
 }
 
-/* Marketing Content Responsive */
-@media (max-width: 768px) {
-    .marketing-hero h1 {
-        font-size: 2.5rem;
+.marketing-rates dd {
+    color: var(--muted);
+    margin: 0.25rem 0 0;
+}
+
+.marketing-rates strong {
+    color: var(--green);
+    font-size: clamp(1.875rem, 4vw, 3rem);
+    line-height: 1.2;
+    letter-spacing: -0.045em;
+}
+
+.marketing-plan {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0 0 1rem 1rem;
+    padding: clamp(1rem, 3vw, 2rem);
+}
+
+.marketing-rates > div:last-child,
+.marketing-cloud {
+    background: var(--tint);
+    border-color: var(--green);
+}
+
+.marketing-cloud {
+    border-top-color: var(--line);
+}
+
+.marketing-plan h2 {
+    font-size: 1.5rem;
+}
+
+.marketing-layout .marketing-plan p {
+    margin: 0;
+}
+
+.marketing-renewal {
+    font-size: 0.9375rem;
+}
+
+.marketing-faq {
+    margin: 3rem auto 0;
+    max-width: 46rem;
+}
+
+.marketing-faq details {
+    border-bottom: 1px solid var(--line);
+    padding-block: 0.5rem;
+}
+
+.marketing-faq summary {
+    display: list-item;
+    font-weight: 650;
+    padding-block: 0.75rem;
+    cursor: pointer;
+}
+
+.marketing-faq summary:is(:hover, :focus-visible) {
+    color: var(--green);
+}
+
+.marketing-layout .marketing-faq p {
+    margin: 0 0 1rem;
+}
+
+@media (60rem < width < 70rem) {
+    .marketing-actions .marketing-button {
+        font-size: 0.9375rem;
+        padding-inline: 0.75rem;
+    }
+
+    .marketing-actions .mud-icon-root {
+        display: none;
+    }
+}
+
+@media (max-width: 60rem) {
+    .marketing-hero {
+        max-width: 38rem;
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 44rem) {
+    .marketing-capture span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        color: var(--green);
+        background: #fff;
+        font-size: 0.9375rem;
+        font-weight: 650;
+    }
+
+    .marketing-example {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .marketing-steps {
+        padding-left: 1.75rem;
+    }
+
+    .marketing-steps li {
+        padding-block: 1.25rem;
+    }
+
+    .marketing-pricing {
+        max-width: 30rem;
+    }
+
+    .marketing-rates {
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+
+    .marketing-rates > div {
+        border-radius: 0.75rem;
+        border-bottom: 1px solid var(--line);
+        padding: 0.875rem 0.25rem;
+    }
+
+    .marketing-rates dt {
+        font-size: 1rem;
+    }
+
+    .marketing-rates dd {
+        font-size: 0.875rem;
+    }
+
+    .marketing-plans {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.875rem;
+    }
+
+    .marketing-plan {
+        gap: 0.5rem;
+        border-radius: 0.75rem;
+    }
+
+    .marketing-cloud {
+        border-top-color: var(--green);
+    }
+
+    .marketing-plan h2 {
+        font-size: 1.25rem;
+    }
+}
+
+@media (max-width: 33rem) {
+    .marketing-hero {
+        gap: 1.5rem;
+        padding-block: 1.75rem;
+    }
+
+    .marketing-actions {
+        margin-top: 1.25rem;
+    }
+
+    .marketing-actions .marketing-button {
+        width: 100%;
+    }
+
+    .marketing-budget {
+        --inset: 0.75rem;
+    }
+
+    .marketing-budget figcaption {
+        font-size: 1rem;
+    }
+
+    .marketing-budget time,
+    .marketing-budget thead th,
+    .marketing-budget table {
+        font-size: 0.8125rem;
+    }
+
+    .marketing-budget th:first-child {
+        width: 30%;
+    }
+
+    .marketing-budget :is(td, th):not(:first-child) {
+        padding-left: 0.25rem;
+    }
+
+    .marketing-example {
+        font-size: 1rem;
     }
 }

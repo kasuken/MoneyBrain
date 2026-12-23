@@ -12,10 +12,9 @@
     <a href="/reconciliations" class="mb-header-nav-link @(IsActive("/reconciliations") ? "active" : "")">@L["Nav_Reconciliations"]</a>
     <a href="/payees" class="mb-header-nav-link @(IsActive("/payees") ? "active" : "")">@L["Nav_Payees"]</a>
 
-    <MudMenu AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft" ActivationEvent="@MouseEvent.MouseOver">
-        <ActivatorContent>
-            <span class="mb-header-nav-link @(IsActiveInReports() ? "active" : "")" style="cursor: pointer;">@L["Nav_Reports"]</span>
-        </ActivatorContent>
+    <MudMenu AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft" Label="@L["Nav_Reports"]"
+             Class="@(IsActiveInReports() ? "mb-report-menu active" : "mb-report-menu")"
+             EndIcon="@Icons.Material.Filled.ExpandMore">
         <ChildContent>
             <MudMenuItem Href="/cashflow">@L["Nav_Cashflow"]</MudMenuItem>
             <MudMenuItem Href="/category-spending">@L["Nav_CategorySpending"]</MudMenuItem>

@@ -1,0 +1,17 @@
+@using MoneyBrain.Web.Domain.Enums
+@inject IStringLocalizer<SharedResource> L
+
+<span class="ledger-status" data-state="@State">@L[$"Status_{State}"]</span>
+
+@code {
+    /// <summary>Ledger entry whose most relevant state is displayed.</summary>
+    [Parameter, EditorRequired] public Transaction Item { get; set; } = default!;
+
+    private string State => Item switch
+    {
+        { IsReconciled: true } => "Reconciled",
+        { Status: TransactionStatus.Pending } => "Pending",
+        { IsCleared: true } => "Cleared",
+        _ => "Posted"
+    };
+}

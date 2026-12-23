@@ -2,33 +2,34 @@
 @using MoneyBrain.Web.Data
 
 @inject SignInManager<ApplicationUser> SignInManager
+@inject IStringLocalizer<SharedResource> L
 @inject Microsoft.Extensions.Options.IOptions<MoneyBrain.Web.Application.Mcp.McpSettings> McpOptions
 @inject Microsoft.Extensions.Localization.IStringLocalizer<MoneyBrain.Web.Application.Mcp.McpResource> McpL
 
-<ul class="nav nav-pills flex-column">
+<ul>
     <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage" Match="NavLinkMatch.All">Profile</NavLink>
+        <NavLink class="nav-link" href="Account/Manage" Match="NavLinkMatch.All">@L["Manage_Profile_Title"]</NavLink>
     </li>
     <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage/Email">Email</NavLink>
+        <NavLink class="nav-link" href="Account/Manage/Email">@L["Auth_Email"]</NavLink>
     </li>
     <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage/ChangePassword">Password</NavLink>
+        <NavLink class="nav-link" href="Account/Manage/ChangePassword">@L["Auth_Password"]</NavLink>
     </li>
     @if (hasExternalLogins)
     {
         <li class="nav-item">
-            <NavLink class="nav-link" href="Account/Manage/ExternalLogins">External logins</NavLink>
+            <NavLink class="nav-link" href="Account/Manage/ExternalLogins">@L["Manage_ExtLogins_PageTitle"]</NavLink>
         </li>
     }
     <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage/TwoFactorAuthentication">Two-factor authentication</NavLink>
+        <NavLink class="nav-link" href="Account/Manage/TwoFactorAuthentication">@L["Manage_2FA_PageTitle"]</NavLink>
     </li>
     <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage/Passkeys">Passkeys</NavLink>
+        <NavLink class="nav-link" href="Account/Manage/Passkeys">@L["Manage_Passkeys_PageTitle"]</NavLink>
     </li>
     <li class="nav-item">
-        <NavLink class="nav-link" href="Account/Manage/PersonalData">Personal data</NavLink>
+        <NavLink class="nav-link" href="Account/Manage/PersonalData">@L["Manage_PersonalData_Title"]</NavLink>
     </li>
     @if (McpOptions.Value.Enabled)
     {

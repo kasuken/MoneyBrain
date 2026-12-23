@@ -16,7 +16,7 @@
 
 <h1>@L["Auth_2FA_Title"]</h1>
 <hr/>
-<StatusMessage Message="@message"/>
+<StatusMessage Message="@message" IsError="true"/>
 <p>@L["Auth_2FA_Description"]</p>
 <div class="row">
     <div class="col-md-4">
@@ -37,7 +37,7 @@
                 </label>
             </div>
             <div>
-                <button type="submit" class="w-100 btn btn-lg btn-primary">@L["Auth_Login_LoginButton"]</button>
+                <button type="submit" class="w-100 btn btn-lg mb-btn-primary">@L["Auth_Login_LoginButton"]</button>
             </div>
         </EditForm>
     </div>
@@ -90,8 +90,8 @@
 
     private sealed class InputModel
     {
-        [Required]
-        [StringLength(7, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.Required))]
+        [StringLength(7, MinimumLength = 6, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.CodeLength))]
         [DataType(DataType.Text)]
         [Display(Name = "Authenticator code")]
         public string? TwoFactorCode { get; set; }

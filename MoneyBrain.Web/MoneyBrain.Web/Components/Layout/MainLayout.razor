@@ -1,34 +1,33 @@
 ﻿@inherits LayoutComponentBase
 @using MoneyBrain.Web.Components.Shared
-@using MoneyBrain.Web.Services
+@using Microsoft.AspNetCore.Components.Sections
 @using MoneyBrain.Web.Resources
 @using Microsoft.Extensions.Localization
 @inject NavigationManager NavigationManager
-@inject IMobileDetectionService MobileDetection
 @inject IStringLocalizer<SharedResource> L
-@inject ILogger<MainLayout> Logger
-@implements IAsyncDisposable
+@implements IDisposable
 
 @* Required *@
 <MudThemeProvider Theme="_theme" />
 <MudPopoverProvider />
 
 @* Needed for dialogs *@
-<MudDialogProvider />
+<AppDialogProvider />
 
 @* Needed for snackbars *@
 <MudSnackbarProvider />
 
 <MudLayout>
-    <MudAppBar Elevation="0" Dense="false" Class="px-4">
-        @* Mobile hamburger menu button - uses CSS for initial state, then JS for dynamic changes *@
+    <MudAppBar Elevation="0" Dense="false">
+        <a class="mb-skip" href="@(new Uri(NavigationManager.Uri).GetLeftPart(UriPartial.Query))#main-content">@L["Accessibility_SkipToMainContent"]</a>
         <AuthorizeView>
             <Authorized>
                 <MudIconButton Icon="@Icons.Material.Filled.Menu" 
                                Color="Color.Inherit" 
                                Edge="Edge.Start" 
                                OnClick="@ToggleDrawer"
-                               Class="@GetMobileOnlyClass()"
+                               Class="mb-nav-toggle"
+                               aria-expanded="@(_drawerOpen ? "true" : "false")"
                                aria-label="@L["Accessibility_OpenMenu"]" />
             </Authorized>
         </AuthorizeView>
@@ -37,12 +36,9 @@
             <img src="/icons/OnlyLogo.png" alt="MoneyBrain" style="max-height: 40px;" />
         </NavLink>
 
-        @* Desktop navigation - uses CSS for initial state, then JS for dynamic changes *@
         <AuthorizeView>
             <Authorized>
-                <div class="@GetDesktopOnlyClass()">
-                    <NavMenu />
-                </div>
+                <NavMenu />
             </Authorized>
         </AuthorizeView>
         
@@ -52,33 +48,26 @@
         
         <AuthorizeView>
             <Authorized>
-                <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" aria-label="@L["Accessibility_UserMenu"]">
-                    <ActivatorContent>
-                        <div class="mb-user-menu" role="button" tabindex="0" aria-label="@L["Accessibility_UserMenu"]">
-                            <div class="mb-user-avatar">
-                                @(context.User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "U")
-                            </div>
-                            <MudText Typo="Typo.body2" Class="d-none d-md-block" Style="font-weight: 500;">
-                                @context.User.Identity?.Name
-                            </MudText>
-                            <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowDown" Size="Size.Small" aria-hidden="true" />
-                        </div>
-                    </ActivatorContent>
+                <MudMenu @bind-Open="_userMenuOpen" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight"
+                         Icon="@Icons.Material.Outlined.AccountCircle" AriaLabel="@L["Accessibility_UserMenu"]">
                     <ChildContent>
-                        <MudMenuItem Href="/settings" Icon="@Icons.Material.Outlined.Settings">@L["Nav_Settings"]</MudMenuItem>
-                        <MudMenuItem Href="/license" Icon="@Icons.Material.Outlined.CardMembership">@L["Nav_License"]</MudMenuItem>
-                        <MudMenuItem Href="/Account/Manage" Icon="@Icons.Material.Outlined.Person">@L["Nav_Profile"]</MudMenuItem>
-                        <MudDivider />
-                        <MudMenuItem>
+                        <nav aria-label="@L["Accessibility_UserMenu"]">
+                            <MudText Class="px-4 py-2 mb-user-name" Typo="Typo.body2">@context.User.Identity?.Name</MudText>
+                            <MudDivider />
+                            <SectionOutlet SectionName="page-help" />
+                            <TipsButton />
+                            <MudMenuItem Href="/settings" Icon="@Icons.Material.Outlined.Settings">@L["Nav_Settings"]</MudMenuItem>
+                            <MudMenuItem Href="/license" Icon="@Icons.Material.Outlined.CardMembership">@L["Nav_License"]</MudMenuItem>
+                            <MudMenuItem Href="/Account/Manage" Icon="@Icons.Material.Outlined.Person">@L["Nav_Profile"]</MudMenuItem>
+                            <MudDivider />
                             <form action="Account/Logout" method="post">
                                 <AntiforgeryToken />
                                 <input type="hidden" name="ReturnUrl" value="/" />
-                                <button type="submit" style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 0; width: 100%;">
-                                    <MudIcon Icon="@Icons.Material.Outlined.Logout" Size="Size.Small" />
+                                <MudButton ButtonType="ButtonType.Submit" StartIcon="@Icons.Material.Outlined.Logout" FullWidth>
                                     @L["Nav_SignOut"]
-                                </button>
+                                </MudButton>
                             </form>
-                        </MudMenuItem>
+                        </nav>
                     </ChildContent>
                 </MudMenu>
             </Authorized>
@@ -97,102 +86,104 @@
     <AuthorizeView>
         <Authorized>
             <MudDrawer @bind-Open="_drawerOpen" 
+                       Class="mb-nav-drawer"
+                       inert="@(!_drawerOpen)"
                        Elevation="1" 
                        Variant="@DrawerVariant.Temporary"
                        ClipMode="DrawerClipMode.Always">
                 <MudDrawerHeader>
                     <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
                         <img src="/icons/OnlyLogo.png" alt="MoneyBrain" style="max-height: 32px;" />
-                        <MudText Typo="Typo.h6" Style="font-weight: 600;">MoneyBrain</MudText>
+                        <MudText Typo="Typo.h6" HtmlTag="span" Style="font-weight: 600;">MoneyBrain</MudText>
                     </MudStack>
                 </MudDrawerHeader>
                 <MudNavMenu>
-                    <MudNavLink Href="/dashboard" Icon="@Icons.Material.Filled.Dashboard" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_Dashboard"]</MudNavLink>
-                    <MudNavLink Href="/transactions" Icon="@Icons.Material.Filled.Receipt" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_Transactions"]</MudNavLink>
-                    <MudNavLink Href="/budgets" Icon="@Icons.Material.Filled.PieChart" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_Budgets"]</MudNavLink>
-                    <MudNavLink Href="/categories" Icon="@Icons.Material.Filled.Category" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_Categories"]</MudNavLink>
-                    <MudNavLink Href="/accounts" Icon="@Icons.Material.Filled.AccountBalance" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_Accounts"]</MudNavLink>
-                    <MudNavLink Href="/reconciliations" Icon="@Icons.Material.Filled.CheckCircle" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_Reconciliations"]</MudNavLink>
-                    <MudNavLink Href="/payees" Icon="@Icons.Material.Filled.People" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_Payees"]</MudNavLink>
+                    <MudNavLink Href="/dashboard" Icon="@Icons.Material.Filled.Dashboard">@L["Nav_Dashboard"]</MudNavLink>
+                    <MudNavLink Href="/transactions" Icon="@Icons.Material.Filled.Receipt">@L["Nav_Transactions"]</MudNavLink>
+                    <MudNavLink Href="/budgets" Icon="@Icons.Material.Filled.PieChart">@L["Nav_Budgets"]</MudNavLink>
+                    <MudNavLink Href="/categories" Icon="@Icons.Material.Filled.Category">@L["Nav_Categories"]</MudNavLink>
+                    <MudNavLink Href="/accounts" Icon="@Icons.Material.Filled.AccountBalance">@L["Nav_Accounts"]</MudNavLink>
+                    <MudNavLink Href="/reconciliations" Icon="@Icons.Material.Filled.CheckCircle">@L["Nav_Reconciliations"]</MudNavLink>
+                    <MudNavLink Href="/payees" Icon="@Icons.Material.Filled.People">@L["Nav_Payees"]</MudNavLink>
                     
                     <MudNavGroup Title="@L["Nav_Reports"]" Icon="@Icons.Material.Filled.BarChart" Expanded="false">
-                        <MudNavLink Href="/cashflow" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_Cashflow"]</MudNavLink>
-                        <MudNavLink Href="/category-spending" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_CategorySpending"]</MudNavLink>
-                        <MudNavLink Href="/budget-comparison" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_BudgetVsActual"]</MudNavLink>
-                        <MudNavLink Href="/net-worth" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_NetWorth"]</MudNavLink>
-                        <MudNavLink Href="/account-balance-history" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_BalanceHistory"]</MudNavLink>
+                        <MudNavLink Href="/cashflow">@L["Nav_Cashflow"]</MudNavLink>
+                        <MudNavLink Href="/category-spending">@L["Nav_CategorySpending"]</MudNavLink>
+                        <MudNavLink Href="/budget-comparison">@L["Nav_BudgetVsActual"]</MudNavLink>
+                        <MudNavLink Href="/net-worth">@L["Nav_NetWorth"]</MudNavLink>
+                        <MudNavLink Href="/account-balance-history">@L["Nav_BalanceHistory"]</MudNavLink>
                     </MudNavGroup>
                     
-                    <MudNavLink Href="/insights" Icon="@Icons.Material.Filled.Lightbulb" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_Insights"]</MudNavLink>
+                    <MudNavLink Href="/insights" Icon="@Icons.Material.Filled.Lightbulb">@L["Nav_Insights"]</MudNavLink>
                     
                     <MudDivider Class="my-2" />
                     
-                    <MudNavLink Href="/settings" Icon="@Icons.Material.Outlined.Settings" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_Settings"]</MudNavLink>
-                    <MudNavLink Href="/install-app" Icon="@Icons.Material.Filled.GetApp" Match="NavLinkMatch.Prefix" OnClick="@CloseDrawer">@L["Nav_InstallApp"]</MudNavLink>
+                    <MudNavLink Href="/settings" Icon="@Icons.Material.Outlined.Settings">@L["Nav_Settings"]</MudNavLink>
+                    <MudNavLink Href="/install-app" Icon="@Icons.Material.Filled.GetApp">@L["Nav_InstallApp"]</MudNavLink>
                 </MudNavMenu>
             </MudDrawer>
         </Authorized>
     </AuthorizeView>
     
-    <MudMainContent Style="background-color: var(--mb-bg-primary); min-height: calc(100vh - 64px);">
-        <main id="main-content" tabindex="-1">
+    <MudMainContent id="main-content" role="main" tabindex="-1" Style="background-color: var(--mb-bg-primary); min-height: calc(100vh - 64px);">
             <AuthorizeView>
                 <Authorized>
-                    <SettingsEnforcer>
-                        <LicenseEnforcer>
+                    @if (RouteData?.PageType == typeof(Pages.License) || RouteData?.PageType == typeof(Pages.Checkout))
+                    {
+                        <CascadingValue Name="CloseUserMenu" Value="@EventCallback.Factory.Create(this, CloseUserMenu)" IsFixed>
                             @Body
+                        </CascadingValue>
+                    }
+                    else
+                    {
+                        <LicenseEnforcer>
+                            <SettingsEnforcer>
+                                @Body
+                                <PwaInstallPrompt />
+                            </SettingsEnforcer>
                         </LicenseEnforcer>
-                    </SettingsEnforcer>
+                    }
                 </Authorized>
                 <NotAuthorized>
                     @Body
                 </NotAuthorized>
             </AuthorizeView>
-        </main>
     </MudMainContent>
     <Footer />
 </MudLayout>
 
-<!-- PWA Install Prompt - Mobile Only (JS handles device detection) -->
-<PwaInstallPrompt />
-
-<!-- Tips Button -->
-<AuthorizeView>
-    <Authorized>
-        <TipsButton />
-    </Authorized>
-</AuthorizeView>
-
 @code {
+    [CascadingParameter] private RouteData? RouteData { get; set; }
     private bool _drawerOpen;
-    private bool _isMobile;
-    private bool _isMobileInitialized;
+    private bool _userMenuOpen;
+
+    private void CloseUserMenu() => _userMenuOpen = false;
     
     private MudTheme _theme = new()
     {
         PaletteLight = new PaletteLight
         {
-            Primary = "#1DB954",
-            Secondary = "#667EEA",
+            Primary = "#087443",
+            Secondary = "#405778",
             AppbarBackground = "#FFFFFF",
             AppbarText = "#1A202C",
             Background = "#F7FAFC",
             Surface = "#FFFFFF",
             TextPrimary = "#1A202C",
-            TextSecondary = "#718096",
+            TextSecondary = "#475569",
             DrawerBackground = "#FFFFFF",
-            DrawerText = "#718096",
-            DrawerIcon = "#718096",
-            Success = "#1DB954",
-            Error = "#E53E3E",
-            Warning = "#F6AD55",
-            Info = "#4299E1"
+            DrawerText = "#334155",
+            DrawerIcon = "#475569",
+            Success = "#087443",
+            Error = "#B42336",
+            Warning = "#894600",
+            Info = "#1759A0"
         },
         Typography = new Typography
         {
             Default = new DefaultTypography
             {
-                FontFamily = ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"]
+                FontFamily = ["system-ui", "Segoe UI", "sans-serif"]
             }
         },
         LayoutProperties = new LayoutProperties
@@ -206,46 +197,10 @@
         NavigationManager.LocationChanged += OnLocationChanged;
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            MobileDetection.OnViewportChanged += HandleViewportChange;
-            
-            try
-            {
-                await MobileDetection.InitializeAsync();
-                _isMobile = MobileDetection.IsMobile;
-                _isMobileInitialized = true;
-                StateHasChanged();
-            }
-            catch (Exception ex)
-            {
-                Logger.LogWarning(ex, "Mobile detection initialization failed");
-                _isMobileInitialized = true; // Still mark as initialized so CSS takes over
-                StateHasChanged();
-            }
-        }
-    }
-
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         _drawerOpen = false;
         StateHasChanged();
-    }
-
-    private void HandleViewportChange(bool isMobile)
-    {
-        _isMobile = isMobile;
-        _isMobileInitialized = true;
-        
-        // Close drawer when switching to desktop
-        if (!isMobile)
-        {
-            _drawerOpen = false;
-        }
-        
-        InvokeAsync(StateHasChanged);
     }
 
     private void ToggleDrawer()
@@ -253,47 +208,8 @@
         _drawerOpen = !_drawerOpen;
     }
 
-    private void CloseDrawer()
-    {
-        _drawerOpen = false;
-    }
-
-    /// <summary>
-    /// Returns CSS class for elements that should only be visible on mobile.
-    /// </summary>
-    private string GetMobileOnlyClass()
-    {
-        // If JS confirms desktop, hide completely
-        if (_isMobileInitialized && !_isMobile)
-        {
-            return "d-none";
-        }
-        // Otherwise use CSS media query: visible on xs/sm, hidden on md+
-        return "d-md-none";
-    }
-
-    /// <summary>
-    /// Returns CSS class for elements that should only be visible on desktop.
-    /// </summary>
-    private string GetDesktopOnlyClass()
-    {
-        // If JS confirms mobile, hide completely
-        if (_isMobileInitialized && _isMobile)
-        {
-            return "d-none";
-        }
-        // Otherwise use CSS media query: hidden on xs/sm, visible on md+
-        return "d-none d-md-flex";
-    }
-
-    public async ValueTask DisposeAsync()
+    public void Dispose()
     {
         NavigationManager.LocationChanged -= OnLocationChanged;
-        MobileDetection.OnViewportChanged -= HandleViewportChange;
-        
-        if (MobileDetection is IAsyncDisposable asyncDisposable)
-        {
-            await asyncDisposable.DisposeAsync();
-        }
     }
 }
