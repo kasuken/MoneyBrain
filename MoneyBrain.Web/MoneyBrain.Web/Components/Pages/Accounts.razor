@@ -146,7 +146,7 @@
                                     <div class="flex-grow-1" style="min-width: 0;">
                                         <a class="mb-account-name" href="@($"/balance-history?accountId={account.Id}")" @onclick:stopPropagation>@account.Name</a>
                                         <div style="font-size: 0.875rem; color: var(--mb-text-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                                            <MudChip T="string" Size="MudBlazor.Size.Small" Variant="Variant.Text" Style="height: 20px; font-size: 0.75rem; padding: 0 8px;">@account.SubType</MudChip>
+                                            <MudChip T="string" Size="MudBlazor.Size.Small" Variant="Variant.Text" Style="height: 20px; font-size: 0.75rem; padding: 0 8px;">@L[$"SubType_{account.SubType}"]</MudChip>
                                             @if (!string.IsNullOrWhiteSpace(account.Group))
                                             {
                                                 <MudChip T="string" Size="MudBlazor.Size.Small" Color="MudBlazor.Color.Primary" Variant="Variant.Text" Style="height: 20px; font-size: 0.75rem; padding: 0 8px;">@account.Group</MudChip>
@@ -234,7 +234,7 @@
                                     <div class="flex-grow-1" style="min-width: 0;">
                                         <a class="mb-account-name" href="@($"/balance-history?accountId={account.Id}")" @onclick:stopPropagation>@account.Name</a>
                                         <div style="font-size: 0.875rem; color: var(--mb-text-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                                            <MudChip T="string" Size="MudBlazor.Size.Small" Variant="Variant.Text" Style="height: 20px; font-size: 0.75rem; padding: 0 8px;">@account.SubType</MudChip>
+                                            <MudChip T="string" Size="MudBlazor.Size.Small" Variant="Variant.Text" Style="height: 20px; font-size: 0.75rem; padding: 0 8px;">@L[$"SubType_{account.SubType}"]</MudChip>
                                             @if (!string.IsNullOrWhiteSpace(account.Group))
                                             {
                                                 <MudChip T="string" Size="MudBlazor.Size.Small" Color="MudBlazor.Color.Primary" Variant="Variant.Text" Style="height: 20px; font-size: 0.75rem; padding: 0 8px;">@account.Group</MudChip>

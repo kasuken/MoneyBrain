@@ -86,7 +86,7 @@
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -113,14 +113,14 @@
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
         var result = await UserManager.RemoveLoginAsync(user, LoginProvider!, ProviderKey!);
         if (!result.Succeeded)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_ExtLogins_RemoveError"], HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_ExtLogins_RemoveError"], HttpContext, isError: true);
         }
         else
         {
@@ -133,7 +133,7 @@
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -141,7 +141,7 @@
         var info = await SignInManager.GetExternalLoginInfoAsync(userId);
         if (info is null)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_ExtLogins_LoadError"], HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_ExtLogins_LoadError"], HttpContext, isError: true);
             return;
         }
 
@@ -155,7 +155,7 @@
         }
         else
         {
-            RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_ExtLogins_AddError"], HttpContext);
+            RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_ExtLogins_AddError"], HttpContext, isError: true);
         }
     }
 

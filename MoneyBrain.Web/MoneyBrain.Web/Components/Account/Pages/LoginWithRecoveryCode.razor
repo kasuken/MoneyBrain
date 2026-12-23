@@ -16,7 +16,7 @@
 
 <h1>@L["Auth_Recovery_Title"]</h1>
 <hr/>
-<StatusMessage Message="@message"/>
+<StatusMessage Message="@message" IsError="true"/>
 <p>
     @L["Auth_Recovery_Description"]
 </p>
@@ -26,7 +26,7 @@
             <DataAnnotationsValidator/>
             <ValidationSummary class="text-danger" role="alert"/>
             <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.RecoveryCode" id="Input.RecoveryCode" class="form-control" autocomplete="off" placeholder="RecoveryCode"/>
+                <InputText @bind-Value="Input.RecoveryCode" id="Input.RecoveryCode" class="form-control" autocomplete="off" placeholder=" "/>
                 <label for="Input.RecoveryCode" class="form-label">@L["Auth_Recovery_RecoveryCode"]</label>
                 <ValidationMessage For="() => Input.RecoveryCode" class="text-danger"/>
             </div>
@@ -79,7 +79,7 @@
 
     private sealed class InputModel
     {
-        [Required]
+        [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.Required))]
         [DataType(DataType.Text)]
         [Display(Name = "Recovery Code")]
         public string RecoveryCode { get; set; } = "";

@@ -106,9 +106,9 @@ customElements.define('passkey-submit', class extends HTMLElement {
                 // We log the error in the console but do not relay it to the user.
                 return;
             }
-            const errorMessage = error.name === 'NotAllowedError'
-                ? 'No passkey was provided by the authenticator.'
-                : error.message;
+            const errorMessage = !browserSupportsPasskeys
+                ? this.dataset.unsupported
+                : error.name === 'NotAllowedError' ? this.dataset.unavailable : this.dataset.failed;
             formData.append(`${this.attrs.name}.Error`, errorMessage);
         }
         this.internals.setFormValue(formData);

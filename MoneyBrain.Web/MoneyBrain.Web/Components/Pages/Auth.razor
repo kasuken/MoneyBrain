@@ -3,11 +3,12 @@
 @using Microsoft.AspNetCore.Authorization
 
 @attribute [Authorize]
+@inject IStringLocalizer<SharedResource> L
 
-<PageTitle>Auth</PageTitle>
+<PageTitle>@L["Auth_SignedIn"] | MoneyBrain</PageTitle>
 
-<h1>You are authenticated</h1>
+<h1>@L["Auth_SignedIn"]</h1>
 
 <AuthorizeView>
-    Hello @context.User.Identity?.Name!
+    @L["Auth_Greeting", context.User.Identity?.Name ?? string.Empty]
 </AuthorizeView>

@@ -222,17 +222,17 @@ public partial class Accounts
 
         var summary = account.SpendingSummary;
         var isCreditCard = account.SubType == AccountSubType.CreditCard;
-        var qualifier = isCreditCard ? "pending (unbilled)" : "posted & pending";
+        var details = isCreditCard ? L["Accounts_UnbilledDetails"] : L["Accounts_SpendingDetails"];
         
         if (summary.IsOverLimit)
         {
-            return $"⚠️ Over limit by {FormatAmount(Math.Abs(summary.Remaining ?? 0))}! Includes {qualifier} transactions. Click to view details.";
+            return $"⚠️ {L["Accounts_OverLimit", FormatAmount(Math.Abs(summary.Remaining ?? 0))]} {details}";
         }
         if (summary.Remaining.HasValue)
         {
-            return $"✓ Remaining: {FormatAmount(summary.Remaining.Value)} ({100 - (summary.PercentUsed ?? 0):N0}% available). Includes {qualifier} transactions. Click to view details.";
+            return $"✓ {L["Accounts_RemainingLimit", FormatAmount(summary.Remaining.Value), 100 - (summary.PercentUsed ?? 0)]} {details}";
         }
-        return $"Includes {qualifier} transactions. Click to view this month's transactions.";
+        return details;
     }
 
     private static string MonthlyTransactionsUrl(AccountWithBalance account)

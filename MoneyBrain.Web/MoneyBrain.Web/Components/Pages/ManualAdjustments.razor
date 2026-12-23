@@ -44,7 +44,7 @@
                                 @foreach (var account in _accounts)
                                 {
                                     <MudSelectItem @key="account.Id" Value="@account">
-                                        @account.Name (@account.Type - @account.SubType)
+                                        @account.Name (@L[$"AccountType_{account.Type}"] - @L[$"SubType_{account.SubType}"])
                                     </MudSelectItem>
                                 }
                             </MudSelect>
@@ -149,7 +149,7 @@
                                         </MudChip>
                                     </MudTd>
                                     <MudTd DataLabel="@L["Col_Category"]">
-                                        @(context.Category ?? "-")
+                                        @CategoryLabel(context.Category)
                                     </MudTd>
                                     <MudTd DataLabel="@L["Lbl_Description"]">
                                         <MudText Typo="Typo.body2">@context.Description</MudText>
@@ -188,6 +188,18 @@
 </MudContainer>
 
 @code {
+    private string CategoryLabel(string? category) => category switch
+    {
+        "Bank Fee" => L["AdjustDlg_BankFee"],
+        "Interest" => L["AdjustDlg_Interest"],
+        "Correction" => L["AdjustDlg_Correction"],
+        "Service Charge" => L["AdjustDlg_ServiceCharge"],
+        "ATM Fee" => L["AdjustDlg_ATMFee"],
+        "Overdraft Fee" => L["AdjustDlg_OverdraftFee"],
+        "Other" => L["AdjustDlg_Other"],
+        _ => category ?? "-"
+    };
+
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationState { get; set; }
 

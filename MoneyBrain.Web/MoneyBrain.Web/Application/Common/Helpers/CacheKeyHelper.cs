@@ -56,11 +56,11 @@ public static class CacheKeyHelper
         $"user:{userId}:budgetcomparison:{year}:{month}";
 
     /// <summary>
-    /// Generates a cache key for educational tips.
+    /// Generates a cache key for the user's educational tips in the current UI language.
     /// </summary>
     /// <param name="userId">The user ID.</param>
-    /// <returns>Cache key in format "user:{userId}:educationaltips"</returns>
-    public static string ForEducationalTips(string userId) => $"user:{userId}:educationaltips";
+    public static string ForEducationalTips(string userId) =>
+        $"user:{userId}:educationaltips:{System.Globalization.CultureInfo.CurrentUICulture.Name}";
 
     /// <summary>
     /// Generates a cache key for tip preferences.

@@ -67,8 +67,8 @@
   <data name="Nav_Settings" xml:space="preserve">
     <value>Einstellungen</value>
   </data>
-  <data name="Nav_CashFlow" xml:space="preserve">
-    <value>Cashflow</value>
+  <data name="Nav_Cashflow" xml:space="preserve">
+    <value>Monatlicher Cashflow</value>
   </data>
   <data name="Nav_CategorySpending" xml:space="preserve">
     <value>Kategorieausgaben</value>
@@ -256,7 +256,7 @@
     <value>Tipp erfolgreich ausgeblendet</value>
   </data>
   <data name="Msg_InvalidEmail" xml:space="preserve">
-    <value>Ungültige E-Mail-Adresse</value>
+    <value>Geben Sie eine gültige E-Mail-Adresse ein.</value>
   </data>
   <data name="Msg_InvalidNumber" xml:space="preserve">
     <value>Ungültige Nummer</value>
@@ -603,7 +603,7 @@
     <value>Möchten Sie dieses Konto wirklich löschen?</value>
   </data>
   <data name="Accounts_ConfirmDeleteMessage" xml:space="preserve">
-    <value>Dieses Konto und alle zugehörigen Transaktionen werden dauerhaft gelöscht.</value>
+    <value>Möchten Sie das Konto „{0}“ wirklich löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.</value>
   </data>
   <data name="Accounts_TotalAssets" xml:space="preserve">
     <value>Gesamtvermögen</value>
@@ -1811,7 +1811,7 @@
     <value>Gesamtzeilen</value>
   </data>
   <data name="Insight_ShowingRows" xml:space="preserve">
-    <value>Anzeige</value>
+    <value>{0} von {1} Zeilen angezeigt</value>
   </data>
   <data name="Insight_NoResultsFound" xml:space="preserve">
     <value>Keine Ergebnisse gefunden</value>
@@ -1856,7 +1856,7 @@
     <value>Abfrage löschen</value>
   </data>
   <data name="Insight_DeleteQueryConfirm" xml:space="preserve">
-    <value>Möchten Sie diese gespeicherte Abfrage wirklich löschen?</value>
+    <value>Möchten Sie die Abfrage „{0}“ wirklich löschen?</value>
   </data>
   <!-- Reconciliation Dialog -->
   <data name="ReconcileDlg_Account" xml:space="preserve">
@@ -3123,7 +3123,7 @@
   <data name="PWA_InstallButton" xml:space="preserve">
     <value>Installieren</value>
   </data>
-  <data name="PWA_NotNow" xml:space="preserve">
+  <data name="Pwa_NotNow" xml:space="preserve">
     <value>Nicht jetzt</value>
   </data>
   <data name="PWA_Offline" xml:space="preserve">
@@ -3849,9 +3849,6 @@
     <value>Notizen</value>
   </data>
   <!-- Categories Page - German -->
-  <data name="Cat_Subtitle" xml:space="preserve">
-    <value>Organisieren Sie Ihre Ausgaben und Einnahmen in Kategorien</value>
-  </data>
   <data name="Cat_NewGroup" xml:space="preserve">
     <value>Neue Gruppe</value>
   </data>
@@ -3915,15 +3912,6 @@
   <data name="Cat_SetBudgetForMonth" xml:space="preserve">
     <value>Budget für {0} {1} festlegen</value>
   </data>
-  <data name="Cat_GroupCreatedSuccess" xml:space="preserve">
-    <value>Kategoriegruppe erfolgreich erstellt</value>
-  </data>
-  <data name="Cat_GroupUpdatedSuccess" xml:space="preserve">
-    <value>Kategoriegruppe erfolgreich aktualisiert</value>
-  </data>
-  <data name="Cat_GroupDeletedSuccess" xml:space="preserve">
-    <value>Kategoriegruppe erfolgreich gelöscht</value>
-  </data>
   <data name="Cat_GroupDeleteFailed" xml:space="preserve">
     <value>Fehler beim Löschen der Kategoriegruppe</value>
   </data>
@@ -3975,9 +3963,6 @@
   <data name="Cat_CreateGroupsDescription" xml:space="preserve">
     <value>Kategoriegruppen helfen, Ihre Ausgaben- und Einnahmekategorien zu organisieren</value>
   </data>
-  <data name="Cat_CreateFirstGroup" xml:space="preserve">
-    <value>Erste Gruppe erstellen</value>
-  </data>
   <data name="Cat_DefaultMonthlyBudgets" xml:space="preserve">
     <value>Standard-Monatsbudgets</value>
   </data>
@@ -4024,7 +4009,7 @@
     <value>Verfolgen Sie tatsächliche Ausgaben im Vergleich zu budgetierten Beträgen</value>
   </data>
   <data name="Cat_HelpFeature6" xml:space="preserve">
-    <value>Aktivieren Sie den Übertrag, um ungenutztes Budget in den nächsten Monat zu übertragen</value>
+    <value>Vergleichen Sie gebuchte Ausgaben mit Ihrem Monatsbudget</value>
   </data>
   <data name="Cat_HelpHowTo1" xml:space="preserve">
     <value>Klicken Sie auf "Neue Gruppe", um eine Kategoriegruppe zu erstellen (Einnahme oder Ausgabe)</value>
@@ -4039,7 +4024,7 @@
     <value>Verwenden Sie "Standards anzeigen", um Ihre Standard-Monatsbudgets festzulegen</value>
   </data>
   <data name="Cat_HelpHowTo5" xml:space="preserve">
-    <value>Navigieren Sie durch die Monate, um Budgets für bestimmte Zeiträume anzuzeigen und anzupassen</value>
+    <value>Wechseln Sie den Monat, um Budgets zu prüfen und anzupassen</value>
   </data>
   <data name="Cat_HelpTip1" xml:space="preserve">
     <value>Beginnen Sie mit breiten Kategorien und verfeinern Sie nach Bedarf</value>
@@ -4051,10 +4036,10 @@
     <value>Verwenden Sie die Zusammenführungsfunktion, um ähnliche Kategorien zu konsolidieren</value>
   </data>
   <data name="Cat_HelpTip4" xml:space="preserve">
-    <value>Zeigen Sie den Nutzungsverlauf an, um zu sehen, wie eine Kategorie im Laufe der Zeit verwendet wurde</value>
+    <value>Beim Löschen wird die Kategorie deaktiviert. Bestehende Transaktionen behalten ihre Kategorie.</value>
   </data>
   <data name="Cat_HelpTip5" xml:space="preserve">
-    <value>Aktivieren Sie den Übertrag für Kategorien, bei denen Sie ungenutztes Budget sparen möchten</value>
+    <value>Passen Sie bei einmaligen Ausgaben nur das Budget des jeweiligen Monats an</value>
   </data>
   <!-- CategoryDialog -->
   <data name="CatDlg_CategoryName" xml:space="preserve">
@@ -5899,5 +5884,686 @@
   </data>
   <data name="Manage_McpTokens_InvalidInput" xml:space="preserve">
     <value>Das Token konnte nicht erstellt werden. Prüfen Sie Name und Ablauf und versuchen Sie es erneut.</value>
+  </data>
+  <data name="Nav_Reconcile" xml:space="preserve">
+    <value>Abgleichen</value>
+  </data>
+  <data name="Msg_Success" xml:space="preserve">
+    <value>Erfolg</value>
+  </data>
+  <data name="Msg_Warning" xml:space="preserve">
+    <value>Warnung</value>
+  </data>
+  <data name="Auth_Logout" xml:space="preserve">
+    <value>Abmelden</value>
+  </data>
+  <data name="Auth_Login" xml:space="preserve">
+    <value>Anmelden</value>
+  </data>
+  <data name="UserMenu_Settings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="UserMenu_License" xml:space="preserve">
+    <value>Lizenz</value>
+  </data>
+  <data name="UserMenu_Profile" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="Lbl_Period" xml:space="preserve">
+    <value>Zeitraum</value>
+  </data>
+  <data name="Lbl_Priority" xml:space="preserve">
+    <value>Priorität</value>
+  </data>
+  <data name="Lbl_Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Lbl_Sort" xml:space="preserve">
+    <value>Sortieren</value>
+  </data>
+  <data name="Lbl_Options" xml:space="preserve">
+    <value>Optionen</value>
+  </data>
+  <data name="Lbl_Settings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Lbl_Count" xml:space="preserve">
+    <value>Anzahl</value>
+  </data>
+  <data name="Lbl_CreatedDate" xml:space="preserve">
+    <value>Erstellungsdatum</value>
+  </data>
+  <data name="Lbl_ModifiedDate" xml:space="preserve">
+    <value>Änderungsdatum</value>
+  </data>
+  <data name="Lbl_Transfers" xml:space="preserve">
+    <value>Umbuchungen</value>
+  </data>
+  <data name="Btn_Edit" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="Btn_Apply" xml:space="preserve">
+    <value>Anwenden</value>
+  </data>
+  <data name="Btn_Confirm" xml:space="preserve">
+    <value>Bestätigen</value>
+  </data>
+  <data name="Btn_Submit" xml:space="preserve">
+    <value>Absenden</value>
+  </data>
+  <data name="Btn_Reset" xml:space="preserve">
+    <value>Zurücksetzen</value>
+  </data>
+  <data name="Btn_Refresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Btn_Export" xml:space="preserve">
+    <value>Exportieren</value>
+  </data>
+  <data name="Btn_Import" xml:space="preserve">
+    <value>Importieren</value>
+  </data>
+  <data name="Btn_Download" xml:space="preserve">
+    <value>Herunterladen</value>
+  </data>
+  <data name="Btn_Upload" xml:space="preserve">
+    <value>Hochladen</value>
+  </data>
+  <data name="Btn_Previous" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="Btn_Finish" xml:space="preserve">
+    <value>Abschließen</value>
+  </data>
+  <data name="Btn_Start" xml:space="preserve">
+    <value>Starten</value>
+  </data>
+  <data name="Btn_Stop" xml:space="preserve">
+    <value>Stoppen</value>
+  </data>
+  <data name="Btn_Pause" xml:space="preserve">
+    <value>Pausieren</value>
+  </data>
+  <data name="Btn_Resume" xml:space="preserve">
+    <value>Fortsetzen</value>
+  </data>
+  <data name="Btn_Skip" xml:space="preserve">
+    <value>Überspringen</value>
+  </data>
+  <data name="Btn_Undo" xml:space="preserve">
+    <value>Rückgängig</value>
+  </data>
+  <data name="Btn_Redo" xml:space="preserve">
+    <value>Wiederholen</value>
+  </data>
+  <data name="Btn_Copy" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="Btn_Paste" xml:space="preserve">
+    <value>Einfügen</value>
+  </data>
+  <data name="Btn_DeselectAll" xml:space="preserve">
+    <value>Auswahl aufheben</value>
+  </data>
+  <data name="Btn_Expand" xml:space="preserve">
+    <value>Aufklappen</value>
+  </data>
+  <data name="Btn_Collapse" xml:space="preserve">
+    <value>Zuklappen</value>
+  </data>
+  <data name="Btn_ViewAll" xml:space="preserve">
+    <value>Alle anzeigen</value>
+  </data>
+  <data name="Btn_HideAll" xml:space="preserve">
+    <value>Alle ausblenden</value>
+  </data>
+  <data name="Btn_Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="Btn_No" xml:space="preserve">
+    <value>Nein</value>
+  </data>
+  <data name="Btn_CreateNew" xml:space="preserve">
+    <value>Neu erstellen</value>
+  </data>
+  <data name="Btn_AddNew" xml:space="preserve">
+    <value>Neu hinzufügen</value>
+  </data>
+  <data name="Col_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Col_Description" xml:space="preserve">
+    <value>Beschreibung</value>
+  </data>
+  <data name="Col_Tags" xml:space="preserve">
+    <value>Schlagwörter</value>
+  </data>
+  <data name="Col_Total" xml:space="preserve">
+    <value>Gesamt</value>
+  </data>
+  <data name="Col_Pending" xml:space="preserve">
+    <value>Ausstehend</value>
+  </data>
+  <data name="Col_Posted" xml:space="preserve">
+    <value>Gebucht</value>
+  </data>
+  <data name="Msg_Deleting" xml:space="preserve">
+    <value>Wird gelöscht...</value>
+  </data>
+  <data name="Msg_Processing" xml:space="preserve">
+    <value>Wird verarbeitet...</value>
+  </data>
+  <data name="Msg_Uploading" xml:space="preserve">
+    <value>Wird hochgeladen...</value>
+  </data>
+  <data name="Msg_Downloading" xml:space="preserve">
+    <value>Wird heruntergeladen...</value>
+  </data>
+  <data name="Msg_Info" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="Msg_Confirm" xml:space="preserve">
+    <value>Bestätigen</value>
+  </data>
+  <data name="Msg_ConfirmCancel" xml:space="preserve">
+    <value>Möchten Sie wirklich abbrechen? Nicht gespeicherte Änderungen gehen verloren.</value>
+  </data>
+  <data name="Msg_NoResults" xml:space="preserve">
+    <value>Keine Ergebnisse gefunden</value>
+  </data>
+  <data name="Msg_NoItems" xml:space="preserve">
+    <value>Keine Einträge vorhanden</value>
+  </data>
+  <data name="Msg_SelectItem" xml:space="preserve">
+    <value>Bitte wählen Sie einen Eintrag aus</value>
+  </data>
+  <data name="Msg_InvalidFormat" xml:space="preserve">
+    <value>Ungültiges Format</value>
+  </data>
+  <data name="Msg_InvalidAmount" xml:space="preserve">
+    <value>Ungültiger Betrag</value>
+  </data>
+  <data name="Msg_TooLong" xml:space="preserve">
+    <value>Der Wert ist zu lang</value>
+  </data>
+  <data name="Msg_TooShort" xml:space="preserve">
+    <value>Der Wert ist zu kurz</value>
+  </data>
+  <data name="Msg_AlreadyExists" xml:space="preserve">
+    <value>Dieser Eintrag ist bereits vorhanden</value>
+  </data>
+  <data name="Msg_AccessDenied" xml:space="preserve">
+    <value>Zugriff verweigert</value>
+  </data>
+  <data name="Msg_Unauthorized" xml:space="preserve">
+    <value>Nicht autorisierter Zugriff</value>
+  </data>
+  <data name="Msg_SessionExpired" xml:space="preserve">
+    <value>Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.</value>
+  </data>
+  <data name="Msg_NetworkError" xml:space="preserve">
+    <value>Netzwerkfehler. Bitte überprüfen Sie Ihre Verbindung.</value>
+  </data>
+  <data name="Msg_DeleteFailed" xml:space="preserve">
+    <value>Löschen fehlgeschlagen</value>
+  </data>
+  <data name="Tip_Add" xml:space="preserve">
+    <value>Neuen Eintrag hinzufügen</value>
+  </data>
+  <data name="Tip_Export" xml:space="preserve">
+    <value>Daten exportieren</value>
+  </data>
+  <data name="Tip_Import" xml:space="preserve">
+    <value>Daten importieren</value>
+  </data>
+  <data name="Tip_Filter" xml:space="preserve">
+    <value>Ergebnisse filtern</value>
+  </data>
+  <data name="Tip_Sort" xml:space="preserve">
+    <value>Ergebnisse sortieren</value>
+  </data>
+  <data name="Tip_Settings" xml:space="preserve">
+    <value>Einstellungen öffnen</value>
+  </data>
+  <data name="Tip_Help" xml:space="preserve">
+    <value>Hilfe anzeigen</value>
+  </data>
+  <data name="Tip_Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Tip_Expand" xml:space="preserve">
+    <value>Aufklappen</value>
+  </data>
+  <data name="Tip_Collapse" xml:space="preserve">
+    <value>Zuklappen</value>
+  </data>
+  <data name="Status_Completed" xml:space="preserve">
+    <value>Abgeschlossen</value>
+  </data>
+  <data name="Status_Failed" xml:space="preserve">
+    <value>Fehlgeschlagen</value>
+  </data>
+  <data name="Status_Cancelled" xml:space="preserve">
+    <value>Abgebrochen</value>
+  </data>
+  <data name="Status_Draft" xml:space="preserve">
+    <value>Entwurf</value>
+  </data>
+  <data name="Status_Published" xml:space="preserve">
+    <value>Veröffentlicht</value>
+  </data>
+  <data name="Status_Archived" xml:space="preserve">
+    <value>Archiviert</value>
+  </data>
+  <data name="Time_Tomorrow" xml:space="preserve">
+    <value>Morgen</value>
+  </data>
+  <data name="Time_AllTime" xml:space="preserve">
+    <value>Gesamter Zeitraum</value>
+  </data>
+  <data name="Time_DateRange" xml:space="preserve">
+    <value>Datumsbereich</value>
+  </data>
+  <data name="Dashboard_PeriodChange" xml:space="preserve">
+    <value>Änderung im Zeitraum</value>
+  </data>
+  <data name="Dashboard_TotalExpenses" xml:space="preserve">
+    <value>Gesamtausgaben</value>
+  </data>
+  <data name="Dashboard_TotalIncome" xml:space="preserve">
+    <value>Gesamteinnahmen</value>
+  </data>
+  <data name="Dashboard_ActiveBudgetsFor" xml:space="preserve">
+    <value>Aktive Budgets für</value>
+  </data>
+  <data name="Dashboard_NoExpenses" xml:space="preserve">
+    <value>Keine Ausgaben</value>
+  </data>
+  <data name="Dashboard_FinancialHealthOverTime" xml:space="preserve">
+    <value>Finanzlage im Zeitverlauf</value>
+  </data>
+  <data name="Dashboard_NotEnoughDataYet" xml:space="preserve">
+    <value>Noch nicht genügend Daten</value>
+  </data>
+  <data name="Dashboard_IncomeVsExpensesOverTime" xml:space="preserve">
+    <value>Einnahmen und Ausgaben im Zeitverlauf</value>
+  </data>
+  <data name="Trans_PostAllPending" xml:space="preserve">
+    <value>Alle ausstehenden Transaktionen buchen</value>
+  </data>
+  <data name="Trans_ShowFilters" xml:space="preserve">
+    <value>Filter anzeigen</value>
+  </data>
+  <data name="Trans_HideFilters" xml:space="preserve">
+    <value>Filter ausblenden</value>
+  </data>
+  <data name="Trans_ClearedOnly" xml:space="preserve">
+    <value>Nur bestätigte</value>
+  </data>
+  <data name="Trans_ReconciledOnly" xml:space="preserve">
+    <value>Nur abgeglichene</value>
+  </data>
+  <data name="Trans_FiltersActive" xml:space="preserve">
+    <value>Aktive Filter: {0}</value>
+  </data>
+  <data name="Trans_CannotClearReconciled" xml:space="preserve">
+    <value>Die Bestätigung einer abgeglichenen Transaktion kann nicht geändert werden.</value>
+  </data>
+  <data name="Trans_DialogPostAllTitle" xml:space="preserve">
+    <value>Alle ausstehenden Transaktionen buchen</value>
+  </data>
+  <data name="Trans_ConfirmPostAllMessage" xml:space="preserve">
+    <value>Möchten Sie alle {0} ausstehenden Transaktionen buchen? Sie werden dann bei der Budgetberechnung berücksichtigt.</value>
+  </data>
+  <data name="Trans_CannotDeleteReconciledError" xml:space="preserve">
+    <value>Abgeglichene Transaktionen können nicht gelöscht werden.</value>
+  </data>
+  <data name="Trans_ErrorPosting" xml:space="preserve">
+    <value>Fehler beim Buchen der Transaktionen: {0}</value>
+  </data>
+  <data name="Trans_PostAll" xml:space="preserve">
+    <value>Alle buchen</value>
+  </data>
+  <data name="TxnDlg_CannotModifyTitle" xml:space="preserve">
+    <value>Transaktion kann nicht geändert werden</value>
+  </data>
+  <data name="Mobile_Overview" xml:space="preserve">
+    <value>Übersicht</value>
+  </data>
+  <data name="Mobile_TotalBalance" xml:space="preserve">
+    <value>Gesamtsaldo</value>
+  </data>
+  <data name="Mobile_ThisMonth" xml:space="preserve">
+    <value>Dieser Monat</value>
+  </data>
+  <data name="Mobile_Income" xml:space="preserve">
+    <value>Einnahmen</value>
+  </data>
+  <data name="Mobile_Expenses" xml:space="preserve">
+    <value>Ausgaben</value>
+  </data>
+  <data name="Mobile_BudgetSummary" xml:space="preserve">
+    <value>Budgetübersicht</value>
+  </data>
+  <data name="Mobile_Remaining" xml:space="preserve">
+    <value>{0} verbleibend</value>
+  </data>
+  <data name="Mobile_MoreCategories" xml:space="preserve">
+    <value>+{0} weitere Kategorien</value>
+  </data>
+  <data name="Mobile_PleaseSignIn" xml:space="preserve">
+    <value>Melden Sie sich an, um Ihre Finanzen einzusehen.</value>
+  </data>
+  <data name="Mobile_Transactions" xml:space="preserve">
+    <value>Transaktionen</value>
+  </data>
+  <data name="Mobile_PleaseSignInTransactions" xml:space="preserve">
+    <value>Melden Sie sich an, um Ihre Transaktionen einzusehen.</value>
+  </data>
+  <data name="LicEnf_ViewPricing" xml:space="preserve">
+    <value>Preise anzeigen</value>
+  </data>
+  <data name="Setup_Or" xml:space="preserve">
+    <value>— oder —</value>
+  </data>
+  <data name="Setup_LetsGo" xml:space="preserve">
+    <value>Los geht’s!</value>
+  </data>
+  <data name="Mobile_Tips" xml:space="preserve">
+    <value>Tipps</value>
+  </data>
+  <data name="Lbl_Unknown" xml:space="preserve">
+    <value>Unbekannt</value>
+  </data>
+  <data name="Msg_ErrorLoadingAccounts" xml:space="preserve">
+    <value>Konten konnten nicht geladen werden: {0}</value>
+  </data>
+  <data name="Msg_ErrorLoadingBalanceHistory" xml:space="preserve">
+    <value>Saldoverlauf konnte nicht geladen werden: {0}</value>
+  </data>
+  <data name="BalHist_SnapshotCreated" xml:space="preserve">
+    <value>Saldo für „{0}“ gespeichert.</value>
+  </data>
+  <data name="Msg_ErrorLoadingAdjustments" xml:space="preserve">
+    <value>Korrekturen konnten nicht geladen werden: {0}</value>
+  </data>
+  <data name="Msg_ErrorDeletingAdjustment" xml:space="preserve">
+    <value>Die Korrektur konnte nicht gelöscht werden: {0}</value>
+  </data>
+  <data name="SnapshotType_Manual" xml:space="preserve">
+    <value>Manuell</value>
+  </data>
+  <data name="SnapshotType_Automatic" xml:space="preserve">
+    <value>Automatisch</value>
+  </data>
+  <data name="SnapshotType_Reconciliation" xml:space="preserve">
+    <value>Kontoabgleich</value>
+  </data>
+  <data name="SnapshotType_OpeningBalanceAdjustment" xml:space="preserve">
+    <value>Anfangssaldo korrigiert</value>
+  </data>
+  <data name="InstallApp_Instructions" xml:space="preserve">
+    <value>Anleitung für {0}</value>
+  </data>
+  <data name="Budget_TemplateSelect" xml:space="preserve">
+    <value>Vorlage auswählen</value>
+  </data>
+  <data name="Budget_TemplateMonthly" xml:space="preserve">
+    <value>{0:N0} USD pro Monat</value>
+  </data>
+  <data name="Budget_TemplateBasic" xml:space="preserve">
+    <value>Grundbedarf</value>
+  </data>
+  <data name="Budget_TemplateStandard" xml:space="preserve">
+    <value>Normale Lebenshaltungskosten</value>
+  </data>
+  <data name="Budget_TemplateSavings" xml:space="preserve">
+    <value>Schwerpunkt Sparen</value>
+  </data>
+  <data name="Budget_TemplateFamily" xml:space="preserve">
+    <value>Familienbudget</value>
+  </data>
+  <data name="Budget_TemplateStudent" xml:space="preserve">
+    <value>Studierendenbudget</value>
+  </data>
+  <data name="Budget_TemplateBasicDetails" xml:space="preserve">
+    <value>Wohnen ({0}), Lebensmittel ({1}), Verkehr ({2}), Nebenkosten ({3}), Persönliches ({4})</value>
+  </data>
+  <data name="Budget_TemplateStandardDetails" xml:space="preserve">
+    <value>Wohnen ({0}), Lebensmittel ({1}), Verkehr ({2}), Einkäufe ({3}), Freizeit ({4}), Gesundheit ({5}), Persönliches ({6})</value>
+  </data>
+  <data name="Budget_TemplateSavingsDetails" xml:space="preserve">
+    <value>Wohnen ({0}), Lebensmittel ({1}), Verkehr ({2}), Sparen ({3}), Gesundheit ({4}), Persönliches ({5})</value>
+  </data>
+  <data name="Budget_TemplateFamilyDetails" xml:space="preserve">
+    <value>Wohnen ({0}), Lebensmittel ({1}), Verkehr ({2}), Bildung ({3}), Gesundheit ({4}), Freizeit ({5}), Einkäufe ({6})</value>
+  </data>
+  <data name="Budget_TemplateStudentDetails" xml:space="preserve">
+    <value>Wohnen ({0}), Lebensmittel ({1}), Verkehr ({2}), Bildung ({3}), Persönliches ({4})</value>
+  </data>
+  <data name="Budget_TemplateCreateError" xml:space="preserve">
+    <value>Budget konnte nicht erstellt werden: {0}</value>
+  </data>
+  <data name="Checkout_Title" xml:space="preserve">
+    <value>Abonnieren</value>
+  </data>
+  <data name="Checkout_Unavailable" xml:space="preserve">
+    <value>Diese Abrechnungsoption ist nicht verfügbar.</value>
+  </data>
+  <data name="Checkout_Terms" xml:space="preserve">
+    <value>Ihre Daten werden auf dem MoneyBrain Cloud-Server gespeichert. Ihr Abonnement verlängert sich automatisch und ist jederzeit kündbar.</value>
+  </data>
+  <data name="Checkout_NotConfigured" xml:space="preserve">
+    <value>Die Zahlung für Cloud ist noch nicht eingerichtet. Bitte versuchen Sie es später erneut.</value>
+  </data>
+  <data name="Checkout_Connecting" xml:space="preserve">
+    <value>Verbindung zu Stripe wird hergestellt...</value>
+  </data>
+  <data name="Checkout_Continue" xml:space="preserve">
+    <value>Weiter zur sicheren Zahlung</value>
+  </data>
+  <data name="Checkout_Back" xml:space="preserve">
+    <value>Zurück zu den Preisen</value>
+  </data>
+  <data name="Checkout_Monthly" xml:space="preserve">
+    <value>{0:F2} USD pro Monat, monatliche Abrechnung.</value>
+  </data>
+  <data name="Checkout_Annual" xml:space="preserve">
+    <value>{0:F2} USD pro Jahr, jährliche Abrechnung.</value>
+  </data>
+  <data name="Checkout_AccountError" xml:space="preserve">
+    <value>Ihr Konto konnte nicht identifiziert werden. Bitte melden Sie sich erneut an.</value>
+  </data>
+  <data name="Checkout_Error" xml:space="preserve">
+    <value>Die Zahlung konnte nicht gestartet werden. Bitte versuchen Sie es später erneut.</value>
+  </data>
+  <data name="Insight_DefaultCategory" xml:space="preserve">
+    <value>Standardkategorie</value>
+  </data>
+  <data name="Insight_SortOrder" xml:space="preserve">
+    <value>Sortierreihenfolge</value>
+  </data>
+  <data name="Insight_ExecuteError" xml:space="preserve">
+    <value>Abfrage konnte nicht ausgeführt werden: {0}</value>
+  </data>
+  <data name="Insight_QueryUpdated" xml:space="preserve">
+    <value>Abfrage aktualisiert.</value>
+  </data>
+  <data name="Insight_QuerySaved" xml:space="preserve">
+    <value>Abfrage gespeichert.</value>
+  </data>
+  <data name="Insight_QueryDeleted" xml:space="preserve">
+    <value>Abfrage gelöscht.</value>
+  </data>
+  <data name="Insight_SaveError" xml:space="preserve">
+    <value>Abfrage konnte nicht gespeichert werden: {0}</value>
+  </data>
+  <data name="Insight_LoadError" xml:space="preserve">
+    <value>Abfragen konnten nicht geladen werden: {0}</value>
+  </data>
+  <data name="Insight_DeleteError" xml:space="preserve">
+    <value>Abfrage konnte nicht gelöscht werden: {0}</value>
+  </data>
+  <data name="Reconnect_Connecting" xml:space="preserve">
+    <value>Verbindung zum Server wird wiederhergestellt...</value>
+  </data>
+  <data name="Reconnect_NextAttempt" xml:space="preserve">
+    <value>Verbindung unterbrochen. Neuer Versuch in</value>
+  </data>
+  <data name="Reconnect_Failed" xml:space="preserve">
+    <value>Verbindung konnte nicht wiederhergestellt werden.</value>
+  </data>
+  <data name="Reconnect_RetryOrReload" xml:space="preserve">
+    <value>Versuchen Sie es erneut oder laden Sie die Seite neu.</value>
+  </data>
+  <data name="Reconnect_Paused" xml:space="preserve">
+    <value>Der Server hat Ihre Sitzung pausiert.</value>
+  </data>
+  <data name="Reconnect_ResumeFailed" xml:space="preserve">
+    <value>Die Sitzung konnte nicht fortgesetzt werden.</value>
+  </data>
+  <data name="Auth_SignedIn" xml:space="preserve">
+    <value>Sie sind angemeldet</value>
+  </data>
+  <data name="Auth_Greeting" xml:space="preserve">
+    <value>Hallo, {0}!</value>
+  </data>
+  <data name="Auth_ProviderError" xml:space="preserve">
+    <value>Fehler des Anmeldeanbieters: {0}</value>
+  </data>
+  <data name="Auth_ExternalLoginError" xml:space="preserve">
+    <value>Externe Anmeldedaten konnten nicht geladen werden.</value>
+  </data>
+  <data name="Auth_NoLoginProviders" xml:space="preserve">
+    <value>Es sind keine externen Anmeldeanbieter eingerichtet.</value>
+  </data>
+  <data name="Auth_LoginProviderSetup" xml:space="preserve">
+    <value>Externe Anmeldung einrichten</value>
+  </data>
+  <data name="Auth_LoginWithProvider" xml:space="preserve">
+    <value>Mit {0} anmelden</value>
+  </data>
+  <data name="Manage_EnableAuth_Verified" xml:space="preserve">
+    <value>Ihre Authentifizierungs-App wurde bestätigt.</value>
+  </data>
+  <data name="Manage_Passkeys_NoCredential" xml:space="preserve">
+    <value>Der Browser hat keinen Passkey bereitgestellt.</value>
+  </data>
+  <data name="Manage_Passkeys_AddError" xml:space="preserve">
+    <value>Der Passkey konnte Ihrem Konto nicht hinzugefügt werden.</value>
+  </data>
+  <data name="Manage_Passkeys_DeleteError" xml:space="preserve">
+    <value>Der Passkey konnte nicht gelöscht werden.</value>
+  </data>
+  <data name="Manage_Passkeys_InvalidId" xml:space="preserve">
+    <value>Die Passkey-ID hat ein ungültiges Format.</value>
+  </data>
+  <data name="Manage_Passkeys_NotFound" xml:space="preserve">
+    <value>Passkey nicht gefunden.</value>
+  </data>
+  <data name="Manage_Passkeys_UnknownAction" xml:space="preserve">
+    <value>Unbekannte Aktion: {0}.</value>
+  </data>
+  <data name="Manage_Passkeys_Updated" xml:space="preserve">
+    <value>Passkey aktualisiert.</value>
+  </data>
+  <data name="Manage_Passkeys_UpdateError" xml:space="preserve">
+    <value>Der Passkey konnte nicht aktualisiert werden.</value>
+  </data>
+  <data name="Validation_Phone" xml:space="preserve">
+    <value>Geben Sie eine gültige Telefonnummer ein.</value>
+  </data>
+  <data name="Validation_PasswordMismatch" xml:space="preserve">
+    <value>Die Passwörter stimmen nicht überein.</value>
+  </data>
+  <data name="Validation_PasswordLength" xml:space="preserve">
+    <value>Verwenden Sie für das Passwort {2} bis {1} Zeichen.</value>
+  </data>
+  <data name="Validation_CodeLength" xml:space="preserve">
+    <value>Der Code muss {2} bis {1} Zeichen lang sein.</value>
+  </data>
+  <data name="Validation_NameLength" xml:space="preserve">
+    <value>Der Name darf höchstens {1} Zeichen lang sein.</value>
+  </data>
+  <data name="Insight_FilterRequired" xml:space="preserve">
+    <value>Wählen Sie eine Eigenschaft für den Filter aus.</value>
+  </data>
+  <data name="Insight_AggregationRequired" xml:space="preserve">
+    <value>Wählen Sie eine Eigenschaft für die Aggregation aus.</value>
+  </data>
+  <data name="Insight_XAxisRequired" xml:space="preserve">
+    <value>Wählen Sie eine Eigenschaft für die X-Achse aus.</value>
+  </data>
+  <data name="Insight_YAxisRequired" xml:space="preserve">
+    <value>Wählen Sie eine Eigenschaft für die Y-Achse aus.</value>
+  </data>
+  <data name="Auth_PasswordDigit" xml:space="preserve">
+    <value>Das Passwort muss mindestens eine Ziffer enthalten.</value>
+  </data>
+  <data name="Auth_PasswordLower" xml:space="preserve">
+    <value>Das Passwort muss mindestens einen Kleinbuchstaben enthalten.</value>
+  </data>
+  <data name="Auth_PasswordUpper" xml:space="preserve">
+    <value>Das Passwort muss mindestens einen Großbuchstaben enthalten.</value>
+  </data>
+  <data name="Auth_PasswordSymbol" xml:space="preserve">
+    <value>Das Passwort muss mindestens ein Sonderzeichen enthalten.</value>
+  </data>
+  <data name="Auth_PasswordMin" xml:space="preserve">
+    <value>Das Passwort muss mindestens {0} Zeichen lang sein.</value>
+  </data>
+  <data name="Auth_PasswordUnique" xml:space="preserve">
+    <value>Verwenden Sie mindestens {0} verschiedene Zeichen im Passwort.</value>
+  </data>
+  <data name="Auth_DuplicateEmail" xml:space="preserve">
+    <value>Diese E-Mail-Adresse wird bereits verwendet.</value>
+  </data>
+  <data name="Auth_InvalidToken" xml:space="preserve">
+    <value>Dieser Link ist ungültig oder abgelaufen.</value>
+  </data>
+  <data name="Auth_PasskeyUnsupported" xml:space="preserve">
+    <value>Aktualisieren Sie Ihren Browser, um Passkeys zu verwenden.</value>
+  </data>
+  <data name="Auth_PasskeyFailed" xml:space="preserve">
+    <value>Der Passkey konnte nicht verwendet werden. Bitte versuchen Sie es erneut.</value>
+  </data>
+  <data name="Accounts_UnbilledDetails" xml:space="preserve">
+    <value>Enthält ausstehende, noch nicht abgerechnete Belastungen. Auswählen, um die Transaktionen dieses Monats anzuzeigen.</value>
+  </data>
+  <data name="Accounts_SpendingDetails" xml:space="preserve">
+    <value>Enthält gebuchte und ausstehende Transaktionen. Auswählen, um die Transaktionen dieses Monats anzuzeigen.</value>
+  </data>
+  <data name="Accounts_OverLimit" xml:space="preserve">
+    <value>Limit um {0} überschritten.</value>
+  </data>
+  <data name="Accounts_RemainingLimit" xml:space="preserve">
+    <value>Verbleibend: {0} ({1:N0} % verfügbar).</value>
+  </data>
+  <data name="Tip_Budgeting_Rule_Title" xml:space="preserve">
+    <value>Die 50/30/20-Regel</value>
+  </data>
+  <data name="Tip_Budgeting_Rule_Content" xml:space="preserve">
+    <value>Diese Methode teilt das Einkommen auf: 50 % für notwendige Ausgaben, 30 % für Wünsche und 20 % für Ersparnisse und Schuldentilgung.</value>
+  </data>
+  <data name="Import_DateRequired" xml:space="preserve">
+    <value>Die Datumsspalte ist erforderlich</value>
+  </data>
+  <data name="Import_AmountRequired" xml:space="preserve">
+    <value>Die Betragsspalte ist erforderlich</value>
+  </data>
+  <data name="Import_InvalidAccount" xml:space="preserve">
+    <value>Ungültige Konto-ID</value>
+  </data>
+  <data name="Import_MissingFields" xml:space="preserve">
+    <value>Pflichtfelder fehlen</value>
+  </data>
+  <data name="Import_InvalidDate" xml:space="preserve">
+    <value>Ungültiges Datum (erwartetes Format: {0}): {1}</value>
+  </data>
+  <data name="Import_InvalidAmount" xml:space="preserve">
+    <value>Ungültiger Betrag (erwartetes Format: {0}): {1}</value>
+  </data>
+  <data name="Import_RowError" xml:space="preserve">
+    <value>Zeile {0}: {1}</value>
   </data>
 </root>

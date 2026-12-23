@@ -6,6 +6,7 @@ using MoneyBrain.Web.Application.InsightExplorer.Models;
 using MoneyBrain.Web.Data;
 using MoneyBrain.Web.Domain.Entities;
 using MoneyBrain.Web.Domain.Enums;
+using MoneyBrain.Web.Resources;
 
 namespace MoneyBrain.Web.Application.InsightExplorer;
 
@@ -761,7 +762,7 @@ public class InsightExplorerService(IDbContextFactory<ApplicationDbContext> cont
         {
             if (string.IsNullOrWhiteSpace(filter.Property))
             {
-                result.Errors.Add("Filter property cannot be empty");
+                result.Errors.Add(ValidationMessages.FilterProperty);
                 result.IsValid = false;
             }
         }
@@ -769,7 +770,7 @@ public class InsightExplorerService(IDbContextFactory<ApplicationDbContext> cont
         // Validate aggregation
         if (query.Aggregation != null && string.IsNullOrWhiteSpace(query.Aggregation.Property))
         {
-            result.Errors.Add("Aggregation property is required");
+            result.Errors.Add(ValidationMessages.AggregationProperty);
             result.IsValid = false;
         }
 
@@ -778,12 +779,12 @@ public class InsightExplorerService(IDbContextFactory<ApplicationDbContext> cont
         {
             if (string.IsNullOrWhiteSpace(query.Chart.XAxisProperty))
             {
-                result.Errors.Add("Chart X-axis property is required");
+                result.Errors.Add(ValidationMessages.ChartXAxis);
                 result.IsValid = false;
             }
             if (string.IsNullOrWhiteSpace(query.Chart.YAxisProperty))
             {
-                result.Errors.Add("Chart Y-axis property is required");
+                result.Errors.Add(ValidationMessages.ChartYAxis);
                 result.IsValid = false;
             }
         }

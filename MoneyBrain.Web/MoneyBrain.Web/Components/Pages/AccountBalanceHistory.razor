@@ -36,7 +36,7 @@
                     <MudSelectItem T="int?" Value="null">@L["BalHistory_AllAccounts"]</MudSelectItem>
                     @foreach (var account in _accounts)
                     {
-                        <MudSelectItem @key="account.Id" T="int?" Value="@account.Id">@account.Name (@account.SubType)</MudSelectItem>
+                        <MudSelectItem @key="account.Id" T="int?" Value="@account.Id">@account.Name (@L[$"SubType_{account.SubType}"])</MudSelectItem>
                     }
                 </MudSelect>
             </MudItem>
@@ -243,7 +243,7 @@
                     <MudCard Elevation="2">
                         <MudCardContent>
                             <MudText Typo="Typo.h6" HtmlTag="h2">@account.AccountName</MudText>
-                            <MudText Typo="Typo.body2" Color="Color.Default">@account.AccountSubType</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Default">@L[$"SubType_{account.AccountSubType}"]</MudText>
                             
                             <MudDivider Class="my-2" />
                             

@@ -147,7 +147,7 @@ else
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -160,7 +160,7 @@ else
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -187,7 +187,7 @@ else
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -214,8 +214,8 @@ else
 
     private sealed class InputModel
     {
-        [Required]
-        [StringLength(McpAccessTokenService.MaxNameLength)]
+        [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.Required))]
+        [StringLength(McpAccessTokenService.MaxNameLength, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.NameLength))]
         public string Name { get; set; } = "";
 
         public int LifetimeDays { get; set; } = 90;

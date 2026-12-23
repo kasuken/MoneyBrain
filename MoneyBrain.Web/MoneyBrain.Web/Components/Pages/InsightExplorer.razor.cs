@@ -23,6 +23,7 @@ public partial class InsightExplorer
     private string? _userId;
     private QueryDefinition _query = new();
     private QueryResult? _result;
+    private string? _aggregateLabel;
     private List<PropertyMetadata> _availableProperties = [];
     private List<SavedQuery> _savedQueries = [];
     private Dictionary<int, DateTime?> _filterDates = new();
@@ -267,10 +268,15 @@ public partial class InsightExplorer
         if (_result?.ChartData == null || _result.ChartData.Data.Length == 0)
             return;
 
+        if (_groupByProperty == "Status")
+        {
+            _result.ChartData.Labels = _result.ChartData.Labels.Select(label => EnumLabel("Status", label)).ToArray();
+        }
+
         // Build ChartSeries for Line/Bar charts
         _chartSeries.Add(new ChartSeries
         {
-            Name = _aggregationProperty,
+            Name = PropertyLabel(_aggregationProperty, _aggregationProperty),
             Data = _result.ChartData.Data
         });
     }
@@ -302,11 +308,14 @@ public partial class InsightExplorer
         try
         {
             _result = await InsightExplorerService.ExecuteQueryAsync(_userId, _query);
+            _aggregateLabel = _query.Aggregation is { } aggregation
+                ? $"{L[$"Insight_Func{aggregation.Function}"]}: {PropertyLabel(aggregation.Property, aggregation.Property)}"
+                : null;
             BuildChartSeries();
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error executing query: {ex.Message}", Severity.Error);
+            Snackbar.Add(L["Insight_ExecuteError", ex.Message], Severity.Error);
         }
         finally
         {
@@ -332,13 +341,13 @@ public partial class InsightExplorer
             if (_loadedQueryId.HasValue)
             {
                 await InsightExplorerService.UpdateQueryAsync(_loadedQueryId.Value, _userId, _saveQueryName, _saveQueryDescription, _query);
-                Snackbar.Add("Query updated successfully", Severity.Success);
+                Snackbar.Add(L["Insight_QueryUpdated"], Severity.Success);
             }
             else
             {
                 var saved = await InsightExplorerService.SaveQueryAsync(_userId, _saveQueryName, _saveQueryDescription, _query);
                 _loadedQueryId = saved.Id;
-                Snackbar.Add("Query saved successfully", Severity.Success);
+                Snackbar.Add(L["Insight_QuerySaved"], Severity.Success);
             }
 
             _loadedQueryName = _saveQueryName;
@@ -347,7 +356,7 @@ public partial class InsightExplorer
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error saving query: {ex.Message}", Severity.Error);
+            Snackbar.Add(L["Insight_SaveError", ex.Message], Severity.Error);
         }
     }
 
@@ -363,7 +372,7 @@ public partial class InsightExplorer
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error loading queries: {ex.Message}", Severity.Error);
+            Snackbar.Add(L["Insight_LoadError", ex.Message], Severity.Error);
         }
     }
 
@@ -413,7 +422,7 @@ public partial class InsightExplorer
             _hasExecuted = false;
             _showLoadDialog = false;
 
-            Snackbar.Add($"Loaded query: {savedQuery.Name}", Severity.Success);
+            Snackbar.Add($"{L["Insight_LoadedQuery"]}: {savedQuery.Name}", Severity.Success);
         }
     }
 
@@ -441,11 +450,11 @@ public partial class InsightExplorer
                     _loadedQueryName = null;
                 }
 
-                Snackbar.Add("Query deleted", Severity.Success);
+                Snackbar.Add(L["Insight_QueryDeleted"], Severity.Success);
             }
             catch (Exception ex)
             {
-                Snackbar.Add($"Error deleting query: {ex.Message}", Severity.Error);
+                Snackbar.Add(L["Insight_DeleteError", ex.Message], Severity.Error);
             }
         }
     }
@@ -522,21 +531,68 @@ public partial class InsightExplorer
         };
     }
 
-    private static object? GetAggregatedValue(AggregatedRow row, string columnName)
+    // Query property names are also used in saved queries and the MCP API. Translate only their labels.
+    private string PropertyLabel(string name, string displayName) => name switch
+    {
+        "Date" => L["Col_Date"],
+        "Amount" => L["Col_Amount"],
+        "Payee" or "Payee.Name" => L["Col_Payee"],
+        "Category" or "Category.Name" => L["Col_Category"],
+        "CategoryGroup" or "Category.CategoryGroup.Name" => L["CatDlg_CategoryGroup"],
+        "Account" or "Account.Name" => L["Col_Account"],
+        "Memo" => L["Col_Memo"],
+        "Status" => L["Col_Status"],
+        "IsCleared" => L["Col_Cleared"],
+        "IsReconciled" => L["Col_Reconciled"],
+        "IsRecurring" => L["Trans_RecurringTransaction"],
+        "ReferenceNumber" => L["TxnDlg_Reference"],
+        "Tags" => L["Lbl_Tags"],
+        "Name" => L["Lbl_Name"],
+        "Type" or "GroupType" or "CategoryGroup.Type" => L["Lbl_Type"],
+        "SubType" => L["Lbl_SubType"],
+        "Group" or "GroupName" or "CategoryGroup.Name" => L["Lbl_Group"],
+        "OpeningBalance" => L["AcctDlg_OpeningBalance"],
+        "MonthlySpendingLimit" => L["AcctDlg_MonthlySpendingLimit"],
+        "IsActive" => L["Lbl_Active"],
+        "CurrencyCode" => L["Lbl_Currency"],
+        "DefaultCategory" or "DefaultCategory.Name" => L["Insight_DefaultCategory"],
+        "SortOrder" => L["Insight_SortOrder"],
+        "Notes" => L["Lbl_Notes"],
+        "Year" => L["BudgetDlg_Year"],
+        "Month" => L["Col_Month"],
+        "IsDefault" => L["Budget_Default"],
+        "CreatedAt" => L["Lbl_CreatedDate"],
+        "UpdatedAt" => L["Lbl_ModifiedDate"],
+        "Value" => _aggregateLabel ?? displayName,
+        _ => displayName
+    };
+
+    private string EnumLabel(string property, string value) => property switch
+    {
+        "Status" => L[$"Status_{value}"],
+        "Type" => L[$"AccountType_{value}"],
+        "SubType" => L[$"SubType_{value}"],
+        "GroupType" or "CategoryGroup.Type" => L[$"Trans_Type{value}"],
+        _ => value
+    };
+
+    private object? GetAggregatedValue(AggregatedRow row, string columnName)
     {
         if (columnName == "Value")
             return row.AggregatedValue;
 
-        return row.GroupKeys.GetValueOrDefault(columnName);
+        var value = row.GroupKeys.GetValueOrDefault(columnName);
+        return value is string text ? EnumLabel(columnName, text) : value;
     }
 
-    private static string FormatValue(object? value, PropertyDataType dataType)
+    private string FormatValue(object? value, ColumnMetadata column)
     {
         if (value == null)
             return "";
 
-        return dataType switch
+        return column.DataType switch
         {
+            PropertyDataType.Enum when value is string text => EnumLabel(column.Name, text),
             PropertyDataType.DateTime when value is DateTimeOffset dto => dto.ToString("g"),
             PropertyDataType.DateTime when value is DateTime dt => dt.ToString("g"),
             PropertyDataType.Decimal when value is decimal d => d.ToString("N2"),

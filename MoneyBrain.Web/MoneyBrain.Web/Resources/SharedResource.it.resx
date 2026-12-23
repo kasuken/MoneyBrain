@@ -1425,7 +1425,7 @@
     <value>Visualizza statistiche di utilizzo delle categorie</value>
   </data>
   <data name="Cat_HelpFeature6" xml:space="preserve">
-    <value>Riordina categorie e gruppi con il drag-and-drop</value>
+    <value>Confronta le spese registrate con il budget mensile</value>
   </data>
   <data name="Cat_HelpHowTo1" xml:space="preserve">
     <value>Clicca 'Aggiungi Gruppo' per creare un nuovo gruppo di categorie (es. 'Cibo', 'Casa')</value>
@@ -1440,7 +1440,7 @@
     <value>Usa il menu (⋮) per unire, vedere l'utilizzo o eliminare</value>
   </data>
   <data name="Cat_HelpHowTo5" xml:space="preserve">
-    <value>Trascina categorie tra gruppi per riorganizzare</value>
+    <value>Cambia mese per controllare e modificare i budget</value>
   </data>
   <data name="Cat_HelpTip1" xml:space="preserve">
     <value>Raggruppa categorie correlate (es. 'Spesa' e 'Ristoranti' sotto 'Cibo')</value>
@@ -1452,10 +1452,10 @@
     <value>Usa 'Unisci' per combinare categorie duplicate senza perdere dati</value>
   </data>
   <data name="Cat_HelpTip4" xml:space="preserve">
-    <value>Eliminare una categoria rimuoverà la categoria dalle transazioni, non le eliminerà</value>
+    <value>Eliminare una categoria la disattiva. Le transazioni esistenti mantengono la categoria.</value>
   </data>
   <data name="Cat_HelpTip5" xml:space="preserve">
-    <value>Le categorie con transazioni non possono essere eliminate permanentemente, solo disattivate</value>
+    <value>Usa un importo specifico per il mese per una spesa occasionale</value>
   </data>
   <!-- Budgets Page -->
   <data name="Budget_Subtitle" xml:space="preserve">
@@ -2578,7 +2578,7 @@
     <value>Righe Totali</value>
   </data>
   <data name="Insight_ShowingRows" xml:space="preserve">
-    <value>Visualizzate</value>
+    <value>Visualizzate {0} righe su {1}</value>
   </data>
   <data name="Insight_NoResultsFound" xml:space="preserve">
     <value>Nessun risultato trovato</value>
@@ -2623,7 +2623,7 @@
     <value>Elimina Query</value>
   </data>
   <data name="Insight_DeleteQueryConfirm" xml:space="preserve">
-    <value>Sei sicuro di voler eliminare questa query salvata?</value>
+    <value>Vuoi eliminare la query «{0}»?</value>
   </data>
   <!-- Common Additional -->
   <data name="Common_Continue" xml:space="preserve">
@@ -4618,214 +4618,6 @@
   <data name="Col_Notes" xml:space="preserve">
     <value>Note</value>
   </data>
-  <!-- Categories Page - Italian -->
-  <data name="Cat_Subtitle" xml:space="preserve">
-    <value>Organizza le tue spese e entrate in categorie</value>
-  </data>
-  <data name="Cat_NewGroup" xml:space="preserve">
-    <value>Nuovo Gruppo</value>
-  </data>
-  <data name="Cat_NewCategory" xml:space="preserve">
-    <value>Nuova Categoria</value>
-  </data>
-  <data name="Cat_Budgeted" xml:space="preserve">
-    <value>Preventivato</value>
-  </data>
-  <data name="Cat_Actual" xml:space="preserve">
-    <value>Effettivo</value>
-  </data>
-  <data name="Cat_Income" xml:space="preserve">
-    <value>Entrata</value>
-  </data>
-  <data name="Cat_Expense" xml:space="preserve">
-    <value>Spesa</value>
-  </data>
-  <data name="Cat_CategoryCount" xml:space="preserve">
-    <value>{0} categorie</value>
-  </data>
-  <data name="Cat_Rename" xml:space="preserve">
-    <value>Rinomina</value>
-  </data>
-  <data name="Cat_MergeIntoAnother" xml:space="preserve">
-    <value>Unisci in un'altra</value>
-  </data>
-  <data name="Cat_ViewUsageHistory" xml:space="preserve">
-    <value>Visualizza cronologia utilizzo</value>
-  </data>
-  <data name="Cat_NewCategoryGroupTitle" xml:space="preserve">
-    <value>Nuovo Gruppo di Categorie</value>
-  </data>
-  <data name="Cat_EditCategoryGroupTitle" xml:space="preserve">
-    <value>Modifica Gruppo di Categorie</value>
-  </data>
-  <data name="Cat_DeleteCategoryGroupTitle" xml:space="preserve">
-    <value>Elimina Gruppo di Categorie</value>
-  </data>
-  <data name="Cat_NewCategoryTitle" xml:space="preserve">
-    <value>Nuova Categoria</value>
-  </data>
-  <data name="Cat_EditCategoryTitle" xml:space="preserve">
-    <value>Modifica Categoria</value>
-  </data>
-  <data name="Cat_RenameCategoryTitle" xml:space="preserve">
-    <value>Rinomina Categoria</value>
-  </data>
-  <data name="Cat_DeleteCategoryTitle" xml:space="preserve">
-    <value>Elimina Categoria</value>
-  </data>
-  <data name="Cat_MergeCategoryTitle" xml:space="preserve">
-    <value>Unisci Categoria</value>
-  </data>
-  <data name="Cat_UsageHistoryTitle" xml:space="preserve">
-    <value>{0} - Cronologia Utilizzo</value>
-  </data>
-  <data name="Cat_SetDefaultBudget" xml:space="preserve">
-    <value>Imposta Budget Predefinito</value>
-  </data>
-  <data name="Cat_SetBudgetForMonth" xml:space="preserve">
-    <value>Imposta Budget per {0} {1}</value>
-  </data>
-  <data name="Cat_GroupCreatedSuccess" xml:space="preserve">
-    <value>Gruppo di categorie creato con successo</value>
-  </data>
-  <data name="Cat_GroupUpdatedSuccess" xml:space="preserve">
-    <value>Gruppo di categorie aggiornato con successo</value>
-  </data>
-  <data name="Cat_GroupDeletedSuccess" xml:space="preserve">
-    <value>Gruppo di categorie eliminato con successo</value>
-  </data>
-  <data name="Cat_GroupDeleteFailed" xml:space="preserve">
-    <value>Impossibile eliminare il gruppo di categorie</value>
-  </data>
-  <data name="Cat_CategoryCreatedSuccess" xml:space="preserve">
-    <value>Categoria creata con successo</value>
-  </data>
-  <data name="Cat_CategoryUpdatedSuccess" xml:space="preserve">
-    <value>Categoria aggiornata con successo</value>
-  </data>
-  <data name="Cat_CategoryRenamedSuccess" xml:space="preserve">
-    <value>Categoria rinominata con successo</value>
-  </data>
-  <data name="Cat_CategoryDeletedSuccess" xml:space="preserve">
-    <value>Categoria eliminata con successo</value>
-  </data>
-  <data name="Cat_CategoryDeleteFailed" xml:space="preserve">
-    <value>Impossibile eliminare la categoria</value>
-  </data>
-  <data name="Cat_CategoryMergedSuccess" xml:space="preserve">
-    <value>{0} unita con successo</value>
-  </data>
-  <data name="Cat_BudgetUpdatedSuccess" xml:space="preserve">
-    <value>Budget aggiornato con successo</value>
-  </data>
-  <data name="Cat_ConfirmDeleteGroup" xml:space="preserve">
-    <value>Sei sicuro di voler eliminare questo gruppo di categorie?</value>
-  </data>
-  <data name="Cat_ConfirmDeleteCategory" xml:space="preserve">
-    <value>Sei sicuro di voler eliminare la categoria "{0}"?</value>
-  </data>
-  <data name="Cat_GroupHasActiveCategories" xml:space="preserve">
-    <value>Questo gruppo ha {0} categorie attive. Eliminale o spostale prima.</value>
-  </data>
-  <data name="Cat_NoCategoriesYet" xml:space="preserve">
-    <value>Nessuna categoria ancora</value>
-  </data>
-  <data name="Cat_NoCategoryGroupsYet" xml:space="preserve">
-    <value>Nessun gruppo di categorie ancora</value>
-  </data>
-  <data name="Cat_NoCategoriesInGroup" xml:space="preserve">
-    <value>Nessuna categoria in questo gruppo</value>
-  </data>
-  <data name="Cat_NoCategoriesClickToAdd" xml:space="preserve">
-    <value>Nessuna categoria in questo gruppo. Fai clic su + per aggiungerne una.</value>
-  </data>
-  <data name="Cat_CreateCategoriesFirstForBudgets" xml:space="preserve">
-    <value>Crea prima le categorie per iniziare a preventivare</value>
-  </data>
-  <data name="Cat_CreateGroupsDescription" xml:space="preserve">
-    <value>I gruppi di categorie aiutano a organizzare le tue categorie di spese ed entrate</value>
-  </data>
-  <data name="Cat_CreateFirstGroup" xml:space="preserve">
-    <value>Crea il Tuo Primo Gruppo</value>
-  </data>
-  <data name="Cat_DefaultMonthlyBudgets" xml:space="preserve">
-    <value>Budget Mensili Predefiniti</value>
-  </data>
-  <data name="Cat_MonthBudgets" xml:space="preserve">
-    <value>Budget di {0} {1}</value>
-  </data>
-  <data name="Cat_ViewDefaults" xml:space="preserve">
-    <value>Visualizza Predefiniti</value>
-  </data>
-  <data name="Cat_ViewingDefaults" xml:space="preserve">
-    <value>Visualizzazione Predefiniti</value>
-  </data>
-  <data name="Cat_MonthSpecificOverride" xml:space="preserve">
-    <value>Sovrascrittura budget specifica del mese</value>
-  </data>
-  <data name="Cat_RolloverEnabled" xml:space="preserve">
-    <value>Riporto abilitato</value>
-  </data>
-  <data name="Cat_OverspentTooltip" xml:space="preserve">
-    <value>Spesa eccessiva di {0} ({1:F1}% del budget)</value>
-  </data>
-  <data name="Cat_BudgetUsedTooltip" xml:space="preserve">
-    <value>{0:F1}% del budget utilizzato</value>
-  </data>
-  <data name="Cat_HelpTitle" xml:space="preserve">
-    <value>Categorie e Budget</value>
-  </data>
-  <data name="Cat_HelpDescription" xml:space="preserve">
-    <value>Organizza le tue transazioni in categorie e imposta budget per tracciare le tue spese</value>
-  </data>
-  <data name="Cat_HelpFeature1" xml:space="preserve">
-    <value>Crea gruppi di categorie per organizzare categorie correlate (es. Abitazione, Trasporti)</value>
-  </data>
-  <data name="Cat_HelpFeature2" xml:space="preserve">
-    <value>Aggiungi categorie all'interno dei gruppi per classificare le tue transazioni</value>
-  </data>
-  <data name="Cat_HelpFeature3" xml:space="preserve">
-    <value>Imposta budget mensili predefiniti per ogni categoria</value>
-  </data>
-  <data name="Cat_HelpFeature4" xml:space="preserve">
-    <value>Sovrascrivi i budget per mesi specifici quando necessario</value>
-  </data>
-  <data name="Cat_HelpFeature5" xml:space="preserve">
-    <value>Traccia la spesa effettiva rispetto agli importi preventivati</value>
-  </data>
-  <data name="Cat_HelpFeature6" xml:space="preserve">
-    <value>Abilita il riporto per trasferire il budget non utilizzato al mese successivo</value>
-  </data>
-  <data name="Cat_HelpHowTo1" xml:space="preserve">
-    <value>Fai clic su "Nuovo Gruppo" per creare un gruppo di categorie (Entrata o Spesa)</value>
-  </data>
-  <data name="Cat_HelpHowTo2" xml:space="preserve">
-    <value>Fai clic su "Nuova Categoria" o sul pulsante + su un gruppo per aggiungere categorie</value>
-  </data>
-  <data name="Cat_HelpHowTo3" xml:space="preserve">
-    <value>Passa alla vista "Budget" per impostare gli importi del budget per ogni categoria</value>
-  </data>
-  <data name="Cat_HelpHowTo4" xml:space="preserve">
-    <value>Usa "Visualizza Predefiniti" per impostare i tuoi budget mensili standard</value>
-  </data>
-  <data name="Cat_HelpHowTo5" xml:space="preserve">
-    <value>Naviga tra i mesi per visualizzare e regolare i budget per periodi specifici</value>
-  </data>
-  <data name="Cat_HelpTip1" xml:space="preserve">
-    <value>Inizia con categorie ampie e perfeziona secondo necessità</value>
-  </data>
-  <data name="Cat_HelpTip2" xml:space="preserve">
-    <value>Le categorie di entrate richiedono importi positivi, le categorie di spese richiedono negativi</value>
-  </data>
-  <data name="Cat_HelpTip3" xml:space="preserve">
-    <value>Usa la funzione di unione per consolidare categorie simili</value>
-  </data>
-  <data name="Cat_HelpTip4" xml:space="preserve">
-    <value>Visualizza la cronologia utilizzo per vedere come è stata utilizzata una categoria nel tempo</value>
-  </data>
-  <data name="Cat_HelpTip5" xml:space="preserve">
-    <value>Abilita il riporto per le categorie in cui desideri risparmiare budget non utilizzato</value>
-  </data>
   <!-- CategoryDialog -->
   <data name="CatDlg_CategoryName" xml:space="preserve">
     <value>Nome categoria</value>
@@ -5466,5 +5258,305 @@
   </data>
   <data name="Manage_McpTokens_InvalidInput" xml:space="preserve">
     <value>Impossibile creare il token. Controlla il nome e la scadenza e riprova.</value>
+  </data>
+  <data name="Mobile_Tips" xml:space="preserve">
+    <value>Suggerimenti</value>
+  </data>
+  <data name="Lbl_Unknown" xml:space="preserve">
+    <value>Sconosciuto</value>
+  </data>
+  <data name="Msg_ErrorLoadingAccounts" xml:space="preserve">
+    <value>Impossibile caricare i conti: {0}</value>
+  </data>
+  <data name="Msg_ErrorLoadingBalanceHistory" xml:space="preserve">
+    <value>Impossibile caricare lo storico dei saldi: {0}</value>
+  </data>
+  <data name="BalHist_SnapshotCreated" xml:space="preserve">
+    <value>Istantanea del saldo creata per {0}.</value>
+  </data>
+  <data name="Msg_ErrorLoadingAdjustments" xml:space="preserve">
+    <value>Impossibile caricare le rettifiche: {0}</value>
+  </data>
+  <data name="Msg_ErrorDeletingAdjustment" xml:space="preserve">
+    <value>Impossibile eliminare la rettifica: {0}</value>
+  </data>
+  <data name="SnapshotType_Manual" xml:space="preserve">
+    <value>Manuale</value>
+  </data>
+  <data name="SnapshotType_Automatic" xml:space="preserve">
+    <value>Automatica</value>
+  </data>
+  <data name="SnapshotType_Reconciliation" xml:space="preserve">
+    <value>Riconciliazione</value>
+  </data>
+  <data name="SnapshotType_OpeningBalanceAdjustment" xml:space="preserve">
+    <value>Rettifica del saldo iniziale</value>
+  </data>
+  <data name="InstallApp_Instructions" xml:space="preserve">
+    <value>Istruzioni per {0}</value>
+  </data>
+  <data name="Budget_TemplateSelect" xml:space="preserve">
+    <value>Seleziona un modello</value>
+  </data>
+  <data name="Budget_TemplateMonthly" xml:space="preserve">
+    <value>{0:N0} USD al mese</value>
+  </data>
+  <data name="Budget_TemplateBasic" xml:space="preserve">
+    <value>Spese essenziali</value>
+  </data>
+  <data name="Budget_TemplateStandard" xml:space="preserve">
+    <value>Spese ordinarie</value>
+  </data>
+  <data name="Budget_TemplateSavings" xml:space="preserve">
+    <value>Obiettivo risparmio</value>
+  </data>
+  <data name="Budget_TemplateFamily" xml:space="preserve">
+    <value>Budget familiare</value>
+  </data>
+  <data name="Budget_TemplateStudent" xml:space="preserve">
+    <value>Budget per studenti</value>
+  </data>
+  <data name="Budget_TemplateBasicDetails" xml:space="preserve">
+    <value>Casa ({0}), cibo ({1}), trasporti ({2}), utenze ({3}), spese personali ({4})</value>
+  </data>
+  <data name="Budget_TemplateStandardDetails" xml:space="preserve">
+    <value>Casa ({0}), cibo ({1}), trasporti ({2}), acquisti ({3}), svago ({4}), salute ({5}), spese personali ({6})</value>
+  </data>
+  <data name="Budget_TemplateSavingsDetails" xml:space="preserve">
+    <value>Casa ({0}), cibo ({1}), trasporti ({2}), risparmi ({3}), salute ({4}), spese personali ({5})</value>
+  </data>
+  <data name="Budget_TemplateFamilyDetails" xml:space="preserve">
+    <value>Casa ({0}), cibo ({1}), trasporti ({2}), istruzione ({3}), salute ({4}), svago ({5}), acquisti ({6})</value>
+  </data>
+  <data name="Budget_TemplateStudentDetails" xml:space="preserve">
+    <value>Casa ({0}), cibo ({1}), trasporti ({2}), istruzione ({3}), spese personali ({4})</value>
+  </data>
+  <data name="Budget_TemplateCreateError" xml:space="preserve">
+    <value>Impossibile creare il budget: {0}</value>
+  </data>
+  <data name="Checkout_Title" xml:space="preserve">
+    <value>Abbonati</value>
+  </data>
+  <data name="Checkout_Unavailable" xml:space="preserve">
+    <value>Questa opzione di fatturazione non è disponibile.</value>
+  </data>
+  <data name="Checkout_Terms" xml:space="preserve">
+    <value>I tuoi dati saranno archiviati sul server di MoneyBrain Cloud. L’abbonamento si rinnova automaticamente e puoi disdirlo in qualsiasi momento.</value>
+  </data>
+  <data name="Checkout_NotConfigured" xml:space="preserve">
+    <value>Il pagamento per il servizio Cloud non è ancora configurato. Riprova più tardi.</value>
+  </data>
+  <data name="Checkout_Connecting" xml:space="preserve">
+    <value>Connessione a Stripe...</value>
+  </data>
+  <data name="Checkout_Continue" xml:space="preserve">
+    <value>Procedi al pagamento sicuro</value>
+  </data>
+  <data name="Checkout_Back" xml:space="preserve">
+    <value>Torna ai prezzi</value>
+  </data>
+  <data name="Checkout_Monthly" xml:space="preserve">
+    <value>{0:F2} USD al mese, con fatturazione mensile.</value>
+  </data>
+  <data name="Checkout_Annual" xml:space="preserve">
+    <value>{0:F2} USD all’anno, con fatturazione annuale.</value>
+  </data>
+  <data name="Checkout_AccountError" xml:space="preserve">
+    <value>Impossibile identificare il tuo account. Accedi di nuovo.</value>
+  </data>
+  <data name="Checkout_Error" xml:space="preserve">
+    <value>Impossibile avviare il pagamento. Riprova più tardi.</value>
+  </data>
+  <data name="Insight_DefaultCategory" xml:space="preserve">
+    <value>Categoria predefinita</value>
+  </data>
+  <data name="Insight_SortOrder" xml:space="preserve">
+    <value>Ordinamento</value>
+  </data>
+  <data name="Insight_ExecuteError" xml:space="preserve">
+    <value>Impossibile eseguire la query: {0}</value>
+  </data>
+  <data name="Insight_QueryUpdated" xml:space="preserve">
+    <value>Query aggiornata.</value>
+  </data>
+  <data name="Insight_QuerySaved" xml:space="preserve">
+    <value>Query salvata.</value>
+  </data>
+  <data name="Insight_QueryDeleted" xml:space="preserve">
+    <value>Query eliminata.</value>
+  </data>
+  <data name="Insight_SaveError" xml:space="preserve">
+    <value>Impossibile salvare la query: {0}</value>
+  </data>
+  <data name="Insight_LoadError" xml:space="preserve">
+    <value>Impossibile caricare le query: {0}</value>
+  </data>
+  <data name="Insight_DeleteError" xml:space="preserve">
+    <value>Impossibile eliminare la query: {0}</value>
+  </data>
+  <data name="Reconnect_Connecting" xml:space="preserve">
+    <value>Riconnessione al server...</value>
+  </data>
+  <data name="Reconnect_NextAttempt" xml:space="preserve">
+    <value>Connessione persa. Nuovo tentativo tra</value>
+  </data>
+  <data name="Reconnect_Failed" xml:space="preserve">
+    <value>Impossibile riconnettersi.</value>
+  </data>
+  <data name="Reconnect_RetryOrReload" xml:space="preserve">
+    <value>Riprova o ricarica la pagina.</value>
+  </data>
+  <data name="Reconnect_Paused" xml:space="preserve">
+    <value>Il server ha sospeso la sessione.</value>
+  </data>
+  <data name="Reconnect_ResumeFailed" xml:space="preserve">
+    <value>Impossibile riprendere la sessione.</value>
+  </data>
+  <data name="Auth_SignedIn" xml:space="preserve">
+    <value>Hai effettuato l’accesso</value>
+  </data>
+  <data name="Auth_Greeting" xml:space="preserve">
+    <value>Ciao, {0}!</value>
+  </data>
+  <data name="Auth_ProviderError" xml:space="preserve">
+    <value>Errore del provider di accesso: {0}</value>
+  </data>
+  <data name="Auth_ExternalLoginError" xml:space="preserve">
+    <value>Impossibile caricare i dati di accesso esterno.</value>
+  </data>
+  <data name="Auth_NoLoginProviders" xml:space="preserve">
+    <value>Non è configurato alcun provider di accesso esterno.</value>
+  </data>
+  <data name="Auth_LoginProviderSetup" xml:space="preserve">
+    <value>Come configurare l’accesso esterno</value>
+  </data>
+  <data name="Auth_LoginWithProvider" xml:space="preserve">
+    <value>Accedi con {0}</value>
+  </data>
+  <data name="Manage_EnableAuth_Verified" xml:space="preserve">
+    <value>La tua app di autenticazione è stata verificata.</value>
+  </data>
+  <data name="Manage_Passkeys_NoCredential" xml:space="preserve">
+    <value>Il browser non ha fornito una passkey.</value>
+  </data>
+  <data name="Manage_Passkeys_AddError" xml:space="preserve">
+    <value>Impossibile aggiungere la passkey al tuo account.</value>
+  </data>
+  <data name="Manage_Passkeys_DeleteError" xml:space="preserve">
+    <value>Impossibile eliminare la passkey.</value>
+  </data>
+  <data name="Manage_Passkeys_InvalidId" xml:space="preserve">
+    <value>Il formato dell’ID della passkey non è valido.</value>
+  </data>
+  <data name="Manage_Passkeys_NotFound" xml:space="preserve">
+    <value>Passkey non trovata.</value>
+  </data>
+  <data name="Manage_Passkeys_UnknownAction" xml:space="preserve">
+    <value>Azione sconosciuta: {0}.</value>
+  </data>
+  <data name="Manage_Passkeys_Updated" xml:space="preserve">
+    <value>Passkey aggiornata.</value>
+  </data>
+  <data name="Manage_Passkeys_UpdateError" xml:space="preserve">
+    <value>Impossibile aggiornare la passkey.</value>
+  </data>
+  <data name="Msg_InvalidEmail" xml:space="preserve">
+    <value>Inserisci un indirizzo email valido.</value>
+  </data>
+  <data name="Validation_Phone" xml:space="preserve">
+    <value>Inserisci un numero di telefono valido.</value>
+  </data>
+  <data name="Validation_PasswordMismatch" xml:space="preserve">
+    <value>Le password non corrispondono.</value>
+  </data>
+  <data name="Validation_PasswordLength" xml:space="preserve">
+    <value>Usa da {2} a {1} caratteri per la password.</value>
+  </data>
+  <data name="Validation_CodeLength" xml:space="preserve">
+    <value>Il codice deve contenere da {2} a {1} caratteri.</value>
+  </data>
+  <data name="Validation_NameLength" xml:space="preserve">
+    <value>Il nome non può superare {1} caratteri.</value>
+  </data>
+  <data name="Insight_FilterRequired" xml:space="preserve">
+    <value>Seleziona una proprietà per il filtro.</value>
+  </data>
+  <data name="Insight_AggregationRequired" xml:space="preserve">
+    <value>Seleziona una proprietà da aggregare.</value>
+  </data>
+  <data name="Insight_XAxisRequired" xml:space="preserve">
+    <value>Seleziona una proprietà per l’asse X.</value>
+  </data>
+  <data name="Insight_YAxisRequired" xml:space="preserve">
+    <value>Seleziona una proprietà per l’asse Y.</value>
+  </data>
+  <data name="Auth_PasswordDigit" xml:space="preserve">
+    <value>Includi almeno una cifra nella password.</value>
+  </data>
+  <data name="Auth_PasswordLower" xml:space="preserve">
+    <value>Includi almeno una lettera minuscola nella password.</value>
+  </data>
+  <data name="Auth_PasswordUpper" xml:space="preserve">
+    <value>Includi almeno una lettera maiuscola nella password.</value>
+  </data>
+  <data name="Auth_PasswordSymbol" xml:space="preserve">
+    <value>Includi almeno un carattere speciale nella password.</value>
+  </data>
+  <data name="Auth_PasswordMin" xml:space="preserve">
+    <value>Usa almeno {0} caratteri per la password.</value>
+  </data>
+  <data name="Auth_PasswordUnique" xml:space="preserve">
+    <value>Usa almeno {0} caratteri diversi nella password.</value>
+  </data>
+  <data name="Auth_DuplicateEmail" xml:space="preserve">
+    <value>Questo indirizzo email è già in uso.</value>
+  </data>
+  <data name="Auth_InvalidToken" xml:space="preserve">
+    <value>Il link non è valido o è scaduto.</value>
+  </data>
+  <data name="Auth_PasskeyUnsupported" xml:space="preserve">
+    <value>Aggiorna il browser per usare le passkey.</value>
+  </data>
+  <data name="Auth_PasskeyFailed" xml:space="preserve">
+    <value>Impossibile usare la passkey. Riprova.</value>
+  </data>
+  <data name="Accounts_UnbilledDetails" xml:space="preserve">
+    <value>Include gli addebiti in sospeso non ancora fatturati. Seleziona per vedere le transazioni del mese.</value>
+  </data>
+  <data name="Accounts_SpendingDetails" xml:space="preserve">
+    <value>Include le transazioni registrate e in sospeso. Seleziona per vedere le transazioni del mese.</value>
+  </data>
+  <data name="Accounts_OverLimit" xml:space="preserve">
+    <value>Limite superato di {0}.</value>
+  </data>
+  <data name="Accounts_RemainingLimit" xml:space="preserve">
+    <value>Residuo: {0} ({1:N0}% disponibile).</value>
+  </data>
+  <data name="Tip_Budgeting_Rule_Title" xml:space="preserve">
+    <value>La regola del 50/30/20</value>
+  </data>
+  <data name="Tip_Budgeting_Rule_Content" xml:space="preserve">
+    <value>Questo metodo destina il 50% delle entrate alle necessità, il 30% ai desideri e il 20% al risparmio e al rimborso dei debiti.</value>
+  </data>
+  <data name="Import_DateRequired" xml:space="preserve">
+    <value>La colonna della data è obbligatoria</value>
+  </data>
+  <data name="Import_AmountRequired" xml:space="preserve">
+    <value>La colonna dell'importo è obbligatoria</value>
+  </data>
+  <data name="Import_InvalidAccount" xml:space="preserve">
+    <value>ID del conto non valido</value>
+  </data>
+  <data name="Import_MissingFields" xml:space="preserve">
+    <value>Mancano campi obbligatori</value>
+  </data>
+  <data name="Import_InvalidDate" xml:space="preserve">
+    <value>Data non valida (formato previsto: {0}): {1}</value>
+  </data>
+  <data name="Import_InvalidAmount" xml:space="preserve">
+    <value>Importo non valido (formato previsto: {0}): {1}</value>
+  </data>
+  <data name="Import_RowError" xml:space="preserve">
+    <value>Riga {0}: {1}</value>
   </data>
 </root>

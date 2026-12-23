@@ -14,7 +14,7 @@
 
 <PageTitle>@L["Manage_DeleteData_PageTitle"]</PageTitle>
 
-<StatusMessage Message="@message"/>
+<StatusMessage Message="@message" IsError="true"/>
 
 <h2>@L["Manage_DeleteData_Title"]</h2>
 
@@ -56,7 +56,7 @@
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -67,7 +67,7 @@
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 

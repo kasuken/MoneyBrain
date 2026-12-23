@@ -23,7 +23,7 @@
 }
 else
 {
-    <StatusMessage Message="@message"/>
+    <StatusMessage Message="@message" IsError="true"/>
     <h2>@L["Manage_EnableAuth_Title"]</h2>
     <div>
         <p>@L["Manage_EnableAuth_Intro"]</p>
@@ -82,7 +82,7 @@ else
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -93,7 +93,7 @@ else
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -105,7 +105,7 @@ else
 
         if (!is2faTokenValid)
         {
-            message = "Error: Verification code is invalid.";
+            message = L["Auth_2FA_InvalidCode"];
             return;
         }
 
@@ -113,7 +113,7 @@ else
         var userId = await UserManager.GetUserIdAsync(user);
         Logger.LogInformation("User with ID '{UserId}' has enabled 2FA with an authenticator app.", userId);
 
-        message = "Your authenticator app has been verified.";
+        message = L["Manage_EnableAuth_Verified"];
 
         if (await UserManager.CountRecoveryCodesAsync(user) == 0)
         {
@@ -171,8 +171,8 @@ else
 
     private sealed class InputModel
     {
-        [Required]
-        [StringLength(7, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.Required))]
+        [StringLength(7, MinimumLength = 6, ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.CodeLength))]
         [DataType(DataType.Text)]
         [Display(Name = "Verification Code")]
         public string Code { get; set; } = "";

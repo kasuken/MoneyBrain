@@ -32,17 +32,17 @@
     <MudPaper Class="pa-4 mb-4">
         <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-3">
             <MudIcon Icon="@Icons.Material.Filled.PhoneIphone" Class="mr-2" />
-            iPhone Instructions
+            @L["InstallApp_Instructions", "iPhone"]
         </MudText>
         <MudList T="string">
             <MudListItem T="string">
-                <MudText>1. Tap the <strong>Share</strong> button <MudIcon Icon="@Icons.Material.Filled.IosShare" Size="Size.Small" /> in Safari</MudText>
+                <MudText>1. @L["Pwa_IosStep1"] <MudIcon Icon="@Icons.Material.Filled.IosShare" Size="Size.Small" /></MudText>
             </MudListItem>
             <MudListItem T="string">
-                <MudText>2. Scroll down and tap <strong>Add to Home Screen</strong></MudText>
+                <MudText>2. @L["Pwa_IosStep2"]</MudText>
             </MudListItem>
             <MudListItem T="string">
-                <MudText>3. Tap <strong>Add</strong> in the top right corner</MudText>
+                <MudText>3. @L["Pwa_IosStep3"]</MudText>
             </MudListItem>
         </MudList>
     </MudPaper>
@@ -50,11 +50,11 @@
     <MudPaper Class="pa-4">
         <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-3">
             <MudIcon Icon="@Icons.Material.Filled.Android" Class="mr-2" />
-            Android Instructions
+            @L["InstallApp_Instructions", "Android"]
         </MudText>
         <MudText Class="mb-3">@L["InstallApp_AndroidInstructions"]</MudText>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.GetApp" OnClick="InstallPwa">
-            Install App
+            @L["Pwa_Install"]
         </MudButton>
         <MudText Typo="Typo.caption" Class="mt-2">@L["InstallApp_BrowserMenu"]</MudText>
     </MudPaper>

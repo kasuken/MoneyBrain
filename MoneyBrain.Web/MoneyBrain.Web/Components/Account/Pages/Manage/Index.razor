@@ -51,7 +51,7 @@
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -65,7 +65,7 @@
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectToInvalidUser();
             return;
         }
 
@@ -74,7 +74,7 @@
             var setPhoneResult = await UserManager.SetPhoneNumberAsync(user, Input.PhoneNumber);
             if (!setPhoneResult.Succeeded)
             {
-                RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_Profile_PhoneError"], HttpContext);
+                RedirectManager.RedirectToCurrentPageWithStatus(L["Manage_Profile_PhoneError"], HttpContext, isError: true);
                 return;
             }
         }
@@ -85,7 +85,7 @@
 
     private sealed class InputModel
     {
-        [Phone]
+        [Phone(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.Phone))]
         [Display(Name = "Phone number")]
         public string? PhoneNumber { get; set; }
     }

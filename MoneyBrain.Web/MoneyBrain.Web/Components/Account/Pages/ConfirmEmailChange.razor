@@ -16,11 +16,12 @@
 
 <h1>@L["Auth_ConfirmEmailChange_Title"]</h1>
 
-<StatusMessage Message="@message"/>
+<StatusMessage Message="@message" IsError="@(!confirmed)"/>
 <a class="w-100 btn mb-btn-primary" href="Account/Login">@L["Nav_SignIn"]</a>
 
 @code {
     private string? message;
+    private bool confirmed;
 
     [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
 
@@ -35,7 +36,7 @@
         if (UserId is null || Email is null || Code is null)
         {
             RedirectManager.RedirectToWithStatus(
-                "Account/Login", L["Auth_ConfirmEmailChange_InvalidLink"], HttpContext);
+                "Account/Login", L["Auth_ConfirmEmailChange_InvalidLink"], HttpContext, isError: true);
             return;
         }
 
@@ -64,6 +65,7 @@
         }
 
         await SignInManager.RefreshSignInAsync(user);
+        confirmed = true;
         message = L["Auth_ConfirmEmailChange_Success"];
     }
 

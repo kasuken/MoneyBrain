@@ -65,12 +65,12 @@
             <MudPaper @key="index" Class="pa-3 mb-2" Elevation="0" Style="background: var(--mud-palette-background-gray);">
                 <MudGrid>
                     <MudItem xs="12" md="3">
-                        <MudSelect T="string" Value="filter.Property"
+                        <MudSelect T="string" Value="@filter.Property"
                                    Label="@L["Insight_Property"]" Variant="Variant.Outlined" Dense="true"
                                    ValueChanged="@(v => OnPropertyChanged(index, v))">
                             @foreach (var prop in _availableProperties.Where(p => p.IsFilterable))
                             {
-                                <MudSelectItem @key="prop.Name" T="string" Value="@prop.Name">@prop.DisplayName</MudSelectItem>
+                                <MudSelectItem @key="prop.Name" T="string" Value="@prop.Name">@PropertyLabel(prop.Name, prop.DisplayName)</MudSelectItem>
                             }
                         </MudSelect>
                     </MudItem>
@@ -89,7 +89,7 @@
                         {
                             @if (filter.DataType == PropertyDataType.Boolean)
                             {
-                                <MudSelect T="string" Value="filter.Value"
+                                <MudSelect T="string" Value="@filter.Value"
                                            Label="@L["Insight_Value"]" Variant="Variant.Outlined" Dense="true"
                                            ValueChanged="@(v => OnValueChanged(index, v))">
                                     <MudSelectItem T="string" Value="@("true")">@L["Common_Yes"]</MudSelectItem>
@@ -99,14 +99,14 @@
                             else if (filter.DataType == PropertyDataType.Enum)
                             {
                                 var propMeta = _availableProperties.FirstOrDefault(p => p.Name == filter.Property);
-                                <MudSelect T="string" Value="filter.Value"
+                                <MudSelect T="string" Value="@filter.Value"
                                            Label="@L["Insight_Value"]" Variant="Variant.Outlined" Dense="true"
                                            ValueChanged="@(v => OnValueChanged(index, v))">
                                     @if (propMeta?.EnumValues != null)
                                     {
                                         @foreach (var enumVal in propMeta.EnumValues)
                                         {
-                                            <MudSelectItem @key="enumVal" T="string" Value="@enumVal">@enumVal</MudSelectItem>
+                                            <MudSelectItem @key="enumVal" T="string" Value="@enumVal">@EnumLabel(filter.Property, enumVal)</MudSelectItem>
                                         }
                                     }
                                 </MudSelect>
@@ -119,7 +119,7 @@
                             }
                             else
                             {
-                                <MudTextField T="string" Value="filter.Value"
+                                <MudTextField T="string" Value="@filter.Value"
                                               Label="@L["Insight_Value"]" Variant="Variant.Outlined" dense="true"
                                               ValueChanged="@(v => OnValueChanged(index, v))" />
                             }
@@ -134,7 +134,7 @@
                                 }
                                 else
                                 {
-                                    <MudTextField T="string" Value="filter.SecondValue"
+                                    <MudTextField T="string" Value="@filter.SecondValue"
                                                   Label="@L["Insight_ToValue"]" Variant="Variant.Outlined" dense="true" Class="mt-2"
                                                   ValueChanged="@(v => OnSecondValueChanged(index, v))" />
                                 }
@@ -175,23 +175,23 @@
                             </MudSelect>
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudSelect T="string" Value="_aggregationProperty"
+                            <MudSelect T="string" Value="@_aggregationProperty"
                                        Label="@L["Insight_AggregateProperty"]" Variant="Variant.Outlined"
                                        ValueChanged="OnAggregationPropertyChanged">
                                 @foreach (var prop in _availableProperties.Where(p => p.IsAggregatable))
                                 {
-                                    <MudSelectItem @key="prop.Name" T="string" Value="@prop.Name">@prop.DisplayName</MudSelectItem>
+                                    <MudSelectItem @key="prop.Name" T="string" Value="@prop.Name">@PropertyLabel(prop.Name, prop.DisplayName)</MudSelectItem>
                                 }
                             </MudSelect>
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudSelect T="string" Value="_groupByProperty"
+                            <MudSelect T="string" Value="@_groupByProperty"
                                        Label="@L["Lbl_Group"]" Variant="Variant.Outlined"
                                        ValueChanged="OnGroupByChanged">
                                 <MudSelectItem T="string" Value="@string.Empty">@L["Common_None"]</MudSelectItem>
                                 @foreach (var prop in _availableProperties.Where(p => p.IsGroupable))
                                 {
-                                    <MudSelectItem @key="prop.Name" T="string" Value="@prop.Name">@prop.DisplayName</MudSelectItem>
+                                    <MudSelectItem @key="prop.Name" T="string" Value="@prop.Name">@PropertyLabel(prop.Name, prop.DisplayName)</MudSelectItem>
                                 }
                             </MudSelect>
                         </MudItem>
@@ -217,7 +217,7 @@
                             </MudSelect>
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Value="_chartTitle"
+                            <MudTextField T="string" Value="@_chartTitle"
                                           Label="@L["Insight_ChartTitle"]" Variant="Variant.Outlined"
                                           ValueChanged="OnChartTitleChanged" />
                         </MudItem>
@@ -243,7 +243,7 @@
                         <Columns>
                             @foreach (var col in _result.Columns)
                             {
-                                <TemplateColumn @key="col.Name" T="AggregatedRow" Title="@col.DisplayName">
+                                <TemplateColumn @key="col.Name" T="AggregatedRow" Title="@PropertyLabel(col.Name, col.DisplayName)">
                                     <CellTemplate>
                                         @GetAggregatedValue(context.Item, col.Name)
                                     </CellTemplate>
@@ -260,9 +260,9 @@
                         <Columns>
                             @foreach (var col in _result.Columns)
                             {
-                                <TemplateColumn @key="col.Name" Title="@col.DisplayName">
+                                <TemplateColumn @key="col.Name" Title="@PropertyLabel(col.Name, col.DisplayName)">
                                     <CellTemplate>
-                                        @FormatValue(context.Item.GetValueOrDefault(col.Name), col.DataType)
+                                        @FormatValue(context.Item.GetValueOrDefault(col.Name), col)
                                     </CellTemplate>
                                 </TemplateColumn>
                             }

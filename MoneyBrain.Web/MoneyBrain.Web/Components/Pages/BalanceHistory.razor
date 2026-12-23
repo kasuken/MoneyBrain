@@ -44,7 +44,7 @@
                                 @foreach (var account in _accounts)
                                 {
                                     <MudSelectItem @key="account.Id" Value="@account">
-                                        @account.Name (@account.Type - @account.SubType)
+                                        @account.Name (@L[$"AccountType_{account.Type}"] - @L[$"SubType_{account.SubType}"])
                                     </MudSelectItem>
                                 }
                             </MudSelect>
@@ -139,7 +139,7 @@
                                     <MudChip T="string" 
                                             Size="Size.Small" 
                                             Color="@GetTypeColor(context.Type)">
-                                        @context.Type
+                                        @L[$"SnapshotType_{context.Type}"]
                                     </MudChip>
                                 </MudTd>
                                 <MudTd DataLabel="@L["Lbl_Notes"]">

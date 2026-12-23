@@ -21,7 +21,7 @@
 
 <PageTitle>@L["Auth_ExtLogin_PageTitle"]</PageTitle>
 
-<StatusMessage Message="@message"/>
+<StatusMessage Message="@message" IsError="true"/>
 <h1>@L["Auth_ExtLogin_Title"]</h1>
 <h2>@string.Format(L["Auth_ExtLogin_AssociateAccount"].Value, ProviderDisplayName)</h2>
 <hr/>
@@ -69,14 +69,14 @@
 
         if (RemoteError is not null)
         {
-            RedirectManager.RedirectToWithStatus("Account/Login", $"Error from external provider: {RemoteError}", HttpContext);
+            RedirectManager.RedirectToWithStatus("Account/Login", L["Auth_ProviderError", RemoteError], HttpContext, isError: true);
             return;
         }
 
         var info = await SignInManager.GetExternalLoginInfoAsync();
         if (info is null)
         {
-            RedirectManager.RedirectToWithStatus("Account/Login", "Error loading external login information.", HttpContext);
+            RedirectManager.RedirectToWithStatus("Account/Login", L["Auth_ExternalLoginError"], HttpContext, isError: true);
             return;
         }
 
@@ -100,7 +100,7 @@
     {
         if (externalLoginInfo is null)
         {
-            RedirectManager.RedirectToWithStatus("Account/Login", "Error loading external login information.", HttpContext);
+            RedirectManager.RedirectToWithStatus("Account/Login", L["Auth_ExternalLoginError"], HttpContext, isError: true);
             return;
         }
 
@@ -137,7 +137,7 @@
     {
         if (externalLoginInfo is null)
         {
-            RedirectManager.RedirectToWithStatus("Account/Login", "Error loading external login information during confirmation.", HttpContext);
+            RedirectManager.RedirectToWithStatus("Account/Login", L["Auth_ExternalLoginError"], HttpContext, isError: true);
             return;
         }
 
@@ -178,7 +178,7 @@
         }
         else
         {
-            message = $"Error: {string.Join(",", result.Errors.Select(error => error.Description))}";
+            message = string.Join(",", result.Errors.Select(error => error.Description));
         }
     }
 
@@ -207,7 +207,9 @@
 
     private sealed class InputModel
     {
-        [Required] [EmailAddress] public string Email { get; set; } = "";
+        [Required(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.Required))]
+        [EmailAddress(ErrorMessageResourceType = typeof(ValidationMessages), ErrorMessageResourceName = nameof(ValidationMessages.InvalidEmail))]
+        public string Email { get; set; } = "";
     }
 
 }

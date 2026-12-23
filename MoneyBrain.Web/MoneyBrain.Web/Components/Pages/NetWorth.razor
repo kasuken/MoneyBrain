@@ -109,7 +109,7 @@
                     @if (_history.PeakDate.HasValue)
                     {
                         <MudText Typo="Typo.body2" Color="Color.Default">
-                            on @_history.PeakDate.Value.ToString("MMM dd, yyyy")
+                            @_history.PeakDate.Value.ToString("D")
                         </MudText>
                     }
                 </MudPaper>
@@ -123,7 +123,7 @@
                     @if (_history.LowestDate.HasValue)
                     {
                         <MudText Typo="Typo.body2" Color="Color.Default">
-                            on @_history.LowestDate.Value.ToString("MMM dd, yyyy")
+                            @_history.LowestDate.Value.ToString("D")
                         </MudText>
                     }
                 </MudPaper>
