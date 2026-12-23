@@ -219,7 +219,7 @@ public partial class Dashboard
         YAxisTicks = 1,
         MaxNumYAxisTicks = 5,
         LineStrokeWidth = 3,
-        ChartPalette = ["#087443", "#405778", "#1759A0", "#894600", "#B42336"]
+        ChartPalette = ["var(--mb-success)", "var(--mb-accent)", "var(--mb-info)", "var(--mb-warning)", "var(--mb-danger)"]
     };
     
     private string GetCategoryIcon(string category) => category switch

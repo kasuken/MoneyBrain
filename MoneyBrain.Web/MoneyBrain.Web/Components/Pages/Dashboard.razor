@@ -11,19 +11,21 @@
     }
     else
     {
-        <section>
-            <h1>@L["Nav_NetWorth"] &middot; @L["Time_Today"]</h1>
-            <div class="balance">@FormatCurrency(_totalBalance)</div>
-        </section>
+        <header class="dashboard-header">
+            <div>
+                <h1>@L["Nav_NetWorth"] <span>&middot; @L["Time_Today"]</span></h1>
+                <div class="balance"><span>@_currencyCode</span> @_totalBalance.ToString("N2")</div>
+            </div>
 
-        <div class="month">
-            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="@(() => ChangeMonthAsync(-1))"
-                           Disabled="@(_loadingMonth || _loadingBudget)" aria-label="@L["Accessibility_PreviousMonth"]" />
-            <h2 aria-live="polite">@_periodStart.ToString("MMMM yyyy")</h2>
-            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="@(() => ChangeMonthAsync(1))"
-                           Disabled="@(_loadingMonth || _loadingBudget || _periodStart.AddMonths(1) > DateTime.Today)"
-                           aria-label="@L["Accessibility_NextMonth"]" />
-        </div>
+            <div class="month">
+                <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="@(() => ChangeMonthAsync(-1))"
+                               Disabled="@(_loadingMonth || _loadingBudget)" aria-label="@L["Accessibility_PreviousMonth"]" />
+                <h2 aria-live="polite">@_periodStart.ToString("MMMM yyyy")</h2>
+                <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="@(() => ChangeMonthAsync(1))"
+                               Disabled="@(_loadingMonth || _loadingBudget || _periodStart.AddMonths(1) > DateTime.Today)"
+                               aria-label="@L["Accessibility_NextMonth"]" />
+            </div>
+        </header>
 
         @if (_loadingMonth)
         {

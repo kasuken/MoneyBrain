@@ -3,32 +3,34 @@
 
 :root {
     /* Primary Colors */
-    --mb-primary: #087443;
+    --mb-primary: var(--mud-palette-primary);
+    --mb-on-primary: var(--mud-palette-primary-text);
     --mb-primary-dark: #055932;
     --mb-primary-light: #e8f9ed;
     
     /* Secondary Colors */
-    --mb-secondary: #2D3748;        /* Dark slate for headers/text */
+    --mb-secondary: #2D3748;
     --mb-secondary-light: #4A5568;
     
     /* Accent Colors */
-    --mb-accent: #405778;
+    --mb-accent: var(--mud-palette-secondary);
     --mb-accent-light: #EBF4FF;
+    --mb-focus: #075baa;
     
     /* Semantic Colors */
-    --mb-success: var(--mb-primary);
-    --mb-danger: #B42336;
-    --mb-warning: #894600;
-    --mb-info: #1759A0;
+    --mb-success: var(--mud-palette-success);
+    --mb-danger: var(--mud-palette-error);
+    --mb-warning: var(--mud-palette-warning);
+    --mb-info: var(--mud-palette-info);
     
     /* Background Colors */
-    --mb-bg-primary: #F7FAFC;       /* Light gray background */
-    --mb-bg-secondary: #FFFFFF;
-    --mb-bg-card: #FFFFFF;
+    --mb-bg-primary: var(--mud-palette-background);
+    --mb-bg-secondary: var(--mud-palette-surface);
+    --mb-bg-card: var(--mud-palette-surface);
     
     /* Text Colors */
-    --mb-text-primary: #1A202C;
-    --mb-text-secondary: #475569;
+    --mb-text-primary: var(--mud-palette-text-primary);
+    --mb-text-secondary: var(--mud-palette-text-secondary);
     --mb-text-muted: #536478;
     
     /* Border Colors */
@@ -46,6 +48,22 @@
     --mb-radius-lg: 12px;
 }
 
+:root[data-bs-theme="dark"] {
+    --mb-primary-dark: #91EFC0;
+    --mb-primary-light: #163D32;
+    --mb-secondary: var(--mb-text-primary);
+    --mb-secondary-light: var(--mb-text-secondary);
+    --mb-accent-light: #253654;
+    --mb-focus: var(--mb-info);
+    --mb-text-muted: #A1B2C5;
+    --mb-border: #43556A;
+    --mb-border-light: #2C3A4B;
+    --bs-body-bg: var(--mb-bg-primary);
+    --bs-body-color: var(--mb-text-primary);
+    --bs-secondary-rgb: 189, 203, 218;
+    --bs-danger-rgb: var(--mud-palette-error-rgb);
+}
+
 /* Global Styles */
 body {
     font-family: system-ui, 'Segoe UI', sans-serif;
@@ -61,7 +79,7 @@ body {
     left: 0.5rem;
     z-index: 1500;
     padding: 0.75rem 1rem;
-    background: white;
+    background: var(--mb-bg-card);
     color: var(--mb-primary-dark);
     transform: translateY(-150%);
 }
@@ -81,9 +99,9 @@ h1[tabindex="-1"]:focus {
 
 body :is(a, button, input, select, textarea, summary, [tabindex]:not(h1), .mud-button-root):focus-visible,
 body .mud-input-control:has(input:focus-visible) .mud-input-outlined-border {
-    outline: 3px solid #075baa !important;
+    outline: 3px solid var(--mb-focus) !important;
     outline-offset: 2px;
-    box-shadow: 0 0 0 2px white;
+    box-shadow: 0 0 0 2px var(--mb-bg-card);
 }
 
 body .mud-input-control input:focus-visible {
@@ -177,22 +195,22 @@ body .mud-input-control input:focus-visible {
 
 .mb-account-icon.bank {
     background: var(--mb-accent);
-    color: white;
+    color: var(--mud-palette-secondary-text);
 }
 
 .mb-account-icon.cash {
     background: var(--mb-primary);
-    color: white;
+    color: var(--mb-on-primary);
 }
 
 .mb-account-icon.credit {
     background: var(--mb-warning);
-    color: white;
+    color: var(--mud-palette-warning-text);
 }
 
 .mb-account-icon.investment {
     background: var(--mb-info);
-    color: white;
+    color: var(--mud-palette-info-text);
 }
 
 /* Typography */
@@ -239,7 +257,7 @@ body .mud-input-control input:focus-visible {
 /* Button Styling */
 .mb-btn-primary {
     background-color: var(--mb-primary) !important;
-    color: white !important;
+    color: var(--mb-on-primary) !important;
     border-radius: var(--mb-radius) !important;
     font-weight: 600 !important;
     text-transform: none !important;
@@ -434,7 +452,7 @@ body .mud-input-control input:focus-visible {
 
 .mb-toggle-btn.active {
     background: var(--mb-primary);
-    color: white;
+    color: var(--mb-on-primary);
 }
 
 /* Empty State */
@@ -711,8 +729,9 @@ body .mud-input-control input:focus-visible {
 .mb-header-nav {
     display: none;
     align-items: center;
-    gap: 0.25rem;
-    font-size: 0.9375rem;
+    gap: clamp(0.25rem, 0.5vw, 0.75rem);
+    font-size: 1rem;
+    white-space: nowrap;
 }
 
 @media (min-width: 80rem) {
@@ -726,25 +745,26 @@ body .mud-input-control input:focus-visible {
 }
 
 .mb-header-nav-link, .mb-header-nav .mb-report-menu .mud-button-root {
-    padding: 0.625rem 0.65rem;
+    padding: 0.75rem clamp(0.5rem, 5vw - 3.5rem, 0.75rem);
     font-size: inherit;
+    line-height: 1.5;
     letter-spacing: normal;
     text-transform: none;
-    border-radius: 0;
+    border-radius: var(--mb-radius);
     font-weight: 600;
-    color: var(--mb-text-secondary);
+    color: var(--mb-secondary);
     text-decoration: none;
-    border-bottom: 3px solid transparent;
-    transition: all 0.15s ease-in-out;
 }
 
-.mb-header-nav-link:hover {
+.mb-header-nav-link:hover, .mb-header-nav .mb-report-menu .mud-button-root:hover {
+    background: var(--mb-bg-primary);
     color: var(--mb-primary);
 }
 
-.mb-header-nav-link.active, .mb-report-menu.active .mud-button-root {
+.mb-header-nav-link.active, .mb-header-nav .mb-report-menu.active .mud-button-root {
+    background: var(--mb-primary-light);
     color: var(--mb-primary);
-    border-bottom-color: var(--mb-primary);
+    box-shadow: inset 0 -3px var(--mb-primary);
 }
 
 .mb-user-name {

@@ -2639,6 +2639,18 @@
     <value>Azioni</value>
   </data>
   <!-- Language Selector -->
+  <data name="Theme_Select" xml:space="preserve">
+    <value>Scegli tema</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Chiaro</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Scuro</value>
+  </data>
   <data name="Lang_SelectLanguage" xml:space="preserve">
     <value>Seleziona Lingua</value>
   </data>

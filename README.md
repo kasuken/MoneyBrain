@@ -20,6 +20,7 @@ MoneyBrain is a self-hosted personal finance app for tracking accounts, planning
 - **Reconcile with a statement.** Match transactions to your bank statement and lock reconciled entries against edits.
 - **Explore your data.** Review cash flow, category spending and budget variance, save queries in Insight Explorer or export results to CSV.
 - **Use your preferred language.** The app supports English, Italian, Spanish and German, with a compact ledger on phones and tablets.
+- **Choose a theme.** Use the theme icon in the header to select Light, Dark or System. System follows your device automatically and is the default. Your browser remembers your choice.
 
 ### How a pending purchase affects your budget
 

@@ -1,0 +1,71 @@
+@* Scope the palettes once so static and interactive pages switch together before first paint. *@
+<MudThemeProvider Theme="_light" ObserveSystemThemeChange="false" DefaultScrollbar />
+<MudThemeProvider Theme="_dark" IsDarkMode="true" ObserveSystemThemeChange="false" DefaultScrollbar />
+
+@code {
+    private static readonly Typography AppTypography = new()
+    {
+        Default = new DefaultTypography { FontFamily = ["system-ui", "Segoe UI", "sans-serif"] }
+    };
+
+    private static readonly LayoutProperties AppLayout = new() { DefaultBorderRadius = "8px" };
+
+    private readonly MudTheme _light = new()
+    {
+        Typography = AppTypography,
+        LayoutProperties = AppLayout,
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#087443",
+            Secondary = "#405778",
+            AppbarBackground = "#FFFFFF",
+            AppbarText = "#1A202C",
+            Background = "#F7FAFC",
+            Surface = "#FFFFFF",
+            TextPrimary = "#1A202C",
+            TextSecondary = "#475569",
+            DrawerBackground = "#FFFFFF",
+            DrawerText = "#334155",
+            DrawerIcon = "#475569",
+            Success = "#087443",
+            Error = "#B42336",
+            Warning = "#894600",
+            Info = "#1759A0"
+        }
+    };
+
+    private readonly MudTheme _dark = new()
+    {
+        PseudoCss = new PseudoCss { Scope = ":root[data-bs-theme=dark]" },
+        Typography = AppTypography,
+        LayoutProperties = AppLayout,
+        PaletteDark = new PaletteDark
+        {
+            Background = "#0E151E",
+            BackgroundGray = "#202D3C",
+            Surface = "#17212D",
+            AppbarBackground = "#17212D",
+            DrawerBackground = "#17212D",
+            AppbarText = "#EFF5FA",
+            TextPrimary = "#EFF5FA",
+            TextSecondary = "#BDCBDA",
+            DrawerText = "#EFF5FA",
+            DrawerIcon = "#BDCBDA",
+            ActionDefault = "#BDCBDA",
+            Divider = "#354558",
+            LinesDefault = "#354558",
+            Primary = "#63E3A5",
+            Secondary = "#B6C4FC",
+            Success = "#63E3A5",
+            Error = "#FF8997",
+            Warning = "#FFC36B",
+            Info = "#7DC2FF",
+            PrimaryContrastText = "#0E151E",
+            SecondaryContrastText = "#0E151E",
+            SuccessContrastText = "#0E151E",
+            ErrorContrastText = "#0E151E",
+            WarningContrastText = "#0E151E",
+            InfoContrastText = "#0E151E"
+        }
+    };
+}

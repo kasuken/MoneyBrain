@@ -1,15 +1,5 @@
 /* MoneyBrain Design System */
 :root {
-    /* Colors */
-    --mb-bg-primary: #FFFFFF;
-    --mb-bg-secondary: #F9FAFB;
-    --mb-text-primary: #1A1D21;
-    --mb-text-secondary: #4A5568;
-    --mb-text-muted: #536478;
-    --mb-border: #E2E8F0;
-    --mb-card-bg: #FFFFFF;
-    --mb-success: #087443;
-    
     /* Spacing & Radius */
     --mb-radius-md: 8px;
     --mb-radius-lg: 12px;
@@ -22,7 +12,7 @@
 /* Marketing Button Classes */
 .mb-btn-primary {
     background-color: var(--mb-success) !important;
-    color: white !important;
+    color: var(--mb-on-primary) !important;
     font-weight: 600 !important;
     padding: 12px 24px !important;
     border-radius: var(--mb-radius-md) !important;
@@ -52,7 +42,7 @@ html, body {
 }
 
 a, .btn-link {
-    color: #006bb7;
+    color: var(--mb-info);
 }
 
 .btn-primary {
@@ -62,7 +52,7 @@ a, .btn-link {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.1rem var(--mb-bg-card), 0 0 0 0.25rem var(--mb-focus);
 }
 
 .content {
@@ -70,11 +60,11 @@ a, .btn-link {
 }
 
 .valid.modified:not([type=checkbox]) {
-    outline: 1px solid #26b050;
+    outline: 1px solid var(--mb-success);
 }
 
 .invalid {
-    outline: 1px solid #e50000;
+    outline: 1px solid var(--mb-danger);
 }
 
 .validation-message {
@@ -210,7 +200,7 @@ a, .btn-link {
     border: 1px solid var(--green);
     border-radius: 0.55rem;
     background: var(--green);
-    color: #fff;
+    color: var(--mb-on-primary);
     font: inherit;
     font-weight: 650;
     text-decoration: none;
@@ -219,16 +209,16 @@ a, .btn-link {
 }
 
 .marketing-layout .marketing-button:hover {
-    background: #055630;
+    background: var(--mb-primary-dark);
 }
 
 .marketing-layout .marketing-button-outline {
     color: var(--green);
-    background: #fff;
+    background: var(--mb-bg-card);
 }
 
 .marketing-layout .marketing-button-outline:hover {
-    background: #e3f5ec;
+    background: var(--mb-primary-light);
 }
 
 /* Home */
@@ -244,7 +234,7 @@ a, .btn-link {
     --inset: clamp(1rem, 2vw, 1.75rem);
     margin: 0;
     padding: var(--inset) var(--inset) 0.625rem;
-    background: #fff;
+    background: var(--mb-bg-card);
     border: 1px solid var(--line);
     border-radius: 1rem;
     box-shadow: 0 14px 40px #1021380e, 0 2px 6px #10213808;
@@ -314,7 +304,7 @@ a, .btn-link {
 .marketing-band {
     padding-block: clamp(2.5rem, 5vw, 4.5rem);
     border-top: 1px solid var(--line);
-    background: #f8fafc;
+    background: var(--mb-bg-primary);
 }
 
 .marketing-layout .marketing-capture {
@@ -524,7 +514,7 @@ a, .btn-link {
         gap: 0.5rem;
         min-height: 44px;
         color: var(--green);
-        background: #fff;
+        background: var(--mb-bg-card);
         font-size: 0.9375rem;
         font-weight: 650;
     }

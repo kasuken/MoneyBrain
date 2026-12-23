@@ -210,6 +210,21 @@ public sealed class TransactionUiTests
     }
 
     [TestMethod]
+    public async Task Dashboard_separates_the_currency_code_from_signed_net_worth()
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        db.UserSettings.Add(new UserSettings { UserId = FinanceDatabase.Owner, CurrencyCode = "CHF", TimeZoneId = "UTC" });
+        db.Accounts.Attach(_card);
+        _card.OpeningBalance = -1234.50m;
+        await db.SaveChangesAsync();
+
+        var html = await Render<Dashboard>(new());
+        var header = Regex.Match(html, "<header.*?</header>", RegexOptions.Singleline).Value;
+        StringAssert.Contains(Regex.Replace(header, "<[^>]+>", ""), "CHF -1,234.50");
+    }
+
+    [TestMethod]
     public async Task Pending_only_month_shows_the_amount_without_a_posted_comparison_or_empty_message()
     {
         var summary = await RenderCashflowSummary(new() { PendingIncome = 45.25m });

@@ -1,7 +1,7 @@
 @inherits LayoutComponentBase
+@using MoneyBrain.Web.Components.Shared
 @inject NavigationManager Navigation
 
-<MudThemeProvider Theme="_theme" IsDarkMode="false" />
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
@@ -25,6 +25,7 @@
                     <a class="account-link" href="/Account/Login">Sign in</a>
                 </NotAuthorized>
             </AuthorizeView>
+            <ThemeSelector />
             <button class="menu-button" type="button" popovertarget="marketing-menu" aria-label="Menu">
                 <MudIcon Icon="@Icons.Material.Filled.Menu" />
             </button>
@@ -60,17 +61,3 @@
         </div>
     </footer>
 </div>
-
-@code {
-    private readonly MudTheme _theme = new()
-    {
-        PaletteLight = new PaletteLight
-        {
-            Primary = "#087443",
-            Background = "#FFFFFF",
-            Surface = "#FFFFFF",
-            TextPrimary = "#102138",
-            TextSecondary = "#475569"
-        }
-    };
-}

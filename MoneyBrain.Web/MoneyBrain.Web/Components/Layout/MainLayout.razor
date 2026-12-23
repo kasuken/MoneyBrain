@@ -8,7 +8,6 @@
 @implements IDisposable
 
 @* Required *@
-<MudThemeProvider Theme="_theme" />
 <MudPopoverProvider />
 
 @* Needed for dialogs *@
@@ -44,6 +43,7 @@
         
         <MudSpacer />
         
+        <ThemeSelector />
         <LanguageSelector />
         
         <AuthorizeView>
@@ -159,39 +159,6 @@
 
     private void CloseUserMenu() => _userMenuOpen = false;
     
-    private MudTheme _theme = new()
-    {
-        PaletteLight = new PaletteLight
-        {
-            Primary = "#087443",
-            Secondary = "#405778",
-            AppbarBackground = "#FFFFFF",
-            AppbarText = "#1A202C",
-            Background = "#F7FAFC",
-            Surface = "#FFFFFF",
-            TextPrimary = "#1A202C",
-            TextSecondary = "#475569",
-            DrawerBackground = "#FFFFFF",
-            DrawerText = "#334155",
-            DrawerIcon = "#475569",
-            Success = "#087443",
-            Error = "#B42336",
-            Warning = "#894600",
-            Info = "#1759A0"
-        },
-        Typography = new Typography
-        {
-            Default = new DefaultTypography
-            {
-                FontFamily = ["system-ui", "Segoe UI", "sans-serif"]
-            }
-        },
-        LayoutProperties = new LayoutProperties
-        {
-            DefaultBorderRadius = "8px"
-        }
-    };
-
     protected override void OnInitialized()
     {
         NavigationManager.LocationChanged += OnLocationChanged;

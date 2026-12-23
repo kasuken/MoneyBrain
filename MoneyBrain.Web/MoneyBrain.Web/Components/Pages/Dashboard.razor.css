@@ -13,7 +13,7 @@ h1, h3 {
     font-size: 1rem;
 }
 
-h1, dt, .plans, .pending {
+h1 span, dt, .plans, .pending {
     color: var(--mb-text-secondary);
 }
 
@@ -21,10 +21,32 @@ h2 {
     font-size: 1.25rem;
 }
 
+.dashboard-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+h1 span {
+    font-weight: 500;
+}
+
 .balance {
+    margin-top: 0.25rem;
     font-size: clamp(2rem, 5vw, 3rem);
     font-weight: 700;
-    letter-spacing: -0.045em;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.balance span {
+    font-size: 0.5em;
+    font-weight: 600;
+    letter-spacing: normal;
+    color: var(--mb-text-secondary);
 }
 
 .month, .line {
@@ -34,12 +56,16 @@ h2 {
 }
 
 .month {
-    margin: 1rem 0 0.75rem -0.75rem;
+    justify-content: space-between;
+    background: var(--mb-bg-card);
+    border: 1px solid var(--mb-border);
+    border-radius: var(--mb-radius-lg);
 }
 
 .month h2 {
-    min-width: min(11rem, 52vw);
+    min-width: min(11rem, 48vw);
     text-align: center;
+    line-height: 1.3;
 }
 
 .line {
@@ -87,6 +113,14 @@ dd {
 }
 
 @media (max-width: 599px) {
+    .month {
+        width: 100%;
+    }
+
+    .month h2 {
+        font-size: 1.125rem;
+    }
+
     .dashboard .mb-card, .dashboard .mb-chart-container {
         padding: 1rem;
     }

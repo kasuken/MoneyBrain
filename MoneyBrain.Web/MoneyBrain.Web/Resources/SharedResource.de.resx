@@ -449,6 +449,18 @@
     <value>Benutzerdefiniert</value>
   </data>
   <!-- Language Selector -->
+  <data name="Theme_Select" xml:space="preserve">
+    <value>Design auswählen</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Hell</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Dunkel</value>
+  </data>
   <data name="Lang_SelectLanguage" xml:space="preserve">
     <value>Sprache auswählen</value>
   </data>

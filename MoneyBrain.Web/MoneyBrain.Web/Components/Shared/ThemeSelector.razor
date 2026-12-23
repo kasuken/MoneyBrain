@@ -1,0 +1,31 @@
+@inject IStringLocalizer<SharedResource> L
+
+@{
+    (string Mode, string Icon, string Label)[] options =
+    [
+        ("system", Icons.Material.Outlined.Computer, L["Theme_System"]),
+        ("light", Icons.Material.Outlined.LightMode, L["Theme_Light"]),
+        ("dark", Icons.Material.Outlined.DarkMode, L["Theme_Dark"])
+    ];
+}
+
+<button type="button" class="theme-trigger" popovertarget="theme-options" title="@L["Theme_Select"]">
+    <span class="visually-hidden">@L["Theme_Select"]:</span>
+    @foreach (var option in options)
+    {
+        <span class="@option.Mode">
+            <MudIcon Icon="@option.Icon" />
+            <span class="visually-hidden">@option.Label</span>
+        </span>
+    }
+</button>
+<div id="theme-options" popover="auto" role="group" aria-label="@L["Theme_Select"]">
+    @foreach (var option in options)
+    {
+        <button type="button" data-theme-choice="@option.Mode" popovertarget="theme-options" popovertargetaction="hide">
+            <MudIcon Icon="@option.Icon" Size="Size.Small" />
+            @option.Label
+            <MudIcon Icon="@Icons.Material.Filled.Check" Size="Size.Small" Class="theme-check" />
+        </button>
+    }
+</div>
