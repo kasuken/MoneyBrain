@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-23
+
+### Added
+- **Add a transaction from the dashboard.** A floating **+** button in the bottom-right corner stays within reach as you scroll, which makes quick entry easier on phones. It opens the usual transaction form. After you save, net worth, the monthly summary, budgets and charts refresh without changing the selected month.
+
 ## [1.6.0] - 2026-12-23
 
 ### Added
