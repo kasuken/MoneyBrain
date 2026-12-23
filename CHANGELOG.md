@@ -4,7 +4,10 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.3.1] - 2026-12-23
+
+### Security
+- **Hosted licensing only counts MoneyBrain subscriptions.** The license check used to accept any active subscription on the customer found by email, so a subscriber to another product in the same Stripe account could get MoneyBrain access. A subscription now grants a license only when it uses the configured `Stripe__CloudMonthlyPriceId` or `Stripe__CloudAnnualPriceId`. This applies to the email lookup, the revalidation of a stored subscription and the Stripe webhooks. All customers with the user's email are checked, not just the newest one. If neither price ID is configured, no subscription grants a license. Licenses that were granted by another product's subscription expire on their next validation.
 
 ### Changed
 - Moved to .NET 11 (SDK, both Docker image stages and the Microsoft packages, now 11.0.1). The `System.Security.Cryptography.Pkcs` pin is gone because .NET 11 includes that library. The hosted Azure Web App needs its runtime stack set to .NET 11 before the next release.
