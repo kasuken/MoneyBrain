@@ -111,12 +111,18 @@ public class LicenseService : ILicenseService
                 var subscriptionService = new SubscriptionService();
                 var subscription = await subscriptionService.GetAsync(license.StripeSubscriptionId, cancellationToken: cancellationToken);
 
-                UpdateLicenseFromSubscription(license, subscription);
-                license.LastValidatedAt = DateTime.UtcNow;
-                license.UpdatedAt = DateTime.UtcNow;
+                if (IsMoneyBrainSubscription(subscription))
+                {
+                    UpdateLicenseFromSubscription(license, subscription);
+                    license.LastValidatedAt = DateTime.UtcNow;
+                    license.UpdatedAt = DateTime.UtcNow;
 
-                await context.SaveChangesAsync(cancellationToken);
-                return IsLicenseValid(license);
+                    await context.SaveChangesAsync(cancellationToken);
+                    return IsLicenseValid(license);
+                }
+
+                _logger.LogWarning("Stored subscription {SubscriptionId} for user {UserId} is not a MoneyBrain subscription, will try email lookup",
+                    license.StripeSubscriptionId, userId);
             }
             catch (StripeException ex)
             {
@@ -144,62 +150,35 @@ public class LicenseService : ILicenseService
 
         try
         {
-            var customerId = existingLicense?.StripeCustomerId;
-
-            // If we don't have a customer ID, try to find one by email
-            if (string.IsNullOrEmpty(customerId))
+            // The same Stripe account may hold customers and subscriptions for other products,
+            // so only MoneyBrain subscriptions on any customer with this email count.
+            var customerIds = new List<string>();
+            if (!string.IsNullOrEmpty(existingLicense?.StripeCustomerId))
             {
-                var customerService = new CustomerService();
-                var customers = await customerService.ListAsync(new CustomerListOptions
-                {
-                    Email = user.Email,
-                    Limit = 1
-                }, cancellationToken: cancellationToken);
-                customerId = customers.Data.FirstOrDefault()?.Id;
+                customerIds.Add(existingLicense.StripeCustomerId);
             }
 
-            if (string.IsNullOrEmpty(customerId))
+            var customerService = new CustomerService();
+            var customers = customerService.ListAutoPagingAsync(new CustomerListOptions
+            {
+                Email = user.Email,
+                Limit = 100
+            }, cancellationToken: cancellationToken);
+            await foreach (var customer in customers.WithCancellation(cancellationToken))
+            {
+                if (!customerIds.Contains(customer.Id))
+                {
+                    customerIds.Add(customer.Id);
+                }
+            }
+
+            if (customerIds.Count == 0)
             {
                 _logger.LogDebug("No Stripe customer found for email {Email}", user.Email);
                 return false;
             }
 
-            // Get active or trialing subscriptions for this customer
-            var subscriptionService = new SubscriptionService();
-            Subscription? activeSubscription = null;
-
-            // Check for active subscriptions first
-            var activeSubscriptions = await subscriptionService.ListAsync(new SubscriptionListOptions
-            {
-                Customer = customerId,
-                Status = "active",
-                Limit = 1
-            }, cancellationToken: cancellationToken);
-            activeSubscription = activeSubscriptions.Data.FirstOrDefault();
-
-            // If no active, check for trialing
-            if (activeSubscription == null)
-            {
-                var trialingSubscriptions = await subscriptionService.ListAsync(new SubscriptionListOptions
-                {
-                    Customer = customerId,
-                    Status = "trialing",
-                    Limit = 1
-                }, cancellationToken: cancellationToken);
-                activeSubscription = trialingSubscriptions.Data.FirstOrDefault();
-            }
-
-            // If still no subscription, check for past_due (grace period)
-            if (activeSubscription == null)
-            {
-                var pastDueSubscriptions = await subscriptionService.ListAsync(new SubscriptionListOptions
-                {
-                    Customer = customerId,
-                    Status = "past_due",
-                    Limit = 1
-                }, cancellationToken: cancellationToken);
-                activeSubscription = pastDueSubscriptions.Data.FirstOrDefault();
-            }
+            var activeSubscription = await FindMoneyBrainSubscriptionAsync(customerIds, cancellationToken);
 
             if (activeSubscription == null)
             {
@@ -207,12 +186,11 @@ public class LicenseService : ILicenseService
                 if (existingLicense != null)
                 {
                     existingLicense.Status = LicenseStatus.Expired;
-                    existingLicense.StripeCustomerId = customerId;
                     existingLicense.LastValidatedAt = DateTime.UtcNow;
                     existingLicense.UpdatedAt = DateTime.UtcNow;
                     await context.SaveChangesAsync(cancellationToken);
                 }
-                _logger.LogDebug("No active subscription found for customer {CustomerId}", customerId);
+                _logger.LogDebug("No active MoneyBrain subscription found for email {Email}", user.Email);
                 return false;
             }
 
@@ -228,7 +206,7 @@ public class LicenseService : ILicenseService
                 context.UserLicenses.Add(license);
             }
 
-            license.StripeCustomerId = customerId;
+            license.StripeCustomerId = activeSubscription.CustomerId;
             license.StripeSubscriptionId = activeSubscription.Id;
             UpdateLicenseFromSubscription(license, activeSubscription);
             license.LastValidatedAt = DateTime.UtcNow;
@@ -378,7 +356,16 @@ public class LicenseService : ILicenseService
         if (session == null) return;
 
         var userId = session.ClientReferenceId;
-        if (string.IsNullOrEmpty(userId)) return;
+        if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(session.SubscriptionId)) return;
+
+        // Checkout sessions from other products on the same Stripe account must not create a license.
+        var subscriptionService = new SubscriptionService();
+        var subscription = await subscriptionService.GetAsync(session.SubscriptionId, cancellationToken: cancellationToken);
+        if (!IsMoneyBrainSubscription(subscription))
+        {
+            _logger.LogDebug("Ignoring checkout session {SessionId} for non-MoneyBrain subscription {SubscriptionId}", session.Id, subscription.Id);
+            return;
+        }
 
         var license = await context.UserLicenses
             .FirstOrDefaultAsync(l => l.UserId == userId, cancellationToken);
@@ -399,13 +386,7 @@ public class LicenseService : ILicenseService
         license.UpdatedAt = DateTime.UtcNow;
         license.LastValidatedAt = DateTime.UtcNow;
 
-        // Fetch subscription details to get plan name and end date
-        if (!string.IsNullOrEmpty(session.SubscriptionId))
-        {
-            var subscriptionService = new SubscriptionService();
-            var subscription = await subscriptionService.GetAsync(session.SubscriptionId, cancellationToken: cancellationToken);
-            UpdateLicenseFromSubscription(license, subscription);
-        }
+        UpdateLicenseFromSubscription(license, subscription);
 
         await context.SaveChangesAsync(cancellationToken);
         _logger.LogInformation("Activated license for user {UserId}", userId);
@@ -415,6 +396,27 @@ public class LicenseService : ILicenseService
     {
         var subscription = stripeEvent.Data.Object as Subscription;
         if (subscription == null) return;
+
+        if (subscription.Items?.Data is not { Count: > 0 })
+        {
+            subscription = await new SubscriptionService().GetAsync(subscription.Id, cancellationToken: cancellationToken);
+        }
+
+        if (!IsMoneyBrainSubscription(subscription))
+        {
+            // A stored subscription that was switched to another product no longer grants a license.
+            var staleLicense = await context.UserLicenses
+                .FirstOrDefaultAsync(l => l.StripeSubscriptionId == subscription.Id, cancellationToken);
+            if (staleLicense != null)
+            {
+                staleLicense.Status = LicenseStatus.Expired;
+                staleLicense.UpdatedAt = DateTime.UtcNow;
+                await context.SaveChangesAsync(cancellationToken);
+            }
+
+            _logger.LogDebug("Ignoring Stripe subscription event for non-MoneyBrain subscription {SubscriptionId}", subscription.Id);
+            return;
+        }
 
         var userId = subscription.Metadata.TryGetValue("userId", out var id) ? id : null;
         if (string.IsNullOrEmpty(userId))
@@ -489,6 +491,58 @@ public class LicenseService : ILicenseService
             _logger.LogWarning("Payment failed for subscription {SubscriptionId}, user {UserId}",
                 invoice.SubscriptionId, license.UserId);
         }
+    }
+
+    private async Task<Subscription?> FindMoneyBrainSubscriptionAsync(IReadOnlyList<string> customerIds, CancellationToken cancellationToken)
+    {
+        var subscriptionService = new SubscriptionService();
+
+        // Prefer active, then trialing, then past_due (grace period).
+        foreach (var status in new[] { "active", "trialing", "past_due" })
+        {
+            foreach (var customerId in customerIds)
+            {
+                var subscriptions = subscriptionService.ListAutoPagingAsync(new SubscriptionListOptions
+                {
+                    Customer = customerId,
+                    Status = status,
+                    Limit = 100
+                }, cancellationToken: cancellationToken);
+
+                await foreach (var subscription in subscriptions.WithCancellation(cancellationToken))
+                {
+                    if (IsMoneyBrainSubscription(subscription))
+                    {
+                        return subscription;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private bool IsMoneyBrainSubscription(Subscription subscription) =>
+        IsMoneyBrainSubscription(subscription, _stripeSettings);
+
+    /// <summary>
+    /// Returns <c>true</c> when at least one subscription item uses a configured MoneyBrain Cloud price.
+    /// The Stripe account can also hold subscriptions for other products, which must not grant a license.
+    /// </summary>
+    public static bool IsMoneyBrainSubscription(Subscription subscription, StripeSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(subscription);
+        ArgumentNullException.ThrowIfNull(settings);
+
+        var items = subscription.Items?.Data;
+        if (items is null)
+        {
+            return false;
+        }
+
+        return items.Any(item =>
+            !string.IsNullOrEmpty(item.Price?.Id) &&
+            (item.Price.Id == settings.CloudMonthlyPriceId || item.Price.Id == settings.CloudAnnualPriceId));
     }
 
     private void UpdateLicenseFromSubscription(UserLicense license, Subscription subscription)

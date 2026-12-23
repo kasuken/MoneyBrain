@@ -5797,4 +5797,107 @@
   <data name="OpenBalAdjDlg_SaveError" xml:space="preserve">
     <value>Anfangssaldo konnte nicht angepasst werden: {0}</value>
   </data>
+  <!-- Manage - MCP access tokens -->
+  <data name="Manage_McpTokens_PageTitle" xml:space="preserve">
+    <value>MCP-Zugriffstoken</value>
+  </data>
+  <data name="Manage_McpTokens_Title" xml:space="preserve">
+    <value>MCP-Zugriffstoken</value>
+  </data>
+  <data name="Manage_McpTokens_Intro" xml:space="preserve">
+    <value>Erstellen Sie ein Token, um einen KI-Client wie Codex, Claude Code oder VS Code über MCP mit MoneyBrain zu verbinden. Das Token handelt in Ihrem Namen: Wer es besitzt, kann Ihre Finanzen lesen, bis es abläuft oder Sie es widerrufen. Der Client kann Gelesenes an seinen KI-Anbieter senden.</value>
+  </data>
+  <data name="Manage_McpTokens_ServerUrl" xml:space="preserve">
+    <value>MCP-Server-URL:</value>
+  </data>
+  <data name="Manage_McpTokens_CopyNow" xml:space="preserve">
+    <value>Kopieren Sie dieses Token jetzt. Es wird nicht erneut angezeigt.</value>
+  </data>
+  <data name="Manage_McpTokens_TokenLabel" xml:space="preserve">
+    <value>Neues MCP-Zugriffstoken</value>
+  </data>
+  <data name="Manage_McpTokens_CodexExample" xml:space="preserve">
+    <value>Codex-Beispiel für ~/.codex/config.toml, mit dem Token in der Umgebungsvariable MONEYBRAIN_MCP_TOKEN:</value>
+  </data>
+  <data name="Manage_McpTokens_Create" xml:space="preserve">
+    <value>Token erstellen</value>
+  </data>
+  <data name="Manage_McpTokens_Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Manage_McpTokens_NamePlaceholder" xml:space="preserve">
+    <value>Zum Beispiel: Codex auf meinem Laptop</value>
+  </data>
+  <data name="Manage_McpTokens_Expiry" xml:space="preserve">
+    <value>Läuft ab</value>
+  </data>
+  <data name="Manage_McpTokens_Expiry30" xml:space="preserve">
+    <value>In 30 Tagen</value>
+  </data>
+  <data name="Manage_McpTokens_Expiry90" xml:space="preserve">
+    <value>In 90 Tagen</value>
+  </data>
+  <data name="Manage_McpTokens_Expiry365" xml:space="preserve">
+    <value>In 1 Jahr</value>
+  </data>
+  <data name="Manage_McpTokens_ExpiryNever" xml:space="preserve">
+    <value>Nie</value>
+  </data>
+  <data name="Manage_McpTokens_AllowWrites" xml:space="preserve">
+    <value>Änderungen erlauben (der Client muss jede Änderung trotzdem bestätigen)</value>
+  </data>
+  <data name="Manage_McpTokens_CreateButton" xml:space="preserve">
+    <value>Token erstellen</value>
+  </data>
+  <data name="Manage_McpTokens_Existing" xml:space="preserve">
+    <value>Ihre Token</value>
+  </data>
+  <data name="Manage_McpTokens_None" xml:space="preserve">
+    <value>Sie haben noch keine Token.</value>
+  </data>
+  <data name="Manage_McpTokens_Access" xml:space="preserve">
+    <value>Zugriff</value>
+  </data>
+  <data name="Manage_McpTokens_ReadOnly" xml:space="preserve">
+    <value>Nur lesen</value>
+  </data>
+  <data name="Manage_McpTokens_ReadWrite" xml:space="preserve">
+    <value>Lesen und ändern</value>
+  </data>
+  <data name="Manage_McpTokens_Created" xml:space="preserve">
+    <value>Erstellt</value>
+  </data>
+  <data name="Manage_McpTokens_LastUsed" xml:space="preserve">
+    <value>Zuletzt verwendet</value>
+  </data>
+  <data name="Manage_McpTokens_NotUsed" xml:space="preserve">
+    <value>Noch nicht verwendet</value>
+  </data>
+  <data name="Manage_McpTokens_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Manage_McpTokens_Active" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="Manage_McpTokens_Expired" xml:space="preserve">
+    <value>Abgelaufen</value>
+  </data>
+  <data name="Manage_McpTokens_Revoked" xml:space="preserve">
+    <value>Widerrufen</value>
+  </data>
+  <data name="Manage_McpTokens_Revoke" xml:space="preserve">
+    <value>Widerrufen</value>
+  </data>
+  <data name="Manage_McpTokens_RevokedMessage" xml:space="preserve">
+    <value>Token widerrufen. Clients, die es verwenden, können sich nicht mehr verbinden.</value>
+  </data>
+  <data name="Manage_McpTokens_NotFound" xml:space="preserve">
+    <value>Das Token wurde nicht gefunden oder ist bereits widerrufen.</value>
+  </data>
+  <data name="Manage_McpTokens_LimitReached" xml:space="preserve">
+    <value>Sie haben bereits {0} aktive Token. Widerrufen Sie eines, bevor Sie ein neues erstellen.</value>
+  </data>
+  <data name="Manage_McpTokens_InvalidInput" xml:space="preserve">
+    <value>Das Token konnte nicht erstellt werden. Prüfen Sie Name und Ablauf und versuchen Sie es erneut.</value>
+  </data>
 </root>

@@ -23,7 +23,7 @@ MoneyBrain is a lightweight, self-hosted personal finance app for tracking accou
 - **Reports**: cashflow, category spending, budget vs actual, net worth, and account balance history.
 - **CSV import & export**: import transactions with column mapping + preview, export reports to CSV.
 - **Recurring transactions**: generate upcoming transactions automatically.
-- **External AI clients (MCP)**: opt-in, OAuth-authorized access to finance tools, with separately enabled writes. See [MCP setup and security](docs/MCP.md).
+- **External AI clients (MCP)**: opt-in access to finance tools for Codex, Claude Code, VS Code and other MCP clients, using personal access tokens (or optional OAuth), with separately enabled writes. See [MCP setup and security](docs/MCP.md).
 - **Progressive Web App (PWA)**: install on any device for an app-like experience.
 
 ## 🛠️ Tech Stack
@@ -416,7 +416,7 @@ MoneyBrain is evolving toward the PRD in `.github/prd.instructions.md`. Some are
 
 MoneyBrain is available as free, open-source self-hosted software and as a paid hosted service. With MoneyBrain Cloud, data stays on the hosted server; with self-hosting, data stays on the user's own server. The deployments do not sync data between servers. Both editions include the core finance features.
 
-The Docker Compose setup in this repository runs the self-hosted app with SQL Server, an in-memory cache and no subscription checks. `Licensing:Enabled` is `false` by default, so self-hosted users do not need Stripe keys. The hosted deployment enables licensing and uses Stripe recurring subscriptions. Configure the Stripe credentials and recurring Price IDs through deployment settings (for example `Stripe__SecretKey`, `Stripe__WebhookSecret`, `Stripe__CloudMonthlyPriceId`, and `Stripe__CloudAnnualPriceId`); do not put credentials in checked-in configuration. Set the Stripe Customer Portal to allow customers to cancel their subscriptions.
+The Docker Compose setup in this repository runs the self-hosted app with SQL Server, an in-memory cache and no subscription checks. `Licensing:Enabled` is `false` by default, so self-hosted users do not need Stripe keys. The hosted deployment enables licensing and uses Stripe recurring subscriptions. Configure the Stripe credentials and recurring Price IDs through deployment settings (for example `Stripe__SecretKey`, `Stripe__WebhookSecret`, `Stripe__CloudMonthlyPriceId`, and `Stripe__CloudAnnualPriceId`); do not put credentials in checked-in configuration. Only subscriptions that use one of these two prices grant a license, so other products in the same Stripe account do not give access. A complimentary plan is a subscription on one of these prices with a 100% coupon. Set the Stripe Customer Portal to allow customers to cancel their subscriptions.
 
 MoneyBrain Cloud is $3.99 per month or $39.99 per year. The future MoneyBrain Family plan is planned at $6.99 per month or $69.99 per year and is not part of the initial launch.
 

@@ -9,6 +9,11 @@ public sealed class McpSettings
     public bool Enabled { get; set; }
     /// <summary>Whether explicitly consented, confirmed mutations are enabled.</summary>
     public bool EnableWrites { get; set; }
+    /// <summary>
+    /// Whether the OAuth authorization server runs. When unset it runs only if OAuth clients are configured;
+    /// personal access tokens work either way.
+    /// </summary>
+    public bool? OAuthEnabled { get; set; }
     /// <summary>The externally visible HTTPS issuer origin, never inferred from request headers.</summary>
     public string PublicUrl { get; set; } = "";
     /// <summary>Preconfigured public OAuth clients; dynamic registration is not supported.</summary>
@@ -23,6 +28,8 @@ public sealed class McpSettings
     public string? EncryptionCertificatePassword { get; set; }
     /// <summary>The canonical protected resource identifier.</summary>
     public string Resource => PublicUrl.TrimEnd('/') + "/mcp";
+    /// <summary>Whether MCP is enabled and the OAuth authorization server runs.</summary>
+    public bool IsOAuthEnabled => Enabled && (OAuthEnabled ?? Clients.Count > 0);
 }
 
 /// <summary>A public client with exact, administrator-approved callback URIs.</summary>
@@ -53,10 +60,13 @@ internal sealed class McpSettingsValidator(IHostEnvironment environment) : IVali
             !string.IsNullOrEmpty(issuer.UserInfo))
             return ValidateOptionsResult.Fail("Mcp:PublicUrl must be an absolute HTTPS origin without a path, query, credentials or fragment.");
 
-        if (!environment.IsDevelopment() &&
+        if (options.OAuthEnabled == false && options.Clients.Count > 0)
+            return ValidateOptionsResult.Fail("Mcp:Clients requires OAuth. Remove the clients or set Mcp:OAuthEnabled to true.");
+
+        if (options.IsOAuthEnabled && !environment.IsDevelopment() &&
             (string.IsNullOrWhiteSpace(options.SigningCertificatePath) ||
              string.IsNullOrWhiteSpace(options.EncryptionCertificatePath)))
-            return ValidateOptionsResult.Fail("Production MCP requires signing and encryption certificate paths.");
+            return ValidateOptionsResult.Fail("Production MCP OAuth requires signing and encryption certificate paths.");
 
         if (options.Clients.Count > 100)
             return ValidateOptionsResult.Fail("At most 100 MCP clients may be configured.");

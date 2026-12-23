@@ -25,15 +25,8 @@ internal static class OAuthFlow
 
     internal static async Task SeedAsync(MoneyBrainFactory factory, bool allowWrites = false)
     {
-        await factory.InitializeAsync();
+        await SeedUserAsync(factory);
         using var scope = factory.Services.CreateScope();
-        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-        var created = await users.CreateAsync(new ApplicationUser
-        {
-            Id = FinanceDatabase.Owner, UserName = "owner@example.test", Email = "owner@example.test",
-            EmailConfirmed = true
-        }, Password);
-        Assert.IsTrue(created.Succeeded, string.Join("; ", created.Errors.Select(error => error.Description)));
         var applications = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
         var descriptor = new OpenIddictApplicationDescriptor
         {
@@ -51,6 +44,20 @@ internal static class OAuthFlow
         descriptor.Requirements.Add(Requirements.Features.ProofKeyForCodeExchange);
         descriptor.AddResourcePermissions(Resource);
         await applications.CreateAsync(descriptor);
+    }
+
+    /// <summary>Creates the database schema and the owner account that can sign in with <see cref="Password"/>.</summary>
+    internal static async Task SeedUserAsync(MoneyBrainFactory factory)
+    {
+        await factory.InitializeAsync();
+        using var scope = factory.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var created = await users.CreateAsync(new ApplicationUser
+        {
+            Id = FinanceDatabase.Owner, UserName = "owner@example.test", Email = "owner@example.test",
+            EmailConfirmed = true
+        }, Password);
+        Assert.IsTrue(created.Succeeded, string.Join("; ", created.Errors.Select(error => error.Description)));
     }
 
     internal static Dictionary<string, string?> AuthorizationParameters(string scope = McpAccess.ReadScope) => new()

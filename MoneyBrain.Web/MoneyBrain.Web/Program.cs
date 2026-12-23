@@ -232,11 +232,7 @@ if (builder.Configuration.GetValue("Database:ApplyMigrations", true))
     db.Database.Migrate();
 }
 // OAuth client reconciliation is independent of who owns schema deployment.
-if (builder.Configuration.GetValue<bool>("Mcp:Enabled"))
-{
-    using var scope = app.Services.CreateScope();
-    await scope.ServiceProvider.GetRequiredService<McpClientProvisioner>().ProvisionAsync();
-}
+await app.ProvisionMcpClientsAsync();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

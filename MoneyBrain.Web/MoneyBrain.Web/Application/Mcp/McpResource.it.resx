@@ -24,4 +24,5 @@
   <data name="RevokeClient" xml:space="preserve"><value>Revoca l'accesso a {0}</value></data>
   <data name="MoreGrants" xml:space="preserve"><value>Sono visualizzate le prime 100 autorizzazioni. Revoca quelle indesiderate e ricarica per vedere le altre.</value></data>
   <data name="BackToAccount" xml:space="preserve"><value>Torna alle impostazioni dell'account</value></data>
+  <data name="AccessTokens" xml:space="preserve"><value>Token di accesso MCP</value></data>
 </root>
