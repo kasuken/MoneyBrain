@@ -210,6 +210,17 @@ public sealed class TransactionUiTests
     }
 
     [TestMethod]
+    public async Task Empty_dashboard_offers_transaction_entry_without_opening_the_dialog()
+    {
+        var html = await Render<Dashboard>(new());
+
+        var button = Regex.Match(html, """<button\b[^>]*aria-label="Add Transaction"[^>]*>""").Value;
+        StringAssert.Contains(button, "aria-haspopup=\"dialog\"");
+        Assert.IsFalse(button.Contains("disabled"));
+        Assert.IsFalse(html.Contains("role=\"dialog\""));
+    }
+
+    [TestMethod]
     public async Task Dashboard_separates_the_currency_code_from_signed_net_worth()
     {
         await using var scope = _factory.Services.CreateAsyncScope();

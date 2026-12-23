@@ -851,6 +851,12 @@
   <data name="Dashboard_HelpHowTo4" xml:space="preserve">
     <value>Abre Ver todos los presupuestos para revisar o editar el plan.</value>
   </data>
+  <data name="Dashboard_HelpHowTo5" xml:space="preserve">
+    <value>Usa el botón + de la esquina inferior derecha para agregar una transacción sin salir del panel.</value>
+  </data>
+  <data name="Dashboard_SavedRefreshFailed" xml:space="preserve">
+    <value>La transacción se guardó, pero no se pudo actualizar el panel. Vuelve a cargar la página para ver los totales actualizados.</value>
+  </data>
   <data name="Dashboard_HelpTip1" xml:space="preserve">
     <value>Los importes pendientes no se incluyen en el cambio neto registrado.</value>
   </data>
