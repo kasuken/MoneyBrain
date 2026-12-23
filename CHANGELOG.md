@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-23
+
+### Added
+- **Light, Dark and System themes.** Choose a theme from the header on any page, including sign-in. System is the default and follows your device as it switches between light and dark. Your browser remembers your choice.
+
+### Changed
+- **Navigation.** Larger labels, stronger contrast and a highlighted active page make the menu easier to scan.
+- **Dashboard header.** Today's net worth now shows the currency code separately from the amount. The month controls sit together on the right, or below the balance on small screens.
+
 ## [1.5.1] - 2026-12-23
 
 ### Fixed
