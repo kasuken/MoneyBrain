@@ -25,6 +25,7 @@ public partial class Dashboard
     [Inject] private IEducationalTipService EducationalTipService { get; set; } = default!;
     [Inject] private AuthenticationStateProvider AuthStateProvider { get; set; } = default!;
     [Inject] private IDialogService DialogService { get; set; } = default!;
+    [Inject] private ISnackbar SnackbarService { get; set; } = default!;
     [Inject] private ICurrencyFormattingService CurrencyFormattingService { get; set; } = default!;
 
     private bool _loading = true;
@@ -34,6 +35,9 @@ public partial class Dashboard
     
     private DateTime _periodStart;
     private bool _loadingMonth;
+    private bool _showTransactionDialog;
+    private bool _refreshing;
+    private bool IsBusy => _loadingMonth || _loadingBudget || _refreshing;
     
     private decimal _totalBalance;
     private MonthlyCashflowDto _cashflow = new();
@@ -87,12 +91,45 @@ public partial class Dashboard
             _educationalTips = allTips.OrderBy(_ => Guid.NewGuid()).Take(2).ToList();
         }
         
-        // Calculate net worth for total balance
+        await LoadFinancialDataAsync();
+    }
+
+    private async Task LoadFinancialDataAsync()
+    {
+        if (string.IsNullOrEmpty(_userId)) return;
+
         var netWorth = await NetWorthService.GetNetWorthSnapshotAsync(_userId, DateTime.Today);
         _totalBalance = netWorth.NetWorth;
 
         await LoadMonthAsync();
         await LoadTrendDataAsync();
+    }
+
+    private void OpenTransactionDialog()
+    {
+        // Keep the button focusable while the dialog returns focus after saving.
+        if (!IsBusy)
+            _showTransactionDialog = true;
+    }
+
+    private async Task OnTransactionSavedAsync()
+    {
+        _showTransactionDialog = false;
+        _refreshing = true;
+        try
+        {
+            await LoadFinancialDataAsync();
+            SnackbarService.Add(L["Trans_CreatedSuccess"], Severity.Success);
+        }
+        catch (Exception ex) when (ex is System.Data.Common.DbException or InvalidOperationException or TimeoutException or IOException)
+        {
+            Logger.LogError(ex, "Unable to refresh dashboard after creating a transaction");
+            SnackbarService.Add(L["Dashboard_SavedRefreshFailed"], Severity.Warning);
+        }
+        finally
+        {
+            _refreshing = false;
+        }
     }
 
     private async Task LoadMonthAsync()
@@ -188,7 +225,7 @@ public partial class Dashboard
 
     private async Task ChangeMonthAsync(int offset)
     {
-        if (_loadingMonth || _loadingBudget || _periodStart.AddMonths(offset) > DateTime.Today) return;
+        if (IsBusy || _periodStart.AddMonths(offset) > DateTime.Today) return;
         _loadingMonth = true;
         _periodStart = _periodStart.AddMonths(offset);
         try

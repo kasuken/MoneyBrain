@@ -19,13 +19,20 @@
 
             <div class="month">
                 <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="@(() => ChangeMonthAsync(-1))"
-                               Disabled="@(_loadingMonth || _loadingBudget)" aria-label="@L["Accessibility_PreviousMonth"]" />
+                               Disabled="@IsBusy" aria-label="@L["Accessibility_PreviousMonth"]" />
                 <h2 aria-live="polite">@_periodStart.ToString("MMMM yyyy")</h2>
                 <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="@(() => ChangeMonthAsync(1))"
-                               Disabled="@(_loadingMonth || _loadingBudget || _periodStart.AddMonths(1) > DateTime.Today)"
+                               Disabled="@(IsBusy || _periodStart.AddMonths(1) > DateTime.Today)"
                                aria-label="@L["Accessibility_NextMonth"]" />
             </div>
         </header>
+
+        @if (!string.IsNullOrEmpty(_userId))
+        {
+            <MudFab Class="add-transaction" Color="Color.Primary" Size="Size.Large" StartIcon="@Icons.Material.Filled.Add"
+                    aria-label="@L["Trans_AddTransaction"]" title="@L["Trans_AddTransaction"]" aria-haspopup="dialog"
+                    aria-disabled="@(IsBusy ? "true" : null)" OnClick="OpenTransactionDialog" />
+        }
 
         @if (_loadingMonth)
         {
@@ -95,7 +102,7 @@
                     else if (_budgetUnavailable)
                     {
                         <p role="alert" class="my-3">@L["Dashboard_BudgetUnavailable"]</p>
-                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="LoadBudgetDataAsync">@L["Btn_Retry"]</MudButton>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="@IsBusy" OnClick="LoadBudgetDataAsync">@L["Btn_Retry"]</MudButton>
                     }
                     else if (_budgetComparison is { CategoryCount: > 0 } plan)
                     {
@@ -115,7 +122,7 @@
                     else
                     {
                         <p class="my-3">@L["BudgetVsActual_NoBudgetedCategories"]</p>
-                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateBudgetAsync">@L["Budget_CreateBudget"]</MudButton>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@IsBusy" OnClick="CreateBudgetAsync">@L["Budget_CreateBudget"]</MudButton>
                     }
                 </section>
             </div>
@@ -204,6 +211,12 @@
     }
     <HelpButton Title="@L["Dashboard_HelpTitle"]" Description="@L["Dashboard_HelpDescription"]"
                 Features="@(Enumerable.Range(1, 5).Select(i => L[$"Dashboard_HelpFeature{i}"].Value).ToArray())"
-                HowToUse="@(Enumerable.Range(1, 4).Select(i => L[$"Dashboard_HelpHowTo{i}"].Value).ToArray())"
+                HowToUse="@(Enumerable.Range(1, 5).Select(i => L[$"Dashboard_HelpHowTo{i}"].Value).ToArray())"
                 Tips="@(Enumerable.Range(1, 4).Select(i => L[$"Dashboard_HelpTip{i}"].Value).ToArray())" />
 </div>
+
+@if (_showTransactionDialog && !string.IsNullOrEmpty(_userId))
+{
+    <TransactionDialog UserId="@_userId" IsNew="true" OnCancel="@(() => _showTransactionDialog = false)"
+                       OnSaved="OnTransactionSavedAsync" />
+}

@@ -4888,6 +4888,12 @@
   <data name="Dashboard_HelpHowTo4" xml:space="preserve">
     <value>Unter „Alle Budgets“ können Sie Ihren Plan prüfen oder bearbeiten.</value>
   </data>
+  <data name="Dashboard_HelpHowTo5" xml:space="preserve">
+    <value>Mit der Taste + unten rechts können Sie eine Transaktion hinzufügen, ohne das Dashboard zu verlassen.</value>
+  </data>
+  <data name="Dashboard_SavedRefreshFailed" xml:space="preserve">
+    <value>Die Transaktion wurde gespeichert, aber das Dashboard konnte nicht aktualisiert werden. Laden Sie die Seite neu, um die aktuellen Summen zu sehen.</value>
+  </data>
   <data name="Dashboard_HelpTip1" xml:space="preserve">
     <value>Ausstehende Beträge sind nicht in der gebuchten Nettoänderung enthalten.</value>
   </data>

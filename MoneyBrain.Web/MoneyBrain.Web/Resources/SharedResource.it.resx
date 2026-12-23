@@ -851,6 +851,12 @@
   <data name="Dashboard_HelpHowTo4" xml:space="preserve">
     <value>Apri Visualizza tutti i budget per controllare o modificare il piano.</value>
   </data>
+  <data name="Dashboard_HelpHowTo5" xml:space="preserve">
+    <value>Usa il pulsante + in basso a destra per aggiungere una transazione senza lasciare la dashboard.</value>
+  </data>
+  <data name="Dashboard_SavedRefreshFailed" xml:space="preserve">
+    <value>Transazione salvata, ma non è stato possibile aggiornare la dashboard. Ricarica la pagina per vedere i totali aggiornati.</value>
+  </data>
   <data name="Dashboard_HelpTip1" xml:space="preserve">
     <value>Gli importi in sospeso sono esclusi dalla variazione netta registrata.</value>
   </data>

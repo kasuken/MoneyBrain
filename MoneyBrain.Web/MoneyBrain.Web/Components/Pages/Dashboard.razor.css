@@ -4,6 +4,18 @@
     overflow-wrap: anywhere;
 }
 
+.dashboard ::deep .add-transaction {
+    position: fixed;
+    right: calc(clamp(1rem, 3vw, 2rem) + env(safe-area-inset-right));
+    bottom: calc(clamp(1rem, 3vw, 2rem) + env(safe-area-inset-bottom));
+    z-index: 1;
+}
+
+.dashboard ::deep .add-transaction[aria-disabled="true"] {
+    cursor: progress;
+    opacity: 0.65;
+}
+
 h1, h2, h3 {
     margin: 0;
     font-weight: 650;

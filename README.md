@@ -15,7 +15,7 @@ MoneyBrain is a self-hosted personal finance app for tracking accounts, planning
 ## What you can do
 
 - **See where you stand.** Compare today's net worth with monthly income, spending and pending activity. Track assets, liabilities and balance history.
-- **Work through transactions.** Preview CSV imports, filter the ledger, edit multiple entries, schedule recurring payments and split purchases across categories.
+- **Work through transactions.** Tap the floating **+** on the dashboard to add a transaction. In the ledger, preview CSV imports, filter entries, edit multiple entries, schedule recurring payments and split purchases across categories.
 - **Plan by category.** Compare each month's plan with posted spending. Transfers move money between accounts without counting as income or expenses. Unspent amounts do not roll over.
 - **Reconcile with a statement.** Match transactions to your bank statement and lock reconciled entries against edits.
 - **Explore your data.** Review cash flow, category spending and budget variance, save queries in Insight Explorer or export results to CSV.

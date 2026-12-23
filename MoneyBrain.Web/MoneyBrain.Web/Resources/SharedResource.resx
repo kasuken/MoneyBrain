@@ -930,6 +930,12 @@
   <data name="Dashboard_HelpHowTo4" xml:space="preserve">
     <value>Open View All Budgets to review or edit your plan.</value>
   </data>
+  <data name="Dashboard_HelpHowTo5" xml:space="preserve">
+    <value>Use the + button at the bottom right to add a transaction without leaving the dashboard.</value>
+  </data>
+  <data name="Dashboard_SavedRefreshFailed" xml:space="preserve">
+    <value>Transaction saved, but the dashboard couldn't refresh. Reload the page to see the latest totals.</value>
+  </data>
   <data name="Dashboard_HelpTip1" xml:space="preserve">
     <value>Pending amounts are separate from the posted net change.</value>
   </data>
