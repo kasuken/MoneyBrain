@@ -31,27 +31,52 @@
         }
         else
         {
+            var postedMax = (double)Math.Max(_cashflow.TotalIncome, _cashflow.TotalExpenses);
+            var hasPending = _cashflow.PendingIncome != 0 || _cashflow.PendingExpenses != 0;
+
             <div class="mb-grid-charts mb-6">
-                <section class="mb-card">
-                    <div class="line">
-                        <h3>@L["Status_Posted"] &middot; @L["Col_Net"]</h3>
-                        <strong class="mb-amount @GetBalanceClass(_periodChange)">@(_periodChange > 0 ? "+" : "")@FormatCurrency(_periodChange)</strong>
+                <section class="mb-card" aria-labelledby="income-expenses">
+                    <h3 id="income-expenses">@L["Dashboard_IncomeVsExpenses"]</h3>
+                    @if (postedMax > 0)
+                    {
+                        <dl>
+                            <div class="line">
+                                <dt>@L["Dashboard_Income"]</dt>
+                                <dd>@FormatCurrency(_cashflow.TotalIncome)</dd>
+                                <dd class="comparison-bar" aria-hidden="true">
+                                    <MudProgressLinear Color="Color.Success" Size="Size.Medium" Rounded
+                                                       Max="@postedMax" Value="@((double)_cashflow.TotalIncome)" />
+                                </dd>
+                            </div>
+                            <div class="line">
+                                <dt>@L["Dashboard_Expenses"]</dt>
+                                <dd>@FormatCurrency(_cashflow.TotalExpenses)</dd>
+                                <dd class="comparison-bar" aria-hidden="true">
+                                    <MudProgressLinear Color="Color.Secondary" Size="Size.Medium" Rounded
+                                                       Max="@postedMax" Value="@((double)_cashflow.TotalExpenses)" />
+                                </dd>
+                            </div>
+                        </dl>
+                    }
+                    else if (!hasPending)
+                    {
+                        <p class="my-4">@L["Dashboard_NoTransactionsThisMonth"]</p>
+                    }
+                    <div class="line mt-2">
+                        <span>@L["Col_Net"] &middot; @L["Status_Posted"]</span>
+                        <strong class="mb-amount @GetBalanceClass(_cashflow.NetCashflow)">@(_cashflow.NetCashflow > 0 ? "+" : "")@FormatCurrency(_cashflow.NetCashflow)</strong>
                     </div>
-                    <dl>
-                        <div class="line"><dt>@L["Dashboard_Income"]</dt><dd>@FormatCurrency(_totalIncome)</dd></div>
-                        <div class="line"><dt>@L["Dashboard_Expenses"]</dt><dd>@FormatCurrency(_totalExpenses)</dd></div>
-                    </dl>
-                    @if (_pendingIncome != 0 || _pendingExpenses != 0)
+                    @if (hasPending)
                     {
                         <h3 class="pending">@L["Dashboard_PendingExcluded"]</h3>
                         <dl>
-                            @if (_pendingIncome != 0)
+                            @if (_cashflow.PendingIncome != 0)
                             {
-                                <div class="line"><dt>@L["Dashboard_Income"]</dt><dd>@FormatCurrency(_pendingIncome)</dd></div>
+                                <div class="line"><dt>@L["Dashboard_Income"]</dt><dd>@FormatCurrency(_cashflow.PendingIncome)</dd></div>
                             }
-                            @if (_pendingExpenses != 0)
+                            @if (_cashflow.PendingExpenses != 0)
                             {
-                                <div class="line"><dt>@L["Dashboard_Expenses"]</dt><dd>@FormatCurrency(_pendingExpenses)</dd></div>
+                                <div class="line"><dt>@L["Dashboard_Expenses"]</dt><dd>@FormatCurrency(_cashflow.PendingExpenses)</dd></div>
                             }
                         </dl>
                     }
@@ -93,46 +118,33 @@
                 </section>
             </div>
 
-            @if (_budgetComparison is { CategoryCount: > 0 } budget)
-            {
-                <section class="mb-card mb-6">
-                    <div class="line">
-                        <h3>@L["Dashboard_TopBudgetCategories"]</h3>
-                        @if (budget.CategoriesOverBudget > 0)
-                        {
-                            <strong class="over">@budget.CategoriesOverBudget @L["Dashboard_OverBudget"]</strong>
-                        }
-                    </div>
-                    @foreach (var category in budget.Categories.OrderByDescending(c => c.IsOverBudget)
-                        .ThenByDescending(c => c.Actual - c.Budgeted).ThenByDescending(c => c.Actual).Take(5))
-                    {
-                        <div class="line category" @key="category.CategoryId">
-                            <span>@category.CategoryName</span>
-                            <span class="@(category.IsOverBudget ? "over" : null)">
-                                @FormatCurrency(category.Actual) / @FormatCurrency(category.Budgeted)
-                                @if (category.IsOverBudget)
-                                {
-                                    <strong> &middot; @FormatCurrency(-category.Remaining) @L["Dashboard_OverBudget"]</strong>
-                                }
-                            </span>
-                        </div>
-                    }
-                </section>
-            }
-
             <div class="mb-grid-charts">
-                <section class="mb-chart-container">
-                    <h3>@L["Dashboard_IncomeVsExpenses"]</h3>
-                    @if (_totalIncome != 0 || _totalExpenses != 0 || _pendingIncome != 0 || _pendingExpenses != 0)
-                    {
-                        <MudChart ChartType="ChartType.Bar" ChartSeries="_incomeExpenseChartSeries" XAxisLabels="_incomeExpenseChartLabels"
-                                  Width="100%" Height="240px" ChartOptions="_chartOptions" />
-                    }
-                    else
-                    {
-                        <p class="my-4">@L["Dashboard_NoTransactionsThisMonth"]</p>
-                    }
-                </section>
+                @if (_budgetComparison is { CategoryCount: > 0 } budget)
+                {
+                    <section class="mb-card">
+                        <div class="line">
+                            <h3>@L["Dashboard_TopBudgetCategories"]</h3>
+                            @if (budget.CategoriesOverBudget > 0)
+                            {
+                                <strong class="over">@budget.CategoriesOverBudget @L["Dashboard_OverBudget"]</strong>
+                            }
+                        </div>
+                        @foreach (var category in budget.Categories.OrderByDescending(c => c.IsOverBudget)
+                            .ThenByDescending(c => c.Actual - c.Budgeted).ThenByDescending(c => c.Actual).Take(5))
+                        {
+                            <div class="line category" @key="category.CategoryId">
+                                <span>@category.CategoryName</span>
+                                <span class="@(category.IsOverBudget ? "over" : null)">
+                                    @FormatCurrency(category.Actual) / @FormatCurrency(category.Budgeted)
+                                    @if (category.IsOverBudget)
+                                    {
+                                        <strong> &middot; @FormatCurrency(-category.Remaining) @L["Dashboard_OverBudget"]</strong>
+                                    }
+                                </span>
+                            </div>
+                        }
+                    </section>
+                }
                 <section class="mb-chart-container">
                     <h3>@L["Dashboard_TopExpenseCategories"]</h3>
                     @if (_categoryPieData.Length > 0)
