@@ -36,16 +36,7 @@ public partial class Dashboard
     private bool _loadingMonth;
     
     private decimal _totalBalance;
-    private decimal _periodChange;
-    private decimal _totalExpenses;
-    private decimal _totalIncome;
-    
-    private decimal _pendingIncome;
-    private decimal _pendingExpenses;
-    
-    // Chart data
-    private List<ChartSeries> _incomeExpenseChartSeries = [];
-    private string[] _incomeExpenseChartLabels = [];
+    private MonthlyCashflowDto _cashflow = new();
     private double[] _categoryPieData = [];
     private string[] _categoryPieLabels = [];
     
@@ -108,15 +99,11 @@ public partial class Dashboard
     {
         if (string.IsNullOrEmpty(_userId)) return;
 
-        var cashflow = await CashflowService.GetMonthCashflowAsync(_userId, _periodStart.Year, _periodStart.Month);
-        _totalIncome = cashflow.TotalIncome;
-        _totalExpenses = cashflow.TotalExpenses;
-        _periodChange = cashflow.NetCashflow;
-        
-        _pendingIncome = cashflow.PendingIncome;
-        _pendingExpenses = cashflow.PendingExpenses;
+        _cashflow = await CashflowService.GetMonthCashflowAsync(_userId, _periodStart.Year, _periodStart.Month);
+        var topCategories = _cashflow.ExpensesByCategory.OrderByDescending(c => c.Amount).Take(5).ToList();
+        _categoryPieData = topCategories.Select(c => (double)c.Amount).ToArray();
+        _categoryPieLabels = topCategories.Select(c => c.CategoryName).ToArray();
 
-        PrepareChartData(cashflow);
         await LoadBudgetDataAsync();
     }
     
@@ -226,25 +213,6 @@ public partial class Dashboard
         < 0 => "negative",
         _ => "neutral"
     };
-
-    private void PrepareChartData(MonthlyCashflowDto cashflow)
-    {
-        _incomeExpenseChartLabels = [L["Dashboard_Income"], L["Dashboard_Expenses"]];
-        _incomeExpenseChartSeries = new List<ChartSeries>
-        {
-            new() { Name = L["Status_Posted"], Data = [(double)_totalIncome, (double)_totalExpenses] },
-            new() { Name = L["Status_Pending"], Data = [(double)_pendingIncome, (double)_pendingExpenses] }
-        };
-        
-        // Prepare expense category pie chart (top 5 categories)
-        var topCategories = cashflow.ExpensesByCategory
-            .OrderByDescending(c => c.Amount)
-            .Take(5)
-            .ToList();
-        
-        _categoryPieData = topCategories.Select(c => (double)c.Amount).ToArray();
-        _categoryPieLabels = topCategories.Select(c => c.CategoryName).ToArray();
-    }
 
     private readonly ChartOptions _chartOptions = new()
     {

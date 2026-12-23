@@ -10,6 +10,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using MoneyBrain.Web.Application.Common.Helpers;
+using MoneyBrain.Web.Application.Common.Interfaces;
+using MoneyBrain.Web.Application.Reporting.Cashflow;
 using MoneyBrain.Web.Components.Pages;
 using MoneyBrain.Web.Data;
 using MoneyBrain.Web.Domain.Entities;
@@ -182,6 +185,49 @@ public sealed class TransactionUiTests
         StringAssert.Contains(html, localizer["Trans_ResetFilters"].Value);
         StringAssert.Contains(html, _card.Name);
         Assert.IsFalse(html.Contains("No transactions yet"));
+    }
+
+    [TestMethod]
+    [DataRow(300, 120, "+$180.00")]
+    [DataRow(120, 300, "-$180.00")]
+    [DataRow(0, 300, "-$300.00")]
+    public async Task Dashboard_compares_posted_amounts_on_one_scale_even_when_pending_is_larger(
+        int income, int expenses, string net)
+    {
+        var summary = await RenderCashflowSummary(new()
+        {
+            TotalIncome = income, TotalExpenses = expenses, PendingExpenses = 950.50m
+        });
+
+        var bars = Regex.Matches(summary, """<[^>]*role="progressbar"[^>]*>""");
+        Assert.AreEqual(2, bars.Count);
+        StringAssert.Contains(bars[0].Value, $"aria-valuenow=\"{income}\"");
+        StringAssert.Contains(bars[1].Value, $"aria-valuenow=\"{expenses}\"");
+        foreach (Match bar in bars)
+            StringAssert.Contains(bar.Value, "aria-valuemax=\"300\"");
+        StringAssert.Contains(summary, net);
+        StringAssert.Contains(summary, "$950.50");
+    }
+
+    [TestMethod]
+    public async Task Pending_only_month_shows_the_amount_without_a_posted_comparison_or_empty_message()
+    {
+        var summary = await RenderCashflowSummary(new() { PendingIncome = 45.25m });
+
+        StringAssert.Contains(summary, "$45.25");
+        StringAssert.Contains(summary, "$0.00");
+        Assert.IsFalse(summary.Contains("role=\"progressbar\""));
+        Assert.IsFalse(summary.Contains("No transactions this month"));
+    }
+
+    private async Task<string> RenderCashflowSummary(MonthlyCashflowDto cashflow)
+    {
+        var today = DateTime.Today;
+        var cache = _factory.Services.GetRequiredService<ICacheService>();
+        await cache.SetAsync(CacheKeyHelper.ForMonthCashflow(FinanceDatabase.Owner, today.Year, today.Month), cashflow);
+
+        var html = await Render<Dashboard>(new());
+        return Regex.Match(html, """<section[^>]*aria-labelledby="income-expenses".*?</section>""", RegexOptions.Singleline).Value;
     }
 
     private Transaction Entry(decimal amount, TransactionStatus status = TransactionStatus.Posted, bool locked = false) => new()

@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1] - 2026-12-23
+
+### Fixed
+- **Income vs Expenses on the dashboard.** The monthly summary now compares posted income and expenses on the same scale, with exact amounts and the net result. It replaces a separate chart whose colors showed posted and pending status rather than income and expenses, which made pending amounts hard to see.
+
 ## [1.5.0] - 2026-12-23
 
 ### Added

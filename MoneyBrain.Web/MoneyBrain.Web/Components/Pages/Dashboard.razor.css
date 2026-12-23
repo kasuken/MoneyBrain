@@ -68,6 +68,10 @@ dd {
     font-weight: 650;
 }
 
+.comparison-bar {
+    flex-basis: 100%;
+}
+
 .plans {
     font-size: 0.875rem;
 }
