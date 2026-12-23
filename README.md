@@ -1,12 +1,14 @@
 # <img src="MoneyBrain.Web/MoneyBrain.Web/wwwroot/icons/logo.png" width="36" alt=""> MoneyBrain
 
+![MoneyBrain - your finances, your control. A green reconciliation check over a precisely ruled ledger.](docs/assets/readme-banner.svg)
+
 [![CI](https://github.com/kasuken/MoneyBrain/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kasuken/MoneyBrain/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/kasuken/MoneyBrain?style=flat-square)](https://github.com/kasuken/MoneyBrain/releases/latest)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 
 MoneyBrain is a self-hosted personal finance app for tracking accounts, planning monthly budgets and reconciling statements. Enter transactions yourself or import a CSV. No bank connection or subscription is required to self-host.
 
-[Run with Docker](#run-with-docker) · [Develop locally](#develop-locally) · [Try sample data](#import-sample-data) · [What's new in 1.5.0](CHANGELOG.md#150---2026-12-23)
+[Run with Docker](#run-with-docker) · [Develop locally](#develop-locally) · [Try sample data](#import-sample-data) · [What's new](CHANGELOG.md)
 
 ![MoneyBrain transaction ledger showing posted and pending transactions with their accounts, categories and amounts](MoneyBrain.Web/MoneyBrain.Web/wwwroot/screenshots/december-transactions.webp)
 
